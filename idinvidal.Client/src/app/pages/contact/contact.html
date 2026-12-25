@@ -1,10 +1,10 @@
 @if (sent()) {
   <h1 #done tabindex="-1">訊息已送出</h1>
-  <p>謝謝你的來信，我會用你留下的 Email 回覆。</p>
+  <p class="alert success">謝謝你的來信，我會用你留下的 Email 回覆。</p>
 } @else {
   <h1>聯絡我</h1>
   <!-- 只能放文字：瀏覽器不解析 noscript 內的標籤，會使 Angular 無法接手頁面 -->
-  <noscript>這個表單需要啟用 JavaScript 才能使用。</noscript>
+  <noscript class="alert warning">這個表單需要啟用 JavaScript 才能使用。</noscript>
 
   <form method="post" [formGroup]="form" (ngSubmit)="submit()" novalidate>
     <div class="field">
@@ -56,7 +56,7 @@
       <input id="website" formControlName="website" tabindex="-1" autocomplete="off" />
     </div>
 
-    <section class="notice">
+    <section class="alert info">
       <h2>個人資料說明</h2>
       <p>
         你填寫的姓名、Email 與訊息只供本站站長用來回覆你，不會提供給其他人。網站上的資料保存一年後自動刪除，通知信會留在站長的信箱。
@@ -72,6 +72,6 @@
       }
       {{ sending() ? '傳送中…' : '送出訊息' }}
     </button>
-    <p class="error" role="alert">{{ error() }}</p>
+    <p class="alert danger" role="alert">{{ error() }}</p>
   </form>
 }

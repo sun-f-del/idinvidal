@@ -11,6 +11,8 @@
   --button: #0b7a78;
   --button-hover: #095e5c;
   --error: #b42318;
+  --success: #137547;
+  --warning: #b45309;
   --series-experience: #0b7a78;
   --series-project: #b45309;
 }
@@ -26,6 +28,8 @@
     --button: #5cc4bf;
     --button-hover: #86dcd7;
     --error: #ff9d94;
+    --success: #6fcf97;
+    --warning: #e8a857;
     --series-experience: #2a9d99;
     --series-project: #d07a2d;
   }
@@ -143,6 +147,73 @@ a {
   white-space: nowrap;
 }
 
+// 提示框。圖示形狀不同，不只以顏色區分；內容為空時不顯示
+.alert {
+  --tone: var(--accent);
+  --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M12 11v6M12 7v.01'/%3E%3C/svg%3E");
+  position: relative;
+  max-width: 42rem;
+  margin: 0 0 1rem;
+  padding: 0.75rem 1rem 0.75rem 3rem;
+  border: 1px solid var(--tone);
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--tone) 8%, var(--surface));
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0.9375rem;
+    left: 1rem;
+    width: 1.375rem;
+    height: 1.375rem;
+    background: var(--tone);
+    mask: var(--icon) center / contain no-repeat;
+  }
+
+  &.success {
+    --tone: var(--success);
+    --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='m7.5 12.5 3 3 6-7'/%3E%3C/svg%3E");
+  }
+
+  &.warning {
+    --tone: var(--warning);
+    --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3 1.5 21h21zM12 10v5M12 18v.01'/%3E%3C/svg%3E");
+  }
+
+  &.danger {
+    --tone: var(--error);
+    --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M12 6.5v7M12 17v.01'/%3E%3C/svg%3E");
+  }
+
+  &:empty {
+    display: none;
+  }
+
+  > :last-child {
+    margin-bottom: 0;
+  }
+}
+
+@media (scripting: none) {
+  noscript.alert {
+    display: block;
+  }
+}
+
+@media (forced-colors: active) {
+  .alert::before {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
+}
+
+// 可展開內容的外框
+.box {
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+}
+
 // 等待動畫。使用者要求減少動態時改為靜態，並一律搭配文字
 .spinner {
   width: 1em;
@@ -195,6 +266,17 @@ a {
     width: 100%;
     min-width: 0;
     padding-inline: 0.25rem;
+  }
+
+  // 下載失敗的訊息放在兩個按鈕上方，使用整列寬度
+  .quick-actions.quick-actions app-cv-download {
+    display: contents;
+
+    .alert {
+      grid-column: 1 / -1;
+      order: -1;
+      margin: 0;
+    }
   }
 
   app-root:has(app-contact) .quick-actions.quick-actions {

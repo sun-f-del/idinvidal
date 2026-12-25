@@ -6,7 +6,7 @@
 <p>這是完整版：收錄已公開的內容，並加入你的 Email。只有登入後台才能下載。</p>
 <p class="text-muted">訪客在前台下載的是<a href="/api/cv.pdf">公開版</a>，不含 Email、電話與公司真名。但寫在說明文字裡的內容會出現，請自行確認。</p>
 <form asp-action="Download" method="get" data-download>
-    <div asp-validation-summary="ModelOnly" class="text-danger mb-3" role="alert"></div>
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
     <div class="form-check mb-2">
         <input asp-for="IncludePhone" class="form-check-input" />
         <label asp-for="IncludePhone" class="form-check-label"></label>
@@ -23,5 +23,5 @@
         <div class="form-text">依專案列表的順序選取，精選優先。履歷建議一到兩頁，超過時請減少數量。</div>
     </div>
     <button class="btn btn-primary" data-busy-text="產生中…">下載 PDF</button>
-    <p class="text-danger mt-2" role="alert" data-download-error></p>
+    <p class="alert alert-danger mt-3" role="alert" data-download-error></p>
 </form>

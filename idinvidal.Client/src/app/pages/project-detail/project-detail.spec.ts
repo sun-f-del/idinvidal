@@ -6,6 +6,12 @@ import { ProjectDetail } from '../../core/models';
 import { ProjectDetailPage } from './project-detail';
 
 describe('ProjectDetailPage', () => {
+  // jsdom 沒有 ResizeObserver
+  beforeEach(() => {
+    vi.stubGlobal('ResizeObserver', class { observe() {} disconnect() {} });
+  });
+  afterEach(() => vi.unstubAllGlobals());
+
   async function setup() {
     TestBed.configureTestingModule({
       providers: [

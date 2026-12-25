@@ -15,7 +15,7 @@ import { CV_URL } from '../core/site';
       {{ busy() ? '產生中…' : label() }}
     </a>
     <span class="visually-hidden" role="status">{{ busy() ? '正在產生 PDF' : '' }}</span>
-    <p class="error" role="alert">{{ error() }}</p>
+    <p class="alert danger" role="alert">{{ error() }}</p>
   `,
   styles: `
     :host {
@@ -27,13 +27,8 @@ import { CV_URL } from '../core/site';
       min-width: 10rem;
     }
 
-    .error {
-      margin: 0.375rem 0 0;
-      color: var(--error);
-    }
-
-    .error:empty {
-      display: none;
+    .alert {
+      margin: 0.75rem 0 0;
     }
   `,
 })

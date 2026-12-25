@@ -15,10 +15,10 @@ import { Component, input } from '@angular/core';
         </div>
       }
       @case ('notFound') {
-        <p>{{ notFoundText() }}</p>
+        <p class="alert warning">{{ notFoundText() }}</p>
       }
       @case ('error') {
-        <p role="alert">資料載入失敗，請稍後再試。</p>
+        <p class="alert danger" role="alert">資料載入失敗，請稍後再試。</p>
       }
     }
   `,

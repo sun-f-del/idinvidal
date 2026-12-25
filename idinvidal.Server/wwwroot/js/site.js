@@ -90,3 +90,39 @@ function errorIn(html) {
     .filter(Boolean);
   return [...new Set(texts)].join('；') || '下載失敗，請再按一次重試。';
 }
+
+// 很長的文字先顯示約 6 行，按下按鈕再展開
+document.querySelectorAll('[data-long-text]').forEach((box, index) => {
+  const content = box.firstElementChild;
+  const clip = document.createElement('div');
+  clip.className = 'clip';
+  clip.id = `long-text-${index}`;
+  content.replaceWith(clip);
+  clip.append(content);
+
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'btn btn-outline-primary mt-2';
+  button.setAttribute('aria-controls', clip.id);
+  button.hidden = true;
+  box.append(button);
+
+  let expanded = false;
+  const render = () => {
+    // 只多出一兩行時直接全部顯示
+    const long = content.offsetHeight > parseFloat(getComputedStyle(content).lineHeight) * 8 + 1;
+    box.classList.toggle('long', long);
+    clip.classList.toggle('collapsed', long && !expanded);
+    button.hidden = !long;
+    button.textContent = expanded ? '收合' : '展開全文';
+    button.setAttribute('aria-expanded', String(expanded));
+  };
+  button.addEventListener('click', () => {
+    expanded = !expanded;
+    render();
+    if (!expanded && box.getBoundingClientRect().top < 0) {
+      box.scrollIntoView();
+    }
+  });
+  new ResizeObserver(render).observe(content);
+});

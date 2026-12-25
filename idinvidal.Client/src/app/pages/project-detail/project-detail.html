@@ -20,13 +20,13 @@
     <section class="entry">
       <h2>問題</h2>
       <div>
-        <p class="text">{{ s.data.problem }}</p>
+        <app-long-text label="問題" [text]="s.data.problem" />
       </div>
     </section>
     <section class="entry">
       <h2>做法</h2>
       <div>
-        <p class="text">{{ s.data.solution }}</p>
+        <app-long-text label="做法" [text]="s.data.solution" />
       </div>
     </section>
     <section class="entry">
@@ -55,9 +55,11 @@
         <h2>改進紀錄</h2>
         <div>
           @for (item of s.data.improvements; track $index) {
-            <article class="improvement">
-              <h3>{{ item.title }}</h3>
-              <p class="muted">{{ item.recordedDate | month }}</p>
+            <details class="improvement box">
+              <summary>
+                <h3>{{ item.title }}</h3>
+                <span class="muted">{{ item.recordedDate | month }}</span>
+              </summary>
               <dl>
                 <dt>問題</dt>
                 <dd class="text">{{ item.problem }}</dd>
@@ -68,7 +70,7 @@
                 <dt>驗證</dt>
                 <dd class="text">{{ item.verification }}</dd>
               </dl>
-            </article>
+            </details>
           }
         </div>
       </section>
