@@ -1,7 +1,6 @@
 using idinvidal.Server.Areas.Admin.Models;
 using idinvidal.Server.Data;
 using idinvidal.Server.Data.Entities;
-using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 
 namespace idinvidal.Server.Areas.Admin.Controllers;
@@ -50,8 +49,5 @@ public class HighlightsController(AppDbContext db) : ContentControllerBase<Profi
     }
 
     protected override async Task LoadOptionsAsync(HighlightForm form) =>
-        form.ProjectOptions = await Db.Projects
-            .OrderBy(x => x.SortOrder).ThenBy(x => x.Title)
-            .Select(x => new SelectListItem(x.IsPublished ? x.Title : x.Title + "（未公開）", x.Id.ToString()))
-            .ToListAsync();
+        form.ProjectOptions = await ProjectOptionsAsync();
 }

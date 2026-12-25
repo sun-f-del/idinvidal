@@ -7,5 +7,7 @@ node_modules/
 dist/
 .angular/
 logs/
+App_Data/
+publish/
 *.pfx
 appsettings.Production.json

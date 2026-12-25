@@ -1,0 +1,74 @@
+@if (sent()) {
+  <h1 #done tabindex="-1">訊息已送出</h1>
+  <p>謝謝你的來信，我會用你留下的 Email 回覆。</p>
+} @else {
+  <h1>聯絡我</h1>
+  <!-- 只能放文字：瀏覽器不解析 noscript 內的標籤，會使 Angular 無法接手頁面 -->
+  <noscript>這個表單需要啟用 JavaScript 才能使用。</noscript>
+
+  <form method="post" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <div class="field">
+      <label for="name">姓名</label>
+      @let nameError = errorOf('name');
+      <input
+        id="name"
+        formControlName="name"
+        autocomplete="name"
+        required
+        [attr.aria-invalid]="!!nameError"
+        aria-describedby="name-error"
+      />
+      <p class="error" id="name-error">{{ nameError }}</p>
+    </div>
+
+    <div class="field">
+      <label for="email">Email</label>
+      @let emailError = errorOf('email');
+      <input
+        id="email"
+        type="email"
+        formControlName="email"
+        autocomplete="email"
+        required
+        [attr.aria-invalid]="!!emailError"
+        aria-describedby="email-error"
+      />
+      <p class="error" id="email-error">{{ emailError }}</p>
+    </div>
+
+    <div class="field">
+      <label for="message">訊息</label>
+      @let messageError = errorOf('message');
+      <textarea
+        id="message"
+        rows="8"
+        formControlName="message"
+        required
+        [attr.aria-invalid]="!!messageError"
+        aria-describedby="message-error"
+      ></textarea>
+      <p class="error" id="message-error">{{ messageError }}</p>
+    </div>
+
+    <!-- 誘捕自動程式的欄位，一般訪客看不到 -->
+    <div class="trap" aria-hidden="true">
+      <label for="website">請勿填寫</label>
+      <input id="website" formControlName="website" tabindex="-1" autocomplete="off" />
+    </div>
+
+    <section class="notice">
+      <h2>個人資料說明</h2>
+      <p>
+        你填寫的姓名、Email 與訊息只供本站站長用來回覆你，不會提供給其他人。網站上的資料保存一年後自動刪除，通知信會留在站長的信箱。
+      </p>
+      <p>
+        你可以隨時用這個表單要求查詢、更正、停止使用或刪除資料。這些欄位可自由決定是否填寫，但沒有填寫就無法送出與回覆。
+      </p>
+    </section>
+
+    <button type="submit" [disabled]="!ready() || sending()">
+      {{ sending() ? '傳送中…' : '送出訊息' }}
+    </button>
+    <p class="error" role="alert">{{ error() }}</p>
+  </form>
+}

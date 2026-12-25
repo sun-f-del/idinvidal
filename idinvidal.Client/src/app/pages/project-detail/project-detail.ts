@@ -2,13 +2,15 @@ import { Component, inject } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { ContentService } from '../../core/content.service';
 import { loadContent } from '../../core/load-content';
+import { ProjectDocument } from '../../core/models';
 import { SeoService } from '../../core/seo.service';
 import { LoadMessage } from '../../shared/load-message';
-import { PeriodPipe } from '../../shared/period.pipe';
+import { ImageViewer } from '../../shared/image-viewer';
+import { MonthPipe, PeriodPipe } from '../../shared/period.pipe';
 
 @Component({
   selector: 'app-project-detail',
-  imports: [LoadMessage, PeriodPipe, RouterLink],
+  imports: [ImageViewer, LoadMessage, MonthPipe, PeriodPipe, RouterLink],
   templateUrl: './project-detail.html',
   styles: `
     .entry h2 {
@@ -19,6 +21,26 @@ import { PeriodPipe } from '../../shared/period.pipe';
     .details {
       margin-top: 2.5rem;
     }
+
+    .improvement + .improvement {
+      margin-top: 2rem;
+    }
+
+    dl {
+      display: grid;
+      grid-template-columns: 3rem 1fr;
+      gap: 0.25rem 1rem;
+      margin: 0;
+    }
+
+    dt {
+      color: var(--ink-muted);
+    }
+
+    dd {
+      min-width: 0;
+      margin: 0;
+    }
   `,
 })
 export class ProjectDetailPage {
@@ -26,6 +48,13 @@ export class ProjectDetailPage {
   private readonly seo = inject(SeoService);
   private readonly slug = inject(ActivatedRoute).snapshot.paramMap.get('slug')!;
   private readonly path = `/projects/${this.slug}`;
+
+  protected readonly kindNames: Record<ProjectDocument['kind'], string> = {
+    Requirement: '需求文件',
+    Diagram: '流程圖',
+    TestEvidence: '測試證據',
+    Other: '其他',
+  };
 
   protected readonly state;
 
@@ -44,5 +73,9 @@ export class ProjectDetailPage {
           noIndex: true,
         }),
     });
+  }
+
+  protected size(bytes: number): string {
+    return bytes < 1024 * 1024 ? `${Math.ceil(bytes / 1024)} KB` : `${(bytes / 1024 / 1024).toFixed(1)} MB`;
   }
 }

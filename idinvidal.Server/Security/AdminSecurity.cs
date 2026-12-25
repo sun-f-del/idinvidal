@@ -13,6 +13,7 @@ public static class AdminSecurity
     public const string MfaPolicy = "AdminMfa";
 
     public const string LoginRateLimit = "login";
+    public const string ContactRateLimit = "contact";
 
     public const string MfaClaimType = "amr";
     public const string MfaClaimValue = "mfa";
@@ -75,12 +76,19 @@ public static class AdminSecurity
             options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
             options.OnRejected = async (context, cancellationToken) =>
             {
+                if (context.HttpContext.Request.Path.StartsWithSegments("/api"))
+                {
+                    return; // 由 API 的錯誤處理輸出 ProblemDetails
+                }
                 context.HttpContext.Response.ContentType = "text/plain; charset=utf-8";
                 await context.HttpContext.Response.WriteAsync("嘗試次數過多，請一分鐘後再試。", cancellationToken);
             };
             options.AddPolicy(LoginRateLimit, context => RateLimitPartition.GetFixedWindowLimiter(
                 context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
                 _ => new FixedWindowRateLimiterOptions { PermitLimit = 10, Window = TimeSpan.FromMinutes(1) }));
+            options.AddPolicy(ContactRateLimit, context => RateLimitPartition.GetFixedWindowLimiter(
+                context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+                _ => new FixedWindowRateLimiterOptions { PermitLimit = 5, Window = TimeSpan.FromMinutes(10) }));
         });
 
         return services;

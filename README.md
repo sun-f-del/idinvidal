@@ -6,6 +6,7 @@
 | `idinvidal.Client` | Angular 21：公開前台，建置時預渲染成靜態 HTML |
 | `idinvidal.Tests` | 後端測試 |
 | `database` | 建表腳本 `schema.sql`、示範資料、唯讀登入設定 |
+| `deploy` | 發佈、備份與還原測試腳本，以及 [IIS 部署說明](deploy/README.md) |
 
 ## 開發啟動
 
@@ -50,7 +51,19 @@ dotnet run --project idinvidal.Server -- set-admin
 - 使用 [QuestPDF](https://www.questpdf.com/license/) Community License，適用於年收入低於 100 萬美元的個人與組織。
 - 內嵌字型為修改過字元對應的 Noto Sans TC。更換字型時，需先用 `tools/fix-font-cmap.py` 處理，否則 PDF 中的文字可能無法搜尋。
 
+## 聯絡表單
+
+訊息先存入資料庫，再寄通知信到 `Smtp:To`。寄信失敗會重試 4 次，之後可在後台「聯絡訊息」手動重寄。沒有設定 `Smtp` 時只存入資料庫。訊息保存 365 天後自動刪除（`Contact:RetentionDays`）；修改天數時，也要修改聯絡頁的個人資料說明。
+
+本機要測試寄信時，用 `dotnet user-secrets set --project idinvidal.Server "Smtp:Host" "..."` 設定 `Host`、`UserName`、`Password`、`From`、`To`。
+
+## 上傳檔與日誌
+
+工程文件、登入金鑰與日誌存在 `Storage:Path`，開發時是 `idinvidal.Server/App_Data`（不會提交到 Git）。
+
 ## 前台正式建置
+
+部署時請直接使用 `deploy/publish.ps1`，它會一併建置前台與後端。本節說明單獨建置前台的方式。
 
 搜尋引擎讀到的 HTML 是建置時從 API 取得的內容，因此建置時後端必須啟動。在 PowerShell 執行：
 

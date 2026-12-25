@@ -1,17 +1,22 @@
 using idinvidal.Server.Caching;
+using idinvidal.Server.Contact;
 using idinvidal.Server.Data;
+using idinvidal.Server.Files;
+using idinvidal.Server.Hosting;
 using idinvidal.Server.Pdf;
 using idinvidal.Server.Security;
 using idinvidal.Server.Services;
 using Microsoft.EntityFrameworkCore;
+using Serilog;
 
 var builder = WebApplication.CreateBuilder(args);
 
 var isSetAdmin = args.FirstOrDefault() == SetAdminCommand.Name;
+builder.AddInfrastructure();
 if (isSetAdmin)
 {
     // 避免記錄訊息混入輸入提示
-    builder.Logging.ClearProviders();
+    builder.Services.AddSerilog(Serilog.Core.Logger.None);
 }
 
 // 後台 MVC（Areas/Admin）與公開 Web API（Controllers/Api）共用
@@ -34,7 +39,7 @@ builder.Services.AddDbContext<PublicDbContext>(options =>
     options.UseSqlServer(publicConnection, sql => sql.EnableRetryOnFailure()));
 
 // 公開 API 快取：後台儲存時立即清除，到期時間只是最後防線
-builder.Services.AddSingleton<PublicCacheInvalidator>();
+builder.Services.AddScoped<PublicCacheInvalidator>();
 builder.Services.AddOutputCache(options =>
     options.AddPolicy(PublicCache.Policy, policy => policy
         .Expire(TimeSpan.FromMinutes(5))
@@ -43,6 +48,15 @@ builder.Services.AddOutputCache(options =>
 
 builder.Services.AddScoped<IPublicContentService, PublicContentService>();
 builder.Services.AddScoped<CvPdfService>();
+builder.Services.AddSingleton<UploadStore>();
+
+// 聯絡表單與通知信
+builder.Services.Configure<SmtpOptions>(builder.Configuration.GetSection("Smtp"));
+builder.Services.AddSingleton<IMailSender, SmtpMailSender>();
+builder.Services.AddSingleton<ContactSignal>();
+builder.Services.AddSingleton<ContactMailWorker>();
+builder.Services.AddHostedService(services => services.GetRequiredService<ContactMailWorker>());
+
 CvDocument.Initialize();
 
 // API 錯誤格式、文件、健康檢查
@@ -66,6 +80,9 @@ if (isSetAdmin)
 {
     return await SetAdminCommand.RunAsync(app.Services);
 }
+
+app.UseSerilogRequestLogging();
+app.UseSecurityHeaders();
 
 if (!app.Environment.IsDevelopment())
 {
@@ -110,6 +127,9 @@ app.MapAreaControllerRoute(
     name: "admin",
     areaName: "Admin",
     pattern: "admin/{controller=Home}/{action=Index}/{id?}");
+
+// 必須在其他路由之後
+app.UseClientApp();
 
 app.Run();
 return 0;

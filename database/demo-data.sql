@@ -32,6 +32,10 @@ VALUES (@cat, N'SQL Server', 2, 2021, 1, 1, @now, @now);
 SET @skill = SCOPE_IDENTITY();
 INSERT dbo.ProjectSkill (ProjectId, SkillId, EvidenceNote) VALUES (@proj, @skill, N'【示範】索引設計與交易控制。');
 
+INSERT dbo.ImprovementRecord (ProjectId, Title, RecordedDate, Problem, Cause, Action, Verification, SortOrder, IsPublished, CreatedAt, UpdatedAt)
+VALUES (@proj, N'【示範】預約列表變快', '2023-06-01', N'【示範】列表載入緩慢。', N'【示範】查詢條件沒有適合的索引。',
+        N'【示範】新增複合索引。', N'【示範】以相同資料量測，確認時間縮短。', 1, 1, @now, @now);
+
 INSERT dbo.ProfileHighlight (Type, Title, Description, ProjectId, SortOrder, IsPublished, CreatedAt, UpdatedAt)
 VALUES (1, N'【示範】後端工程師', N'【示範】適合以資料為核心的系統。', NULL, 1, 1, @now, @now),
        (3, N'【示範】重視資料正確性', N'【示範】從資料庫層防止錯誤。', @proj, 1, 1, @now, @now);

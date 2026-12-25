@@ -81,6 +81,10 @@ public sealed class DatabaseFixture : IAsyncLifetime
             new ProjectSkill { Project = openProject, Skill = openSkill, EvidenceNote = "公開證據" },
             new ProjectSkill { Project = openProject, Skill = hiddenSkill, EvidenceNote = Secret },
             new ProjectSkill { Project = hiddenProject, Skill = openSkill, EvidenceNote = Secret });
+        // 只有「公開專案的公開項目」可以被看到
+        db.AddRange(NewEvidence(openProject, "公開", published: true));
+        db.AddRange(NewEvidence(openProject, Secret, published: false));
+        db.AddRange(NewEvidence(hiddenProject, Secret, published: true));
         db.AddRange(NewQualifications("公開", published: true));
         db.AddRange(NewQualifications(Secret, published: false));
         db.AddRange(
@@ -88,6 +92,20 @@ public sealed class DatabaseFixture : IAsyncLifetime
             NewHighlight("佐證未公開", hiddenProject, published: true),
             NewHighlight(Secret, null, published: false));
     }
+
+    private static IEnumerable<object> NewEvidence(Project project, string text, bool published) =>
+    [
+        new ProjectDocument
+        {
+            Project = project, Title = text, Kind = DocumentKind.Diagram, FileName = text, StoredName = "x.png",
+            ContentType = "image/png", IsPublished = published,
+        },
+        new ImprovementRecord
+        {
+            Project = project, Title = text, Problem = text, Cause = text, Action = text, Verification = text,
+            RecordedDate = new DateOnly(2024, 1, 1), IsPublished = published,
+        },
+    ];
 
     private static IEnumerable<object> NewQualifications(string prefix, bool published) =>
     [

@@ -3,6 +3,8 @@ using idinvidal.Server.Data;
 using idinvidal.Server.Data.Entities;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
+using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.EntityFrameworkCore;
 
 namespace idinvidal.Server.Areas.Admin.Controllers;
 
@@ -34,6 +36,19 @@ public abstract class ContentControllerBase<TEntity, TForm>(AppDbContext db) : A
     /// <summary>填入下拉選單等不由表單送出的資料。</summary>
     protected virtual Task LoadOptionsAsync(TForm form) => Task.CompletedTask;
 
+    /// <summary>儲存前的額外處理，例如檔案。回傳 false 時中止，並需自行寫入 ModelState。</summary>
+    protected virtual Task<bool> BeforeSaveAsync(TForm form, TEntity entity) => Task.FromResult(true);
+
+    /// <summary>儲存完成或失敗後的清理。</summary>
+    protected virtual void AfterSave(TEntity entity, bool succeeded) { }
+
+    protected virtual void AfterDelete(TEntity entity) { }
+
+    protected Task<List<SelectListItem>> ProjectOptionsAsync() => Db.Projects
+        .OrderBy(x => x.SortOrder).ThenBy(x => x.Title)
+        .Select(x => new SelectListItem(x.IsPublished ? x.Title : x.Title + "（未公開）", x.Id.ToString()))
+        .ToListAsync();
+
     public override void OnActionExecuting(ActionExecutingContext context) => ViewData["ItemName"] = ItemName;
 
     [HttpGet]
@@ -53,7 +68,7 @@ public abstract class ContentControllerBase<TEntity, TForm>(AppDbContext db) : A
         var entity = NewEntity();
         Apply(form, entity);
         Db.Add(entity);
-        return await TrySaveAsync(Db, UniqueField) ? Done("已新增") : await FormAsync(form);
+        return await SaveAsync(form, entity) ? Done("已新增") : await FormAsync(form);
     }
 
     [HttpGet]
@@ -85,7 +100,7 @@ public abstract class ContentControllerBase<TEntity, TForm>(AppDbContext db) : A
         entry.Property(x => x.RowVersion).OriginalValue = form.RowVersion ?? [];
         // 即使只改了關聯資料，也要更新主資料，版本檢查才會生效
         entry.Property(x => x.UpdatedAt).IsModified = true;
-        return await TrySaveAsync(Db, UniqueField) ? Done("已儲存") : await FormAsync(form);
+        return await SaveAsync(form, entity) ? Done("已儲存") : await FormAsync(form);
     }
 
     [HttpPost]
@@ -99,6 +114,7 @@ public abstract class ContentControllerBase<TEntity, TForm>(AppDbContext db) : A
                 TempData["Error"] = "無法刪除：這筆資料仍被其他資料使用，請先解除關聯。";
                 return RedirectToAction(nameof(Index));
             }
+            AfterDelete(entity);
         }
         return Done("已刪除");
     }
@@ -111,8 +127,23 @@ public abstract class ContentControllerBase<TEntity, TForm>(AppDbContext db) : A
             return NotFound();
         }
         entity.IsPublished = isPublished;
-        await Db.SaveChangesAsync();
+        if (!await TrySaveAsync(Db))
+        {
+            TempData["Error"] = "無法變更：公開前的必填內容尚未完成，請先修改這筆資料。";
+            return RedirectToAction(nameof(Index));
+        }
         return Done(isPublished ? "已公開" : "已取消公開");
+    }
+
+    private async Task<bool> SaveAsync(TForm form, TEntity entity)
+    {
+        if (!await BeforeSaveAsync(form, entity))
+        {
+            return false;
+        }
+        var succeeded = await TrySaveAsync(Db, UniqueField);
+        AfterSave(entity, succeeded);
+        return succeeded;
     }
 
     private async Task<IActionResult> FormAsync(TForm form)

@@ -115,10 +115,24 @@ public class PublicContentService(PublicDbContext db) : IPublicContentService
                 select new ProjectSkillDto(skill.Name, link.EvidenceNote))
             .ToListAsync(cancellationToken);
 
+        var improvements = await db.ImprovementRecords
+            .Where(x => x.ProjectId == project.Id)
+            .OrderBy(x => x.SortOrder).ThenByDescending(x => x.RecordedDate).ThenBy(x => x.Id)
+            .Select(x => new ImprovementDto(x.Title, x.RecordedDate, x.Problem, x.Cause, x.Action, x.Verification))
+            .ToListAsync(cancellationToken);
+
+        var documents = await db.ProjectDocuments
+            .Where(x => x.ProjectId == project.Id)
+            .OrderBy(x => x.Kind).ThenBy(x => x.SortOrder).ThenBy(x => x.Id)
+            .Select(x => new DocumentDto(
+                x.Title, x.Kind, "/api/documents/" + x.Id, x.ContentType.StartsWith("image/"), x.SizeBytes))
+            .ToListAsync(cancellationToken);
+
         return new ProjectDetailDto(
             project.Slug, project.Title, project.Role, project.Summary,
             project.Problem, project.Solution, project.Result,
-            project.StartDate, project.EndDate, project.RepoUrl, project.DemoUrl, skills);
+            project.StartDate, project.EndDate, project.RepoUrl, project.DemoUrl,
+            skills, improvements, documents);
     }
 
     public async Task<QualificationsDto> GetQualificationsAsync(CancellationToken cancellationToken) => new(

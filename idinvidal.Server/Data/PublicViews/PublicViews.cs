@@ -115,3 +115,31 @@ public class PublicLanguageSkill
     public required string Level { get; init; }
     public int SortOrder { get; init; }
 }
+
+public class PublicProjectDocument
+{
+    public int Id { get; init; }
+    public int ProjectId { get; init; }
+    public required string Title { get; init; }
+    public DocumentKind Kind { get; init; }
+    public required string FileName { get; init; }
+
+    /// <summary>磁碟檔名，只供伺服器讀檔，不可放入 DTO。</summary>
+    public required string StoredName { get; init; }
+    public required string ContentType { get; init; }
+    public long SizeBytes { get; init; }
+    public int SortOrder { get; init; }
+}
+
+public class PublicImprovementRecord
+{
+    public int Id { get; init; }
+    public int ProjectId { get; init; }
+    public required string Title { get; init; }
+    public DateOnly RecordedDate { get; init; }
+    public required string Problem { get; init; }
+    public required string Cause { get; init; }
+    public required string Action { get; init; }
+    public required string Verification { get; init; }
+    public int SortOrder { get; init; }
+}

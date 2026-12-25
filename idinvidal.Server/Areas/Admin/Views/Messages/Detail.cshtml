@@ -1,0 +1,15 @@
+@model ContactMessage
+@{
+    ViewData["Title"] = "聯絡訊息";
+}
+<h1 class="h3">@Model.Name</h1>
+<p><a href="mailto:@Model.Email">@Model.Email</a>，@Model.CreatedAt.ToLocalTime().ToString("yyyy/MM/dd HH:mm")</p>
+<p style="white-space: pre-line">@Model.Message</p>
+<div class="d-flex gap-2">
+    <a asp-action="Index" asp-route-id="" class="btn btn-outline-secondary">返回</a>
+    @if (Model.MailStatus == MailStatus.Failed)
+    {
+        <form asp-action="Resend" asp-route-id="@Model.Id" method="post"><button class="btn btn-outline-primary">重新寄送通知信</button></form>
+    }
+    <form asp-action="Delete" asp-route-id="@Model.Id" method="post" data-confirm="確定要刪除這則訊息嗎？刪除後無法復原。"><button class="btn btn-outline-danger">刪除</button></form>
+</div>

@@ -20,6 +20,9 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityUser
     public DbSet<Education> Educations => Set<Education>();
     public DbSet<Certification> Certifications => Set<Certification>();
     public DbSet<LanguageSkill> LanguageSkills => Set<LanguageSkill>();
+    public DbSet<ProjectDocument> ProjectDocuments => Set<ProjectDocument>();
+    public DbSet<ImprovementRecord> ImprovementRecords => Set<ImprovementRecord>();
+    public DbSet<ContactMessage> ContactMessages => Set<ContactMessage>();
 
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
     {

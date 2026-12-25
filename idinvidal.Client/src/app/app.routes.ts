@@ -28,5 +28,12 @@ export const routes: Routes = [
     loadComponent: () =>
       import('./pages/qualifications/qualifications').then((m) => m.Qualifications),
   },
-  { path: '**', redirectTo: '' },
+  {
+    path: 'contact',
+    loadComponent: () => import('./pages/contact/contact').then((m) => m.Contact),
+  },
+  {
+    path: '**',
+    loadComponent: () => import('./pages/not-found/not-found').then((m) => m.NotFound),
+  },
 ];

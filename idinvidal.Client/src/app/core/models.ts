@@ -78,6 +78,33 @@ export interface ProjectDetail {
   repoUrl: string | null;
   demoUrl: string | null;
   skills: { name: string; note: string | null }[];
+  improvements: Improvement[];
+  documents: ProjectDocument[];
+}
+
+export interface Improvement {
+  title: string;
+  recordedDate: string;
+  problem: string;
+  cause: string;
+  action: string;
+  verification: string;
+}
+
+export interface ProjectDocument {
+  title: string;
+  kind: 'Requirement' | 'Diagram' | 'TestEvidence' | 'Other';
+  url: string;
+  isImage: boolean;
+  sizeBytes: number;
+}
+
+export interface ContactRequest {
+  name: string;
+  email: string;
+  message: string;
+  /** 誘捕自動程式的欄位，一般訪客不會填寫。 */
+  website: string;
 }
 
 export interface Education {

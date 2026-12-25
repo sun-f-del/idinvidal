@@ -1,0 +1,28 @@
+@model DocumentForm
+<div class="mb-3">
+    <label asp-for="ProjectId" class="form-label"></label>
+    <select asp-for="ProjectId" asp-items="Model.ProjectOptions" class="form-select"><option value="">請選擇</option></select>
+    <span asp-validation-for="ProjectId" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="Title" class="form-label"></label>
+    <input asp-for="Title" class="form-control" />
+    <span asp-validation-for="Title" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="Kind" class="form-label"></label>
+    <select asp-for="Kind" asp-items="Html.GetEnumSelectList<DocumentKind>()" class="form-select"></select>
+    <span asp-validation-for="Kind" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="File" class="form-label"></label>
+    <input asp-for="File" class="form-control" accept=".pdf,.png,.jpg,.jpeg,.webp" />
+    <div class="form-text">
+        只接受 @idinvidal.Server.Files.UploadStore.AllowedDescription。上傳前請確認內容沒有客戶名稱、個資或機密。
+        @if (!string.IsNullOrEmpty(Model.CurrentFileName))
+        {
+            <span>目前檔案：<a asp-action="Preview" target="_blank">@Model.CurrentFileName</a>，不更換請留空。</span>
+        }
+    </div>
+    <span asp-validation-for="File" class="text-danger"></span>
+</div>

@@ -55,7 +55,9 @@ public record ProjectDetailDto(
     DateOnly? EndDate,
     string? RepoUrl,
     string? DemoUrl,
-    IReadOnlyList<ProjectSkillDto> Skills);
+    IReadOnlyList<ProjectSkillDto> Skills,
+    IReadOnlyList<ImprovementDto> Improvements,
+    IReadOnlyList<DocumentDto> Documents);
 
 public record ProjectSkillDto(string Name, string? Note);
 
@@ -71,3 +73,9 @@ public record EducationDto(string School, string Major, string? Degree, DateOnly
 public record CertificationDto(string Name, string Issuer, DateOnly IssuedDate, DateOnly? ExpiryDate, string? CredentialUrl);
 
 public record LanguageDto(string Name, string Level);
+
+/// <param name="Url">檔案網址，圖片可直接顯示。</param>
+public record DocumentDto(string Title, DocumentKind Kind, string Url, bool IsImage, long SizeBytes);
+
+public record ImprovementDto(
+    string Title, DateOnly RecordedDate, string Problem, string Cause, string Action, string Verification);

@@ -47,6 +47,47 @@
         </div>
       </section>
     }
+    @if (s.data.improvements.length) {
+      <section class="entry">
+        <h2>改進紀錄</h2>
+        <div>
+          @for (item of s.data.improvements; track $index) {
+            <article class="improvement">
+              <h3>{{ item.title }}</h3>
+              <p class="muted">{{ item.recordedDate | month }}</p>
+              <dl>
+                <dt>問題</dt>
+                <dd class="text">{{ item.problem }}</dd>
+                <dt>原因</dt>
+                <dd class="text">{{ item.cause }}</dd>
+                <dt>處理</dt>
+                <dd class="text">{{ item.action }}</dd>
+                <dt>驗證</dt>
+                <dd class="text">{{ item.verification }}</dd>
+              </dl>
+            </article>
+          }
+        </div>
+      </section>
+    }
+    @if (s.data.documents.length) {
+      <section class="entry">
+        <h2>工程文件</h2>
+        <div>
+          @for (document of s.data.documents; track document.url) {
+            @let caption = document.title + '（' + kindNames[document.kind] + '）';
+            @if (document.isImage) {
+              <app-image-viewer [url]="document.url" [caption]="caption" />
+            } @else {
+              <p>
+                <a [href]="document.url" target="_blank" rel="noopener">{{ caption }}</a>
+                <span class="muted"> PDF，{{ size(document.sizeBytes) }}</span>
+              </p>
+            }
+          }
+        </div>
+      </section>
+    }
   </div>
 } @else {
   <h1>專案</h1>

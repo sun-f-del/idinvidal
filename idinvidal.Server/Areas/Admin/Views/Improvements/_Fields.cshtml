@@ -1,0 +1,36 @@
+@model ImprovementForm
+<div class="mb-3">
+    <label asp-for="ProjectId" class="form-label"></label>
+    <select asp-for="ProjectId" asp-items="Model.ProjectOptions" class="form-select"><option value="">請選擇</option></select>
+    <span asp-validation-for="ProjectId" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="Title" class="form-label"></label>
+    <input asp-for="Title" class="form-control" />
+    <span asp-validation-for="Title" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="RecordedDate" class="form-label"></label>
+    <input asp-for="RecordedDate" type="date" asp-format="{0:yyyy-MM-dd}" class="form-control narrow" />
+    <span asp-validation-for="RecordedDate" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="Problem" class="form-label"></label>
+    <textarea asp-for="Problem" class="form-control" rows="3"></textarea>
+    <span asp-validation-for="Problem" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="Cause" class="form-label"></label>
+    <textarea asp-for="Cause" class="form-control" rows="3"></textarea>
+    <span asp-validation-for="Cause" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="Action" class="form-label"></label>
+    <textarea asp-for="Action" class="form-control" rows="3"></textarea>
+    <span asp-validation-for="Action" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="Verification" class="form-label"></label>
+    <textarea asp-for="Verification" class="form-control" rows="3"></textarea>
+    <span asp-validation-for="Verification" class="text-danger"></span>
+</div>

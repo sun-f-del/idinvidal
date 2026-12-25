@@ -1,0 +1,31 @@
+@model List<ContactMessage>
+@{
+    ViewData["Title"] = "聯絡訊息";
+}
+<h1 class="h3">聯絡訊息</h1>
+@if (ViewData["MailConfigured"] is false)
+{
+    <div class="alert alert-warning">尚未設定寄信（Smtp），新訊息只會出現在這裡，不會寄到你的信箱。</div>
+}
+@if (Model.Count == 0)
+{
+    <p>目前沒有訊息。</p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead><tr><th>寄件人</th><th>時間</th><th>通知信</th></tr></thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr class="@(item.IsRead ? "" : "fw-bold")">
+                        <td><a asp-action="Detail" asp-route-id="@item.Id">@item.Name</a>@(item.IsRead ? "" : "（未讀）")</td>
+                        <td>@item.CreatedAt.ToLocalTime().ToString("yyyy/MM/dd HH:mm")</td>
+                        <td>@(item.MailStatus switch { MailStatus.Sent => "已寄出", MailStatus.Failed => "寄送失敗", _ => "待寄送" })</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

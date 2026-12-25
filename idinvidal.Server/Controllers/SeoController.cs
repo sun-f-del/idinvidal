@@ -11,7 +11,7 @@ namespace idinvidal.Server.Controllers;
 [OutputCache(PolicyName = PublicCache.Policy)]
 public class SeoController(IPublicContentService content, IConfiguration configuration) : ControllerBase
 {
-    private static readonly string[] Pages = ["/", "/experience", "/skills", "/projects", "/qualifications"];
+    private static readonly string[] Pages = ["/", "/experience", "/skills", "/projects", "/qualifications", "/contact"];
 
     /// <summary>正式網址，在 Site:BaseUrl 設定。</summary>
     private string? BaseUrl => configuration["Site:BaseUrl"]?.TrimEnd('/');

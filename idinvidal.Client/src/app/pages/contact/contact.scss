@@ -1,0 +1,74 @@
+form {
+  max-width: 42rem;
+}
+
+h1:focus {
+  outline: none;
+}
+
+.field {
+  margin-bottom: 0.75rem;
+}
+
+label {
+  display: block;
+  margin-bottom: 0.25rem;
+  font-weight: 700;
+}
+
+input,
+textarea {
+  width: 100%;
+  padding: 0.625rem 0.75rem;
+  border: 1px solid var(--ink-muted);
+  border-radius: 4px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+
+  &[aria-invalid='true'] {
+    border-color: var(--error);
+  }
+}
+
+textarea {
+  resize: vertical;
+}
+
+.error {
+  min-height: 1.75rem;
+  margin: 0;
+  color: var(--error);
+}
+
+.trap {
+  position: absolute;
+  left: -10000px;
+}
+
+.notice {
+  margin-bottom: 1.5rem;
+  color: var(--ink-muted);
+  font-size: 0.9375rem;
+
+  h2 {
+    margin: 0 0 0.25rem;
+    font-size: 1rem;
+  }
+}
+
+button {
+  padding: 0.625rem 1.5rem;
+  border: 0;
+  border-radius: 4px;
+  background: var(--accent);
+  color: var(--surface);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: default;
+  }
+}

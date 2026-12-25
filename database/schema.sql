@@ -599,3 +599,131 @@ END;
 COMMIT;
 GO
 
+BEGIN TRANSACTION;
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261225075139_AddEvidenceAndContact'
+)
+BEGIN
+    CREATE TABLE [ContactMessage] (
+        [Id] int NOT NULL IDENTITY,
+        [Name] nvarchar(100) NOT NULL,
+        [Email] nvarchar(254) NOT NULL,
+        [Message] nvarchar(4000) NOT NULL,
+        [IsRead] bit NOT NULL,
+        [MailStatus] tinyint NOT NULL,
+        [MailAttempts] int NOT NULL,
+        [NextAttemptAt] datetime2(0) NOT NULL,
+        [SentAt] datetime2(0) NULL,
+        [CreatedAt] datetime2(0) NOT NULL,
+        [UpdatedAt] datetime2(0) NOT NULL,
+        [RowVersion] rowversion NOT NULL,
+        CONSTRAINT [PK_ContactMessage] PRIMARY KEY ([Id]),
+        CONSTRAINT [CK_ContactMessage_MailStatus] CHECK ([MailStatus] IN (0, 1, 2))
+    );
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261225075139_AddEvidenceAndContact'
+)
+BEGIN
+    CREATE TABLE [ImprovementRecord] (
+        [Id] int NOT NULL IDENTITY,
+        [ProjectId] int NOT NULL,
+        [Title] nvarchar(100) NOT NULL,
+        [RecordedDate] date NOT NULL,
+        [Problem] nvarchar(1000) NOT NULL,
+        [Cause] nvarchar(1000) NOT NULL,
+        [Action] nvarchar(1000) NOT NULL,
+        [Verification] nvarchar(1000) NULL,
+        [SortOrder] int NOT NULL,
+        [IsPublished] bit NOT NULL,
+        [CreatedAt] datetime2(0) NOT NULL,
+        [UpdatedAt] datetime2(0) NOT NULL,
+        [RowVersion] rowversion NOT NULL,
+        CONSTRAINT [PK_ImprovementRecord] PRIMARY KEY ([Id]),
+        CONSTRAINT [CK_ImprovementRecord_Publish] CHECK ([IsPublished] = 0 OR [Verification] IS NOT NULL),
+        CONSTRAINT [FK_ImprovementRecord_Project_ProjectId] FOREIGN KEY ([ProjectId]) REFERENCES [Project] ([Id]) ON DELETE NO ACTION
+    );
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261225075139_AddEvidenceAndContact'
+)
+BEGIN
+    CREATE TABLE [ProjectDocument] (
+        [Id] int NOT NULL IDENTITY,
+        [ProjectId] int NOT NULL,
+        [Title] nvarchar(100) NOT NULL,
+        [Kind] tinyint NOT NULL,
+        [FileName] nvarchar(200) NOT NULL,
+        [StoredName] varchar(50) NOT NULL,
+        [ContentType] varchar(100) NOT NULL,
+        [SizeBytes] bigint NOT NULL,
+        [SortOrder] int NOT NULL,
+        [IsPublished] bit NOT NULL,
+        [CreatedAt] datetime2(0) NOT NULL,
+        [UpdatedAt] datetime2(0) NOT NULL,
+        [RowVersion] rowversion NOT NULL,
+        CONSTRAINT [PK_ProjectDocument] PRIMARY KEY ([Id]),
+        CONSTRAINT [CK_ProjectDocument_Kind] CHECK ([Kind] IN (1, 2, 3, 4)),
+        CONSTRAINT [FK_ProjectDocument_Project_ProjectId] FOREIGN KEY ([ProjectId]) REFERENCES [Project] ([Id]) ON DELETE NO ACTION
+    );
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261225075139_AddEvidenceAndContact'
+)
+BEGIN
+    EXEC(N'CREATE INDEX [IX_ContactMessage_NextAttemptAt] ON [ContactMessage] ([NextAttemptAt]) WHERE [MailStatus] = 0');
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261225075139_AddEvidenceAndContact'
+)
+BEGIN
+    CREATE INDEX [IX_ImprovementRecord_ProjectId] ON [ImprovementRecord] ([ProjectId]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261225075139_AddEvidenceAndContact'
+)
+BEGIN
+    CREATE INDEX [IX_ProjectDocument_ProjectId] ON [ProjectDocument] ([ProjectId]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261225075139_AddEvidenceAndContact'
+)
+BEGIN
+    EXEC (N'CREATE VIEW pub.ProjectDocument AS
+    SELECT d.Id, d.ProjectId, d.Title, d.Kind, d.FileName, d.StoredName, d.ContentType, d.SizeBytes, d.SortOrder
+    FROM dbo.ProjectDocument AS d
+    INNER JOIN dbo.Project AS p ON p.Id = d.ProjectId
+    WHERE d.IsPublished = 1 AND p.IsPublished = 1');
+
+    EXEC (N'CREATE VIEW pub.ImprovementRecord AS
+    SELECT r.Id, r.ProjectId, r.Title, r.RecordedDate, r.Problem, r.Cause, r.Action, r.Verification, r.SortOrder
+    FROM dbo.ImprovementRecord AS r
+    INNER JOIN dbo.Project AS p ON p.Id = r.ProjectId
+    WHERE r.IsPublished = 1 AND p.IsPublished = 1');
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261225075139_AddEvidenceAndContact'
+)
+BEGIN
+    INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
+    VALUES (N'20261225075139_AddEvidenceAndContact', N'10.0.16');
+END;
+
+COMMIT;
+GO
+
