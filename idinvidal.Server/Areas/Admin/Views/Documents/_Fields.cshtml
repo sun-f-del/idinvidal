@@ -16,7 +16,9 @@
 </div>
 <div class="mb-3">
     <label asp-for="File" class="form-label"></label>
-    <input asp-for="File" class="form-control" accept=".pdf,.png,.jpg,.jpeg,.webp" />
+    <input asp-for="File" class="form-control" accept=".pdf,.png,.jpg,.jpeg,.webp" data-val="true"
+           data-val-required="@(Model.RowVersion is null ? "請選擇檔案" : null)"
+           data-val-filesize="檔案超過 10 MB，請縮小後再上傳" data-val-filesize-max="@idinvidal.Server.Files.UploadStore.MaxBytes" />
     <div class="form-text">
         只接受 @idinvidal.Server.Files.UploadStore.AllowedDescription。上傳前請確認內容沒有客戶名稱、個資或機密。
         @if (!string.IsNullOrEmpty(Model.CurrentFileName))

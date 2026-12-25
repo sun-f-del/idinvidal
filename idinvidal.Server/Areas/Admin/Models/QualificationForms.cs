@@ -13,6 +13,8 @@ public class EducationForm : PeriodForm
 
     [Display(Name = "學位（例如：學士）"), StringLength(50, ErrorMessage = MaxLength)]
     public string? Degree { get; set; }
+
+    protected override bool AllowsFutureEnd => true;
 }
 
 public class CertificationForm : PublishableForm, IValidatableObject
@@ -23,7 +25,7 @@ public class CertificationForm : PublishableForm, IValidatableObject
     [Display(Name = "發證單位"), Required(ErrorMessage = Required), StringLength(100, ErrorMessage = MaxLength)]
     public string Issuer { get; set; } = "";
 
-    [Display(Name = "取得日期"), Required(ErrorMessage = Required)]
+    [Display(Name = "取得日期"), Required(ErrorMessage = Required), NotFuture]
     public DateOnly? IssuedDate { get; set; }
 
     [Display(Name = "到期日期（永久有效請留空）")]
@@ -58,6 +60,6 @@ public class PdfForm
     [Display(Name = "使用公司真實名稱")]
     public bool UseRealCompanyNames { get; set; }
 
-    [Display(Name = "專案數量"), Range(0, 20, ErrorMessage = "{0}必須介於 {1} 到 {2}")]
+    [Display(Name = "專案數量"), Required(ErrorMessage = Required), Range(0, 20, ErrorMessage = "{0}必須介於 {1} 到 {2}")]
     public int ProjectCount { get; set; } = 3;
 }

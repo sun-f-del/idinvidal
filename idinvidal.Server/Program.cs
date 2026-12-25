@@ -1,3 +1,4 @@
+using idinvidal.Server.Areas.Admin.Models;
 using idinvidal.Server.Auditing;
 using idinvidal.Server.Caching;
 using idinvidal.Server.Contact;
@@ -24,6 +25,7 @@ if (isSetAdmin)
 // 後台 MVC（Areas/Admin）與公開 Web API（Controllers/Api）共用
 builder.Services.AddControllersWithViews(options =>
 {
+    options.ModelBinderProviders.Insert(0, new TrimmedStringBinderProvider());
     var messages = options.ModelBindingMessageProvider;
     messages.SetValueMustNotBeNullAccessor(_ => "請輸入內容");
     messages.SetValueMustBeANumberAccessor(name => $"{name}必須是數字");

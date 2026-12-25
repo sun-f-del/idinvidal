@@ -26,7 +26,7 @@ public abstract class ContentForm
 
 public abstract class SortableForm : ContentForm
 {
-    [Display(Name = "排序（數字小的在前）")]
+    [Display(Name = "排序（數字小的在前）"), Required(ErrorMessage = Required)]
     public int SortOrder { get; set; }
 }
 
@@ -60,6 +60,7 @@ public class ProfileForm : ContentForm
     public string? Email { get; set; }
 
     [Display(Name = "電話（不公開，產生 PDF 時可選擇加入）"), StringLength(30, ErrorMessage = MaxLength)]
+    [RegularExpression(PhonePattern, ErrorMessage = "電話至少 7 碼，只能使用數字、空格和 + - ( ) #，例如 0912-345-678")]
     public string? Phone { get; set; }
 }
 
@@ -83,17 +84,24 @@ public class HighlightForm : PublishableForm
 
 public abstract class PeriodForm : PublishableForm, IValidatableObject
 {
-    [Display(Name = "開始日期"), Required(ErrorMessage = Required)]
+    [Display(Name = "開始日期"), Required(ErrorMessage = Required), NotFuture]
     public DateOnly? StartDate { get; set; }
 
     [Display(Name = "結束日期（進行中請留空）")]
     public DateOnly? EndDate { get; set; }
+
+    /// <summary>結束日期可以是未來，例如預計畢業日。</summary>
+    protected virtual bool AllowsFutureEnd => false;
 
     public virtual IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
     {
         if (EndDate < StartDate)
         {
             yield return new ValidationResult("結束日期不能早於開始日期", [nameof(EndDate)]);
+        }
+        if (!AllowsFutureEnd && EndDate > NotFutureAttribute.Today)
+        {
+            yield return new ValidationResult("結束日期不能晚於今天，進行中請留空", [nameof(EndDate)]);
         }
     }
 }
@@ -140,7 +148,11 @@ public class ProjectForm : PeriodForm
 
     [Display(Name = "網址代稱"), Required(ErrorMessage = Required), StringLength(100, ErrorMessage = MaxLength)]
     [RegularExpression("^[a-z0-9]+(-[a-z0-9]+)*$", ErrorMessage = "{0}只能使用小寫英文、數字和連字號，例如 clinic-booking")]
-    public string Slug { get; set; } = "";
+    public string Slug
+    {
+        get;
+        set => field = value?.ToLowerInvariant() ?? "";
+    } = "";
 
     [Display(Name = "客戶名稱（不公開）"), StringLength(100, ErrorMessage = MaxLength)]
     public string? ClientName { get; set; }
@@ -176,6 +188,24 @@ public class ProjectForm : PeriodForm
 
     [BindNever, ValidateNever]
     public List<SelectListItem> ExperienceOptions { get; set; } = [];
+
+    public override IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
+    {
+        foreach (var result in base.Validate(validationContext))
+        {
+            yield return result;
+        }
+        // 沒有勾選的技能不會儲存，避免說明默默遺失
+        for (var i = 0; i < Skills.Count; i++)
+        {
+            if (!Skills[i].Selected && !string.IsNullOrWhiteSpace(Skills[i].EvidenceNote))
+            {
+                yield return new ValidationResult(
+                    "這項技能沒有勾選，說明不會儲存。請勾選技能，或清除說明",
+                    [$"{nameof(Skills)}[{i}].{nameof(ProjectSkillInput.EvidenceNote)}"]);
+            }
+        }
+    }
 }
 
 public class ProjectSkillInput
@@ -197,7 +227,7 @@ public class SkillCategoryForm : SortableForm
     public string Name { get; set; } = "";
 }
 
-public class SkillForm : PublishableForm
+public class SkillForm : PublishableForm, IValidatableObject
 {
     [Display(Name = "技能名稱"), Required(ErrorMessage = Required), StringLength(50, ErrorMessage = MaxLength)]
     public string Name { get; set; } = "";
@@ -213,4 +243,12 @@ public class SkillForm : PublishableForm
 
     [BindNever, ValidateNever]
     public List<SelectListItem> CategoryOptions { get; set; } = [];
+
+    public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
+    {
+        if (StartedYear > NotFutureAttribute.Today.Year)
+        {
+            yield return new ValidationResult("開始使用年份不能晚於今年", [nameof(StartedYear)]);
+        }
+    }
 }

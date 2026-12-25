@@ -35,7 +35,7 @@ public class DocumentForm : ProjectItemForm
 
 public class ImprovementForm : ProjectItemForm, IValidatableObject
 {
-    [Display(Name = "日期"), Required(ErrorMessage = Required)]
+    [Display(Name = "日期"), Required(ErrorMessage = Required), NotFuture]
     public DateOnly? RecordedDate { get; set; }
 
     [Display(Name = "問題"), Required(ErrorMessage = Required), StringLength(1000, ErrorMessage = MaxLength)]

@@ -6,6 +6,7 @@
 <form method="post" data-warn-unsaved>
 <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
 <input type="hidden" asp-for="RowVersion" />
+<p class="text-muted"><span class="required-mark">*</span> 為必填</p>
 <div class="mb-3">
     <label asp-for="FullName" class="form-label"></label>
     <input asp-for="FullName" class="form-control" />
@@ -45,7 +46,7 @@
 </div>
 <div class="mb-3">
     <label asp-for="Phone" class="form-label"></label>
-    <input asp-for="Phone" class="form-control" />
+    <input asp-for="Phone" type="tel" class="form-control" />
     <span asp-validation-for="Phone" class="text-danger"></span>
 </div>
 <partial name="_ConfirmPublish" model="Model" />

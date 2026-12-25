@@ -1,7 +1,9 @@
+using System.ComponentModel.DataAnnotations;
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 using System.Text.RegularExpressions;
+using idinvidal.Server.Areas.Admin.Models;
 using Microsoft.EntityFrameworkCore;
 
 namespace idinvidal.Tests;
@@ -158,6 +160,90 @@ public class AdminContentTests(DatabaseFixture fixture) : IClassFixture<Database
         Assert.Contains("已有相同的資料", await PostExpectingErrorAsync("/admin/projects/create", ProjectFields("open", "x")));
         Assert.Contains("請輸入專案名稱", await PostExpectingErrorAsync("/admin/projects/create", ProjectFields("ok-slug", "")));
     }
+
+    [Fact]
+    public async Task Surrounding_spaces_are_removed()
+    {
+        var fields = ProjectFields(" trimmed ", " 前後空白 ");
+        fields["RepoUrl"] = " https://example.test/repo ";
+        fields["ClientName"] = "   ";
+        var id = int.Parse(await CreateAsync("projects", fields));
+
+        await using var db = fixture.CreateContext();
+        var project = await db.Projects.SingleAsync(x => x.Id == id);
+        Assert.Equal(("trimmed", "前後空白", "https://example.test/repo", null),
+            (project.Slug, project.Title, project.RepoUrl, project.ClientName));
+    }
+
+    [Fact]
+    public async Task Slug_is_saved_in_lowercase()
+    {
+        var id = int.Parse(await CreateAsync("projects", ProjectFields("Clinic-Booking", "大寫代稱")));
+        await using var db = fixture.CreateContext();
+        Assert.Equal("clinic-booking", await db.Projects.Where(x => x.Id == id).Select(x => x.Slug).SingleAsync());
+    }
+
+    [Fact]
+    public async Task Future_or_mistyped_dates_are_rejected()
+    {
+        var tomorrow = DateTime.Now.AddDays(1).ToString("yyyy-MM-dd");
+        foreach (var start in new[] { tomorrow, "0202-01-01" })
+        {
+            var fields = ExperienceFields("");
+            fields["StartDate"] = start;
+            Assert.Contains("開始日期必須介於", await PostExpectingErrorAsync("/admin/experiences/create", fields));
+        }
+
+        var ended = ExperienceFields("");
+        ended["EndDate"] = tomorrow;
+        Assert.Contains("結束日期不能晚於今天", await PostExpectingErrorAsync("/admin/experiences/create", ended));
+
+        // 學歷可填預計畢業日
+        await CreateAsync("educations", new()
+        {
+            ["School"] = "學校", ["Major"] = "科系", ["StartDate"] = "2024-09-01", ["EndDate"] = tomorrow, ["SortOrder"] = "0",
+        });
+
+        Assert.Contains("不能晚於今年", await PostExpectingErrorAsync("/admin/skills/create", new()
+        {
+            ["Name"] = "未來技能", ["CategoryId"] = "1", ["Level"] = "2", ["SortOrder"] = "0",
+            ["StartedYear"] = (DateTime.Now.Year + 1).ToString(),
+        }));
+    }
+
+    [Theory]
+    [InlineData("0912-345-678", true)]
+    [InlineData("(02) 2345-6789 #123", true)]
+    [InlineData("+886 912 345 678", true)]
+    [InlineData("abc", false)]
+    [InlineData("12345", false)]
+    [InlineData("0912345678abc", false)]
+    public void Phone_format_is_checked(string phone, bool valid)
+    {
+        var form = new ProfileForm { FullName = "x", Headline = "x", Summary = "x", Phone = phone };
+        Assert.Equal(valid, Validator.TryValidateObject(form, new ValidationContext(form), null, validateAllProperties: true));
+    }
+
+    [Fact]
+    public async Task Skill_note_without_selection_is_rejected_instead_of_lost()
+    {
+        await using var db = fixture.CreateContext();
+        var fields = ProjectFields("note-only", "x");
+        fields["Skills[0].SkillId"] = (await db.Skills.Select(x => x.Id).FirstAsync()).ToString();
+        fields["Skills[0].EvidenceNote"] = "做了查詢調校";
+
+        var html = await PostExpectingErrorAsync("/admin/projects/create", fields);
+
+        Assert.Contains("說明不會儲存", html);
+        Assert.Contains("做了查詢調校", html);
+        Assert.False(await db.Projects.AnyAsync(x => x.Slug == "note-only"));
+    }
+
+    [Theory]
+    [InlineData("/admin/projects/create", "請輸入排序")]
+    [InlineData("/admin/pdf", "請輸入專案數量")]
+    public async Task Cleared_number_shows_chinese_message(string url, string message) =>
+        Assert.Contains($"data-val-required=\"{message}", await _admin.GetHtmlAsync(url));
 
     [Fact]
     public async Task Item_in_use_cannot_be_deleted_but_unused_can()

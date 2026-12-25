@@ -85,6 +85,39 @@
   outline-offset: 2px;
 }
 
+/* 驗證未通過的欄位 */
+.form-control.input-validation-error,
+.form-select.input-validation-error {
+  border-color: #b42318;
+  border-width: 2px;
+}
+
+/* 有必填驗證的欄位自動標示 */
+.required-mark,
+form[data-warn-unsaved] .form-label:has(~ [data-val-required])::after {
+  color: #b42318;
+  font-weight: 700;
+}
+
+form[data-warn-unsaved] .form-label:has(~ [data-val-required])::after {
+  content: ' *';
+}
+
+/* 長表單的分區標題 */
+.form-section {
+  margin: 1.5rem 0 0.75rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--bs-border-color);
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+.form-section:first-of-type {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+
 /* 提示框圖示與前台相同，不只以顏色區分 */
 .alert {
   --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M12 11v6M12 7v.01'/%3E%3C/svg%3E");
@@ -255,7 +288,22 @@
   overflow-wrap: anywhere;
 }
 
-/* 手機：表格改為逐筆卡片，按鈕列固定在畫面下方 */
+/* 表單的按鈕列固定在畫面下方，並避免遮住取得焦點的欄位 */
+html:has(.form-actions) {
+  scroll-padding-bottom: 5rem;
+}
+
+.form-actions {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  margin-inline: -1.5rem;
+  padding: 0.625rem 1.5rem;
+  border-top: 1px solid var(--bs-border-color);
+  background: var(--bs-body-bg);
+}
+
+/* 手機：表格改為逐筆卡片 */
 @media (max-width: 767.98px) {
   .table-cards,
   .table-cards tbody,
@@ -296,16 +344,6 @@
   .table-cards .btn,
   .form-actions .btn {
     min-height: 2.75rem;
-  }
-
-  .form-actions {
-    position: sticky;
-    bottom: 0;
-    z-index: 1;
-    margin-inline: -1.5rem;
-    padding: 0.625rem 1.5rem;
-    border-top: 1px solid var(--bs-border-color);
-    background: var(--bs-body-bg);
   }
 }
 

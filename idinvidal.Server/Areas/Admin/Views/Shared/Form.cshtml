@@ -6,6 +6,7 @@
 <form method="post" enctype="multipart/form-data" data-warn-unsaved>
     <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
     <input type="hidden" asp-for="RowVersion" />
+    <p class="text-muted"><span class="required-mark">*</span> 為必填</p>
     <partial name="_Fields" model="Model" />
     @if (Model is SortableForm sortable)
     {

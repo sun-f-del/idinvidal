@@ -37,4 +37,5 @@ public static class FormMessages
     public const string MaxLength = "{0}最多 {1} 個字";
     public const string HttpUrl = "{0}必須以 http:// 或 https:// 開頭";
     public const string HttpUrlPattern = @"^https?://\S+$";
+    public const string PhonePattern = @"^(?=(?:[^0-9]*[0-9]){7})[0-9+\-() #]+$";
 }
