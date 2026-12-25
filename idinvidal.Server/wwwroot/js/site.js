@@ -152,16 +152,115 @@ document.querySelectorAll('[data-val-length-max], [data-line-max]').forEach((fie
   render();
 });
 
+// 表單目前的內容。Draft 開頭的欄位由自動儲存維護，不算使用者的修改
+function snapshotOf(form, includeFiles = true) {
+  return JSON.stringify(
+    [...new FormData(form)]
+      .filter(([name]) => !name.startsWith('Draft'))
+      .map(([name, value]) => [name, value instanceof File ? (includeFiles ? value.name : '') : value]),
+  );
+}
+
 // 有未儲存的修改時，離開前提醒
+const savedSnapshots = new WeakMap();
 document.querySelectorAll('form[data-warn-unsaved]').forEach((form) => {
-  const snapshot = () =>
-    JSON.stringify([...new FormData(form)].map(([name, value]) => [name, value instanceof File ? value.name : value]));
   // 伺服器退回的內容尚未儲存
   const rejected = form.querySelector('.validation-summary-errors, .input-validation-error') !== null;
-  const saved = snapshot();
+  savedSnapshots.set(form, rejected ? null : snapshotOf(form));
   window.addEventListener('beforeunload', (event) => {
-    if (!form.dataset.busy && (rejected || snapshot() !== saved)) {
+    if (!form.dataset.busy && snapshotOf(form) !== savedSnapshots.get(form)) {
       event.preventDefault();
     }
   });
+  if (form.dataset.draftUrl) {
+    autosave(form);
+  }
 });
+
+/*
+ * 自動儲存草稿。表單需要：
+ * - data-draft-url：以 POST 接收整份表單（不含檔案），成功時回傳 JSON { draftId, draftVersion }；
+ *   草稿已在別處修改或已發布時回傳 409，且不可重新建立草稿。
+ * - 隱藏欄位 DraftId、DraftVersion，以及顯示狀態的 [data-draft-status]。
+ */
+function autosave(form) {
+  const status = form.querySelector('[data-draft-status]');
+  let timer = null;
+  let request = null;
+  let stopped = false;
+
+  const isSaved = () => snapshotOf(form, false) === savedSnapshots.get(form);
+  const schedule = (delay) => {
+    if (!stopped) {
+      timer ??= setTimeout(save, delay);
+    }
+  };
+  const show = (text, failed = false) => {
+    // 只有失敗時由報讀器主動讀出，避免打字時一直被打斷
+    status.toggleAttribute('role', false);
+    if (failed) {
+      status.setAttribute('role', 'alert');
+    }
+    status.classList.toggle('text-danger', failed);
+    status.textContent = text;
+  };
+
+  async function save() {
+    clearTimeout(timer);
+    timer = null;
+    if (stopped || request || form.dataset.busy || isSaved()) {
+      return;
+    }
+    const snapshot = snapshotOf(form, false);
+    const body = new FormData(form);
+    form.querySelectorAll('input[type="file"]').forEach((input) => body.delete(input.name));
+    request = new AbortController();
+    show('草稿儲存中…');
+    let failure = '';
+    try {
+      const response = await fetch(form.dataset.draftUrl, { method: 'POST', body, signal: request.signal });
+      if (response.status === 409) {
+        stopped = true;
+        failure = '這份內容已在其他視窗修改，已停止自動儲存。請先複製你的修改，再重新開啟此頁。';
+      } else if (response.redirected && /\/account\//i.test(response.url)) {
+        failure = '登入已逾時，草稿尚未儲存。請在新分頁登入，這裡會自動再試一次。';
+      } else if (!response.ok) {
+        throw new Error();
+      } else {
+        const result = await response.json();
+        form.elements.DraftId.value = result.draftId;
+        form.elements.DraftVersion.value = result.draftVersion;
+        savedSnapshots.set(form, snapshot);
+      }
+    } catch {
+      failure = '草稿尚未儲存，稍後會自動再試一次。';
+    }
+    request = null;
+    if (form.dataset.busy) {
+      return; // 已送出表單
+    }
+    if (failure) {
+      show(failure, true);
+      schedule(30000);
+      return;
+    }
+    const time = new Date().toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit', hour12: false });
+    show(`草稿已儲存（${time}）`);
+    if (!isSaved()) {
+      schedule(3000); // 儲存期間又有修改
+    }
+  }
+
+  // 從第一個修改起算 3 秒，持續打字時也會定期儲存
+  form.addEventListener('input', () => schedule(3000));
+  if (!isSaved()) {
+    schedule(3000); // 伺服器退回的內容
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') {
+      save();
+    }
+  });
+  // 正式送出後，草稿不可再寫入
+  form.addEventListener('submit', () => setTimeout(() => form.dataset.busy && request?.abort()));
+}
