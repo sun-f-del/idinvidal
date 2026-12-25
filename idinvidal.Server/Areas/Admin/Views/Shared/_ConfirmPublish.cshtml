@@ -1,0 +1,11 @@
+@model ContentForm
+@if (Model.NeedsConfirm || Model.ConfirmPublish)
+{
+    <div class="alert alert-warning">
+        <p>上方列出的內容可能不該公開。請先修改；如果確定可以公開，請勾選後再儲存。</p>
+        <div class="form-check">
+            <input asp-for="ConfirmPublish" class="form-check-input" />
+            <label asp-for="ConfirmPublish" class="form-check-label"></label>
+        </div>
+    </div>
+}

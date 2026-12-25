@@ -7,27 +7,27 @@
 <h1 class="h3">操作紀錄</h1>
 <form method="get" class="row g-2 align-items-end mb-3">
     <div asp-validation-summary="All" class="text-danger" role="alert"></div>
-    <div class="col-6 col-md-2">
+    <div class="col-6 col-md-4 col-xl-2">
         <label asp-for="From" class="form-label"></label>
         <input asp-for="From" type="date" class="form-control" />
     </div>
-    <div class="col-6 col-md-2">
+    <div class="col-6 col-md-4 col-xl-2">
         <label asp-for="To" class="form-label"></label>
         <input asp-for="To" type="date" class="form-control" />
     </div>
-    <div class="col-6 col-md-2">
+    <div class="col-6 col-md-4 col-xl-2">
         <label asp-for="Type" class="form-label"></label>
         <select asp-for="Type" asp-items="types" class="form-select"><option value="">全部</option></select>
     </div>
-    <div class="col-6 col-md-2">
+    <div class="col-6 col-md-4 col-xl-2">
         <label asp-for="Do" class="form-label"></label>
         <select asp-for="Do" asp-items="Html.GetEnumSelectList<AuditAction>()" class="form-select"><option value="">全部</option></select>
     </div>
-    <div class="col-12 col-md-2">
+    <div class="col-12 col-md-4 col-xl-2">
         <label asp-for="Keyword" class="form-label"></label>
         <input asp-for="Keyword" class="form-control" />
     </div>
-    <div class="col-12 col-md-2 text-nowrap">
+    <div class="col-12 col-md-4 col-xl-2 text-nowrap">
         <button class="btn btn-primary">查詢</button>
         <a asp-action="Index" asp-route-id="" class="btn btn-link">清除</a>
     </div>
@@ -41,19 +41,18 @@
 
 @if (Model.Items.Count > 0)
 {
-    <div class="table-responsive">
-        <table class="table">
-            <thead><tr><th>時間</th><th>操作者</th><th>動作</th><th>內容</th><th>異動</th></tr></thead>
+        <table class="table table-cards" role="table">
+            <thead role="rowgroup"><tr role="row"><th>時間</th><th>操作者</th><th>動作</th><th>內容</th><th>異動</th></tr></thead>
             <tbody>
                 @foreach (var item in Model.Items)
                 {
                     var changes = AuditChange.Parse(item.Changes);
-                    <tr>
-                        <td class="text-nowrap">@item.OccurredAt.ToLocalTime().ToString("yyyy/MM/dd HH:mm:ss")</td>
-                        <td>@item.Actor</td>
-                        <td class="text-nowrap">@AuditWriter.DisplayName(item.Action)</td>
-                        <td>@AuditCatalog.TypeLabel(item.EntityType)<br />@item.Title</td>
-                        <td class="w-50">
+                    <tr role="row">
+                        <td role="cell" class="text-nowrap">@item.OccurredAt.ToLocalTime().ToString("yyyy/MM/dd HH:mm:ss")</td>
+                        <td role="cell" data-label="操作者">@item.Actor</td>
+                        <td role="cell" data-label="動作" class="text-nowrap">@AuditWriter.DisplayName(item.Action)</td>
+                        <td role="cell">@AuditCatalog.TypeLabel(item.EntityType)<br />@item.Title</td>
+                        <td role="cell" class="w-50">
                             @if (changes.Count > 0)
                             {
                                 <details>
@@ -79,7 +78,6 @@
                 }
             </tbody>
         </table>
-    </div>
 }
 @if (Model.PageCount > 1)
 {

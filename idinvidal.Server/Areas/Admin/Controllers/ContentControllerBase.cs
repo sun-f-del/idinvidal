@@ -131,6 +131,11 @@ public abstract class ContentControllerBase<TEntity, TForm>(AppDbContext db) : A
             return NotFound();
         }
         entity.IsPublished = isPublished;
+        if (isPublished && await FindLeaksAsync((TEntity)entity) is { Count: > 0 } leaks)
+        {
+            TempData["Error"] = $"尚未公開：{string.Join("；", leaks)}。請修改內容，或勾選「公開」並儲存，再確認可以公開。";
+            return RedirectToAction(nameof(Edit), new { id });
+        }
         if (!await TrySaveAsync(Db))
         {
             TempData["Error"] = "無法變更：公開前的必填內容尚未完成，請先修改這筆資料。";
@@ -145,7 +150,8 @@ public abstract class ContentControllerBase<TEntity, TForm>(AppDbContext db) : A
         {
             return false;
         }
-        var succeeded = await TrySaveAsync(Db, UniqueField);
+        // 在 BeforeSave 之後檢查，才會包含上傳檔的檔名
+        var succeeded = await ConfirmPublishAsync(form, entity) && await TrySaveAsync(Db, UniqueField);
         AfterSave(entity, succeeded);
         return succeeded;
     }

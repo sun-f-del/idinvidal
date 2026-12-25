@@ -1,0 +1,15 @@
+@using idinvidal.Server.Areas.Admin.Controllers
+@using idinvidal.Server.Auditing
+@using idinvidal.Server.Publishing
+@model IEnumerable<PublishIssue>
+<ul class="list-group mb-4">
+    @foreach (var issue in Model)
+    {
+        var isProfile = issue.EntityType == "Profile";
+        <li class="list-group-item">
+            <span class="badge @(issue.IsLeak ? "text-bg-danger" : "text-bg-warning")">@(issue.IsLeak ? "可能外洩" : "提醒")</span>
+            <a asp-controller="@ChecksController.Editors[issue.EntityType]" asp-action="@(isProfile ? "Index" : "Edit")" asp-route-id="@(isProfile ? "" : issue.EntityId)">@AuditCatalog.TypeLabel(issue.EntityType)：@issue.Title</a>
+            <div>@issue.Message</div>
+        </li>
+    }
+</ul>

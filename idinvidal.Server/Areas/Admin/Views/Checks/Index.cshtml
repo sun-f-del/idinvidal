@@ -1,0 +1,29 @@
+@using idinvidal.Server.Publishing
+@model List<PublishIssue>
+@{
+    ViewData["Title"] = "發布檢查";
+    var leaks = Model.Where(x => x.IsLeak).ToList();
+    var reminders = Model.Where(x => !x.IsLeak).ToList();
+}
+<h1 class="h3">發布檢查</h1>
+<p>檢查所有已公開的內容，是否寫到後台登記的公司真名、客戶名稱、Email 或電話。無法檢查上傳檔案的內容，也找不出沒有登記的名稱，請自行確認。</p>
+
+<h2 class="h5">可能外洩（@leaks.Count）</h2>
+@if (leaks.Count == 0)
+{
+    <p class="text-success">沒有發現不公開的資料。</p>
+}
+else
+{
+    <partial name="_Issues" model="leaks" />
+}
+
+<h2 class="h5">提醒（@reminders.Count）</h2>
+@if (reminders.Count == 0)
+{
+    <p class="text-success">佐證與檔案都完整。</p>
+}
+else
+{
+    <partial name="_Issues" model="reminders" />
+}

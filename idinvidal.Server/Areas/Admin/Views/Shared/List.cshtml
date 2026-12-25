@@ -14,10 +14,9 @@
 }
 else
 {
-    <div class="table-responsive">
-        <table class="table align-middle">
-            <thead>
-                <tr>
+        <table class="table align-middle table-cards" role="table">
+            <thead role="rowgroup">
+                <tr role="row">
                     <th>名稱</th>
                     <th>說明</th>
                     <th>排序</th>
@@ -31,15 +30,15 @@ else
             <tbody>
                 @foreach (var item in Model)
                 {
-                    <tr>
-                        <td><a asp-action="Edit" asp-route-id="@item.Id">@item.Title</a></td>
-                        <td>@item.Subtitle</td>
-                        <td>@item.SortOrder</td>
+                    <tr role="row">
+                        <td role="cell"><a asp-action="Edit" asp-route-id="@item.Id">@item.Title</a></td>
+                        <td role="cell">@item.Subtitle</td>
+                        <td role="cell" data-label="排序">@item.SortOrder</td>
                         @if (item.IsPublished is { } isPublished)
                         {
-                            <td><span class="badge @(isPublished ? "bg-success" : "bg-secondary")">@(isPublished ? "公開" : "未公開")</span></td>
+                            <td role="cell"><span class="badge @(isPublished ? "text-bg-success" : "text-bg-secondary")">@(isPublished ? "公開" : "未公開")</span></td>
                         }
-                        <td class="text-end text-nowrap">
+                        <td role="cell" class="actions text-end text-nowrap">
                             @if (item.IsPublished is { } current)
                             {
                                 <form asp-action="SetPublished" asp-route-id="@item.Id" method="post" class="d-inline">
@@ -55,5 +54,4 @@ else
                 }
             </tbody>
         </table>
-    </div>
 }

@@ -40,6 +40,8 @@ public class AdminContentTests(DatabaseFixture fixture) : IClassFixture<Database
     [InlineData("/admin/improvements")]
     [InlineData("/admin/improvements/create")]
     [InlineData("/admin/messages")]
+    [InlineData("/admin/checks")]
+    [InlineData("/admin/auditlogs")]
     [InlineData("/admin/skills")]
     [InlineData("/admin/skills/create")]
     [InlineData("/admin/skillcategories")]

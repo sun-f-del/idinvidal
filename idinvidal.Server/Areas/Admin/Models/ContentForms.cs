@@ -14,6 +14,14 @@ public abstract class ContentForm
 {
     /// <summary>開啟表單時的版本，用來偵測同時修改。新增時為 null。</summary>
     public byte[]? RowVersion { get; set; }
+
+    /// <summary>發布檢查發現疑似不公開的資料時，管理者確認仍要公開。</summary>
+    [Display(Name = "我已確認以上內容可以公開")]
+    public bool ConfirmPublish { get; set; }
+
+    /// <summary>是否顯示確認選項。</summary>
+    [BindNever, ValidateNever]
+    public bool NeedsConfirm { get; set; }
 }
 
 public abstract class SortableForm : ContentForm

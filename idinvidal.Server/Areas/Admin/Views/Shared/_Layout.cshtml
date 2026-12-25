@@ -1,12 +1,3 @@
-@{
-    var menu = new (string Controller, string Text)[]
-    {
-        ("Profile", "個人資料"), ("Experiences", "經歷"), ("Projects", "專案"), ("Documents", "工程文件"), ("Improvements", "改進紀錄"),
-        ("Skills", "技能"), ("SkillCategories", "技能分類"), ("Highlights", "適合度與優點"),
-        ("Educations", "學歷"), ("Certifications", "證照"), ("Languages", "語言"), ("Messages", "聯絡訊息"), ("Pdf", "PDF 履歷"),
-        ("AuditLogs", "操作紀錄"),
-    };
-}
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
@@ -14,51 +5,43 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="robots" content="noindex, nofollow" />
     <title>@ViewData["Title"] - 履歷後台</title>
-    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 </head>
 <body>
-    <header>
-        <nav class="navbar navbar-expand-xl navbar-light bg-white border-bottom mb-3">
-            <div class="container">
-                <a class="navbar-brand" asp-area="Admin" asp-controller="Home" asp-action="Index">履歷後台</a>
-                @if (User.HasMfa())
-                {
-                    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav" aria-controls="nav" aria-expanded="false" aria-label="切換選單">
-                        <span class="navbar-toggler-icon"></span>
-                    </button>
-                    <div class="collapse navbar-collapse" id="nav">
-                        <ul class="navbar-nav me-auto">
-                            @foreach (var (controller, text) in menu)
-                            {
-                                var active = controller == (string?)ViewContext.RouteData.Values["controller"];
-                                <li class="nav-item"><a class="nav-link @(active ? "active" : "")" asp-area="Admin" asp-controller="@controller" asp-action="Index" asp-route-id="">@text</a></li>
-                            }
-                        </ul>
-                    </div>
-                }
-                @if (User.Identity?.IsAuthenticated == true)
-                {
-                    <form asp-area="Admin" asp-controller="Account" asp-action="Logout" asp-route-id="" method="post">
-                        <button class="btn btn-sm btn-outline-secondary">登出</button>
-                    </form>
-                }
-            </div>
-        </nav>
-    </header>
-    <main class="container pb-3">
-        @if (TempData["Message"] is string message)
+    @if (User.HasMfa())
+    {
+        <a class="visually-hidden-focusable" href="#content">跳到主要內容</a>
+        <header class="topbar">
+            <span class="fw-bold">履歷後台</span>
+            <button class="btn btn-outline-light" type="button" data-bs-toggle="offcanvas" data-bs-target="#menu" aria-controls="menu">選單</button>
+        </header>
+    }
+    <div class="@(User.HasMfa() ? "admin" : "container py-4")">
+        @if (User.HasMfa())
         {
-            <div class="alert alert-success" role="status">@message</div>
+            @await Component.InvokeAsync("AdminMenu")
         }
-        @if (TempData["Error"] is string error)
-        {
-            <div class="alert alert-danger" role="alert">@error</div>
-        }
-        @RenderBody()
-    </main>
+        <main id="content" tabindex="-1">
+            @if (TempData["Message"] is string message)
+            {
+                <div class="alert alert-success" role="status">@message</div>
+            }
+            @if (TempData["Error"] is string error)
+            {
+                <div class="alert alert-danger" role="alert">@error</div>
+            }
+            @RenderBody()
+            @if (User.Identity?.IsAuthenticated == true && !User.HasMfa())
+            {
+                <form asp-area="Admin" asp-controller="Account" asp-action="Logout" asp-route-id="" method="post" class="mt-4">
+                    <button class="btn btn-sm btn-outline-secondary">登出</button>
+                </form>
+            }
+        </main>
+    </div>
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
-    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js" asp-append-version="true"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>

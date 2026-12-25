@@ -5,6 +5,7 @@ using idinvidal.Server.Data;
 using idinvidal.Server.Files;
 using idinvidal.Server.Hosting;
 using idinvidal.Server.Pdf;
+using idinvidal.Server.Publishing;
 using idinvidal.Server.Security;
 using idinvidal.Server.Services;
 using Microsoft.EntityFrameworkCore;
@@ -60,6 +61,7 @@ builder.Services.AddScoped<IPublicContentService, PublicContentService>();
 builder.Services.AddScoped<PublicCvPdfService>();
 builder.Services.AddScoped<CvPdfService>();
 builder.Services.AddSingleton<UploadStore>();
+builder.Services.AddScoped<PublishChecker>();
 
 // 聯絡表單與通知信
 builder.Services.Configure<SmtpOptions>(builder.Configuration.GetSection("Smtp"));

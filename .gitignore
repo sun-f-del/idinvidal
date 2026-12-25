@@ -5,6 +5,8 @@ obj/
 TestResults/
 node_modules/
 dist/
+# 後台使用的第三方檔案需要進版控
+!idinvidal.Server/wwwroot/lib/**/dist/
 .angular/
 logs/
 App_Data/

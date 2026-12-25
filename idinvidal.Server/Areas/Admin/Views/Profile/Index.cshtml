@@ -46,7 +46,10 @@
     <input asp-for="Phone" class="form-control" />
     <span asp-validation-for="Phone" class="text-danger"></span>
 </div>
-<button class="btn btn-primary">儲存</button>
+<partial name="_ConfirmPublish" model="Model" />
+<div class="form-actions">
+    <button class="btn btn-primary">儲存</button>
+</div>
 </form>
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />

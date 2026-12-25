@@ -57,7 +57,7 @@ public class ProfileController(AppDbContext db) : AdminControllerBase
         profile.Email = form.Email;
         profile.Phone = form.Phone;
 
-        if (!await TrySaveAsync(db))
+        if (!await ConfirmPublishAsync(form, profile) || !await TrySaveAsync(db))
         {
             return View(form);
         }

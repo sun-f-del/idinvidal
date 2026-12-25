@@ -1,4 +1,7 @@
+using idinvidal.Server.Areas.Admin.Models;
 using idinvidal.Server.Data;
+using idinvidal.Server.Data.Entities;
+using idinvidal.Server.Publishing;
 using idinvidal.Server.Security;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -20,6 +23,25 @@ public abstract class AdminControllerBase : AdminAreaController
     private const int UniqueIndexViolation = 2601;
     private const int UniqueConstraintViolation = 2627;
     private const int ForeignKeyViolation = 547;
+
+    /// <summary>公開的內容疑似含有不公開的資料時，要求管理者確認。回傳 false 代表尚未確認。</summary>
+    protected async Task<bool> ConfirmPublishAsync(ContentForm form, EntityBase entity)
+    {
+        if (form.ConfirmPublish || !PublishChecker.IsPublic(entity))
+        {
+            return true;
+        }
+        var leaks = await FindLeaksAsync(entity);
+        foreach (var leak in leaks)
+        {
+            ModelState.AddModelError("", leak);
+        }
+        form.NeedsConfirm = leaks.Count > 0;
+        return leaks.Count == 0;
+    }
+
+    protected Task<List<string>> FindLeaksAsync(EntityBase entity) =>
+        HttpContext.RequestServices.GetRequiredService<PublishChecker>().FindLeaksAsync(entity, HttpContext.RequestAborted);
 
     /// <summary>儲存變更。可預期的失敗會寫入 ModelState 並回傳 false。</summary>
     /// <param name="uniqueField">有唯一限制的欄位名稱，用來標示重複錯誤。</param>

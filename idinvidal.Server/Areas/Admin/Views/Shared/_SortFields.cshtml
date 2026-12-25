@@ -6,7 +6,7 @@
 </div>
 @if (Model is PublishableForm publishable)
 {
-    <div class="form-check mb-3">
+    <div class="form-check form-switch mb-3">
         <input asp-for="@publishable.IsPublished" name="IsPublished" id="IsPublished" class="form-check-input" />
         <label for="IsPublished" class="form-check-label">公開（勾選後會顯示在前台）</label>
     </div>

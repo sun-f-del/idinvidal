@@ -1,28 +1,248 @@
-html {
-  font-size: 14px;
+/* 配色與前台 idinvidal.Client/src/styles.scss 相同，修改時請一併調整。
+   Bootstrap 5.3 的按鈕與表單顏色在編譯時已固定，因此需要個別覆寫。 */
+:root {
+  --bs-primary: #0b7a78;
+  --bs-primary-rgb: 11, 122, 120;
+  --bs-success: #137547;
+  --bs-success-rgb: 19, 117, 71;
+  --bs-warning: #b45309;
+  --bs-warning-rgb: 180, 83, 9;
+  --bs-danger: #b42318;
+  --bs-danger-rgb: 180, 35, 24;
+  --bs-secondary: #5b6b7a;
+  --bs-secondary-rgb: 91, 107, 122;
+  --bs-body-color: #16202b;
+  --bs-body-color-rgb: 22, 32, 43;
+  --bs-secondary-color: #5b6b7a;
+  --bs-border-color: #d7dee6;
+  --bs-link-color: #095e5c;
+  --bs-link-color-rgb: 9, 94, 92;
+  --bs-link-hover-color: #0b7a78;
+  --bs-link-hover-color-rgb: 11, 122, 120;
+  --bs-font-sans-serif: system-ui, 'PingFang TC', 'Microsoft JhengHei', sans-serif;
 }
 
-@media (min-width: 768px) {
-  html {
-    font-size: 16px;
-  }
+.btn-primary {
+  --bs-btn-bg: #0b7a78;
+  --bs-btn-border-color: #0b7a78;
+  --bs-btn-hover-bg: #095e5c;
+  --bs-btn-hover-border-color: #095e5c;
+  --bs-btn-active-bg: #095e5c;
+  --bs-btn-active-border-color: #095e5c;
+  --bs-btn-disabled-bg: #0b7a78;
+  --bs-btn-disabled-border-color: #0b7a78;
 }
 
-.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
-  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
+.btn-outline-primary {
+  --bs-btn-color: #095e5c;
+  --bs-btn-border-color: #095e5c;
+  --bs-btn-hover-bg: #095e5c;
+  --bs-btn-hover-border-color: #095e5c;
+  --bs-btn-active-bg: #095e5c;
+  --bs-btn-active-border-color: #095e5c;
 }
 
-html {
-  position: relative;
-  min-height: 100%;
+.btn-outline-secondary {
+  --bs-btn-color: #5b6b7a;
+  --bs-btn-border-color: #5b6b7a;
+  --bs-btn-hover-bg: #5b6b7a;
+  --bs-btn-hover-border-color: #5b6b7a;
+  --bs-btn-active-bg: #5b6b7a;
+  --bs-btn-active-border-color: #5b6b7a;
 }
 
-body {
-  margin-bottom: 60px;
+.btn-outline-danger {
+  --bs-btn-color: #b42318;
+  --bs-btn-border-color: #b42318;
+  --bs-btn-hover-bg: #b42318;
+  --bs-btn-hover-border-color: #b42318;
+  --bs-btn-active-bg: #b42318;
+  --bs-btn-active-border-color: #b42318;
+}
+
+/* 欄位邊框需與背景有 3:1 以上的對比 */
+.form-control,
+.form-select,
+.form-check-input {
+  border-color: #7b8794;
+}
+
+.form-check-input:checked {
+  border-color: #0b7a78;
+  background-color: #0b7a78;
+}
+
+.form-control:focus,
+.form-select:focus,
+.form-check-input:focus,
+.btn:focus-visible {
+  border-color: #095e5c;
+  box-shadow: none;
+}
+
+:focus-visible {
+  outline: 2px solid #095e5c;
+  outline-offset: 2px;
 }
 
 .narrow {
   max-width: 24rem;
+}
+
+/* 版面：側邊欄在 768px 以下收成抽屜 */
+.admin {
+  display: flex;
+  min-height: 100vh;
+}
+
+.admin > main {
+  flex: 1;
+  min-width: 0;
+  max-width: 70rem;
+  padding: 1.5rem;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.5rem 1rem;
+  background: #16202b;
+  color: #fff;
+}
+
+.sidebar {
+  --bs-offcanvas-width: 15rem;
+  --bs-offcanvas-bg: #16202b;
+  --bs-offcanvas-color: #fff;
+  background: #16202b;
+  color: #fff;
+}
+
+.sidebar .nav-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 2.5rem;
+  color: #d5dde5;
+}
+
+.sidebar .nav-link:hover {
+  background: #24313f;
+  color: #fff;
+}
+
+.sidebar .nav-link.active {
+  background: #0b7a78;
+  color: #fff;
+  font-weight: 700;
+}
+
+.sidebar h2 {
+  margin: 1rem 0 0.25rem;
+  padding-inline: 1rem;
+  color: #a3afba;
+  font-size: 0.8125rem;
+}
+
+.sidebar :focus-visible,
+.topbar :focus-visible {
+  outline-color: #6fd0cb;
+}
+
+@media (min-width: 768px) {
+  .topbar {
+    display: none;
+  }
+
+  .sidebar {
+    /* offcanvas-md 在此寬度以 !important 設為透明 */
+    background: #16202b !important;
+    position: sticky;
+    top: 0;
+    flex: 0 0 15rem;
+    height: 100vh;
+    overflow-y: auto;
+  }
+}
+
+/* 長 Email 或內容可在任何位置換行，避免撐開表格 */
+.table-cards td {
+  overflow-wrap: anywhere;
+}
+
+/* 手機：表格改為逐筆卡片，按鈕列固定在畫面下方 */
+@media (max-width: 767.98px) {
+  .table-cards,
+  .table-cards tbody,
+  .table-cards tr,
+  .table-cards td {
+    display: block;
+    width: 100% !important;
+  }
+
+  .table-cards thead {
+    display: none;
+  }
+
+  .table-cards tr {
+    margin-bottom: 0.75rem;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--bs-border-color);
+    border-radius: 0.5rem;
+  }
+
+  .table-cards td {
+    padding: 0.125rem 0;
+    border: 0;
+    text-align: start !important;
+    white-space: normal !important;
+  }
+
+  .table-cards td[data-label]::before {
+    content: attr(data-label) '：';
+    color: var(--bs-secondary-color);
+    font-weight: 400;
+  }
+
+  .table-cards .actions {
+    padding-top: 0.5rem;
+  }
+
+  .table-cards .btn,
+  .form-actions .btn {
+    min-height: 2.75rem;
+  }
+
+  .form-actions {
+    position: sticky;
+    bottom: 0;
+    z-index: 1;
+    margin-inline: -1.5rem;
+    padding: 0.625rem 1.5rem;
+    border-top: 1px solid var(--bs-border-color);
+    background: var(--bs-body-bg);
+  }
+}
+
+.stat {
+  display: block;
+  height: 100%;
+  padding: 1rem;
+  border: 1px solid var(--bs-border-color);
+  border-radius: 0.5rem;
+  color: inherit;
+  text-decoration: none;
+}
+
+.stat:hover {
+  background: #eef6f6;
+}
+
+.stat strong {
+  display: block;
+  font-size: 1.75rem;
+  line-height: 1.2;
 }
 
 /* 操作紀錄：保留內容的換行 */

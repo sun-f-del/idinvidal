@@ -13,19 +13,17 @@
 }
 else
 {
-    <div class="table-responsive">
-        <table class="table align-middle">
-            <thead><tr><th>寄件人</th><th>時間</th><th>通知信</th></tr></thead>
+        <table class="table align-middle table-cards" role="table">
+            <thead role="rowgroup"><tr role="row"><th>寄件人</th><th>時間</th><th>通知信</th></tr></thead>
             <tbody>
                 @foreach (var item in Model)
                 {
-                    <tr class="@(item.IsRead ? "" : "fw-bold")">
-                        <td><a asp-action="Detail" asp-route-id="@item.Id">@item.Name</a>@(item.IsRead ? "" : "（未讀）")</td>
-                        <td>@item.CreatedAt.ToLocalTime().ToString("yyyy/MM/dd HH:mm")</td>
-                        <td>@(item.MailStatus switch { MailStatus.Sent => "已寄出", MailStatus.Failed => "寄送失敗", _ => "待寄送" })</td>
+                    <tr role="row" class="@(item.IsRead ? "" : "fw-bold")">
+                        <td role="cell"><a asp-action="Detail" asp-route-id="@item.Id">@item.Name</a>@(item.IsRead ? "" : "（未讀）")</td>
+                        <td role="cell">@item.CreatedAt.ToLocalTime().ToString("yyyy/MM/dd HH:mm")</td>
+                        <td role="cell" data-label="通知信">@(item.MailStatus switch { MailStatus.Sent => "已寄出", MailStatus.Failed => "寄送失敗", _ => "待寄送" })</td>
                     </tr>
                 }
             </tbody>
         </table>
-    </div>
 }

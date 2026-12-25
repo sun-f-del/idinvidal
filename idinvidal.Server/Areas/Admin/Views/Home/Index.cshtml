@@ -1,16 +1,53 @@
+@model OverviewModel
 @{
-    ViewData["Title"] = "後台首頁";
+    ViewData["Title"] = "總覽";
+    var leaks = Model.Issues.Where(x => x.IsLeak).ToList();
+    var reminderCount = Model.Issues.Count - leaks.Count;
 }
-<h1 class="h3">後台首頁</h1>
-<p>新增的內容預設不公開，確認後再按「公開」。建議依照以下順序建立：</p>
-<ol>
-    <li><a asp-controller="Profile" asp-action="Index">個人資料</a>（儲存後立即公開，Email 與電話除外）</li>
-    <li><a asp-controller="Experiences" asp-action="Index">工作經歷</a></li>
-    <li><a asp-controller="SkillCategories" asp-action="Index">技能分類</a>，再建立<a asp-controller="Skills" asp-action="Index">技能</a></li>
-    <li><a asp-controller="Projects" asp-action="Index">專案</a>，並勾選使用的技能</li>
-    <li>為專案加入<a asp-controller="Documents" asp-action="Index">工程文件</a>與<a asp-controller="Improvements" asp-action="Index">改進紀錄</a></li>
-    <li><a asp-controller="Highlights" asp-action="Index">適合度與優點</a>，並連結佐證專案</li>
-    <li><a asp-controller="Educations" asp-action="Index">學歷</a>、<a asp-controller="Certifications" asp-action="Index">證照</a>與<a asp-controller="Languages" asp-action="Index">語言能力</a></li>
-    <li>下載 <a asp-controller="Pdf" asp-action="Index">PDF 履歷</a></li>
-</ol>
-<p class="text-muted">提醒：公司真名、客戶名稱、Email 和電話欄位不會公開，但寫在說明文字裡的內容會。</p>
+<h1 class="h3 mb-3">總覽</h1>
+<div class="row row-cols-2 row-cols-lg-4 g-3 mb-4">
+    <div class="col"><a class="stat" asp-controller="Messages" asp-action="Index"><strong>@Model.UnreadMessages</strong>未讀訊息</a></div>
+    <div class="col"><a class="stat" asp-controller="Messages" asp-action="Index"><strong class="@(Model.FailedMails > 0 ? "text-danger" : "")">@Model.FailedMails</strong>通知信寄送失敗</a></div>
+    <div class="col"><a class="stat" asp-controller="Checks" asp-action="Index"><strong class="@(leaks.Count > 0 ? "text-danger" : "")">@leaks.Count</strong>可能外洩</a></div>
+    <div class="col"><a class="stat" asp-controller="Checks" asp-action="Index"><strong>@reminderCount</strong>內容提醒</a></div>
+</div>
+
+@if (leaks.Count > 0)
+{
+    <h2 class="h5">請優先處理</h2>
+    <partial name="_Issues" model="leaks.Take(5)" />
+    @if (leaks.Count > 5)
+    {
+        <p><a asp-controller="Checks" asp-action="Index">查看全部 @leaks.Count 項</a></p>
+    }
+}
+
+<h2 class="h5">未公開的內容</h2>
+@if (Model.Drafts.Count == 0)
+{
+    <p>沒有未公開的內容。</p>
+}
+else
+{
+    <ul>
+        @foreach (var draft in Model.Drafts)
+        {
+            <li><a asp-controller="@draft.Controller" asp-action="Index">@draft.Label</a>：@draft.Count 筆</li>
+        }
+    </ul>
+}
+
+<details class="mt-4" open="@(!Model.HasProfile)">
+    <summary class="h5">建立履歷的順序</summary>
+    <p>新增的內容預設不公開，確認後再按「公開」。</p>
+    <ol>
+        <li><a asp-controller="Profile" asp-action="Index">個人資料</a>（儲存後立即公開，Email 與電話除外）</li>
+        <li><a asp-controller="Experiences" asp-action="Index">工作經歷</a></li>
+        <li><a asp-controller="SkillCategories" asp-action="Index">技能分類</a>，再建立<a asp-controller="Skills" asp-action="Index">技能</a></li>
+        <li><a asp-controller="Projects" asp-action="Index">專案</a>，並勾選使用的技能</li>
+        <li>為專案加入<a asp-controller="Documents" asp-action="Index">工程文件</a>與<a asp-controller="Improvements" asp-action="Index">改進紀錄</a></li>
+        <li><a asp-controller="Highlights" asp-action="Index">適合度與優點</a>，並連結佐證專案</li>
+        <li><a asp-controller="Educations" asp-action="Index">學歷</a>、<a asp-controller="Certifications" asp-action="Index">證照</a>與<a asp-controller="Languages" asp-action="Index">語言能力</a></li>
+        <li>下載 <a asp-controller="Pdf" asp-action="Index">PDF 履歷</a></li>
+    </ol>
+</details>

@@ -1,0 +1,54 @@
+@model AdminMenuModel
+@{
+    var groups = new (string? Title, (string Controller, string Text)[] Items)[]
+    {
+        (null, [("Home", "總覽"), ("Messages", "聯絡訊息"), ("Checks", "發布檢查")]),
+        ("履歷內容",
+        [
+            ("Profile", "個人資料"), ("Highlights", "適合度與優點"), ("Experiences", "經歷"), ("Projects", "專案"),
+            ("Skills", "技能"), ("SkillCategories", "技能分類"),
+            ("Educations", "學歷"), ("Certifications", "證照"), ("Languages", "語言"),
+        ]),
+        ("專案佐證", [("Documents", "工程文件"), ("Improvements", "改進紀錄")]),
+        ("工具", [("Pdf", "PDF 履歷"), ("AuditLogs", "操作紀錄")]),
+    };
+    var current = (string?)ViewContext.RouteData.Values["controller"];
+}
+<div class="sidebar offcanvas-md offcanvas-start" tabindex="-1" id="menu" aria-labelledby="menu-title">
+    <div class="d-flex align-items-center justify-content-between p-3 pb-0">
+        <span class="fw-bold" id="menu-title">履歷後台</span>
+        <button type="button" class="btn-close btn-close-white d-md-none" data-bs-dismiss="offcanvas" data-bs-target="#menu" aria-label="關閉選單"></button>
+    </div>
+    <div class="p-2 overflow-y-auto">
+        <nav aria-label="後台選單">
+            @foreach (var (title, items) in groups)
+            {
+                @if (title is not null)
+                {
+                    <h2>@title</h2>
+                }
+                <ul class="nav nav-pills flex-column">
+                    @foreach (var (controller, text) in items)
+                    {
+                        var active = controller == current;
+                        <li class="nav-item">
+                            <a class="nav-link @(active ? "active" : "")" aria-current="@(active ? "page" : null)" asp-area="Admin" asp-controller="@controller" asp-action="Index" asp-route-id="">
+                                @text
+                                @if (controller == "Messages" && Model.UnreadMessages > 0)
+                                {
+                                    <span class="badge text-bg-light">@Model.UnreadMessages <span class="visually-hidden">則未讀</span></span>
+                                }
+                            </a>
+                        </li>
+                    }
+                </ul>
+            }
+        </nav>
+        <div class="d-flex gap-2 p-2 pt-3">
+            <a href="/" target="_blank" class="btn btn-sm btn-outline-light">看前台</a>
+            <form asp-area="Admin" asp-controller="Account" asp-action="Logout" asp-route-id="" method="post">
+                <button class="btn btn-sm btn-outline-light">登出</button>
+            </form>
+        </div>
+    </div>
+</div>
