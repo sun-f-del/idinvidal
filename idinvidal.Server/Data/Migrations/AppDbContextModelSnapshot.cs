@@ -322,6 +322,58 @@ namespace idinvidal.Server.Data.Migrations
                         });
                 });
 
+            modelBuilder.Entity("idinvidal.Server.Data.Entities.ContentDraft", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<byte[]>("BaseRowVersion")
+                        .HasColumnType("binary(8)");
+
+                    b.Property<string>("Content")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetime2(0)");
+
+                    b.Property<int?>("EntityId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("EntityType")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(50)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetime2(0)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("EntityType", "EntityId")
+                        .IsUnique()
+                        .HasFilter("[EntityId] IS NOT NULL");
+
+                    b.ToTable("ContentDraft", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_ContentDraft_BaseRowVersion", "([EntityId] IS NULL AND [BaseRowVersion] IS NULL) OR ([EntityId] IS NOT NULL AND [BaseRowVersion] IS NOT NULL)");
+
+                            t.HasCheckConstraint("CK_ContentDraft_Content", "ISJSON([Content]) = 1");
+                        });
+                });
+
             modelBuilder.Entity("idinvidal.Server.Data.Entities.Education", b =>
                 {
                     b.Property<int>("Id")

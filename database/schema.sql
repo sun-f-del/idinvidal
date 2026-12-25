@@ -767,3 +767,44 @@ END;
 COMMIT;
 GO
 
+BEGIN TRANSACTION;
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261225101816_AddContentDraft'
+)
+BEGIN
+    CREATE TABLE [ContentDraft] (
+        [Id] int NOT NULL IDENTITY,
+        [EntityType] varchar(50) NOT NULL,
+        [EntityId] int NULL,
+        [BaseRowVersion] binary(8) NULL,
+        [Content] nvarchar(max) NOT NULL,
+        [CreatedAt] datetime2(0) NOT NULL,
+        [UpdatedAt] datetime2(0) NOT NULL,
+        [RowVersion] rowversion NOT NULL,
+        CONSTRAINT [PK_ContentDraft] PRIMARY KEY ([Id]),
+        CONSTRAINT [CK_ContentDraft_BaseRowVersion] CHECK (([EntityId] IS NULL AND [BaseRowVersion] IS NULL) OR ([EntityId] IS NOT NULL AND [BaseRowVersion] IS NOT NULL)),
+        CONSTRAINT [CK_ContentDraft_Content] CHECK (ISJSON([Content]) = 1)
+    );
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261225101816_AddContentDraft'
+)
+BEGIN
+    EXEC(N'CREATE UNIQUE INDEX [IX_ContentDraft_EntityType_EntityId] ON [ContentDraft] ([EntityType], [EntityId]) WHERE [EntityId] IS NOT NULL');
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261225101816_AddContentDraft'
+)
+BEGIN
+    INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
+    VALUES (N'20261225101816_AddContentDraft', N'10.0.16');
+END;
+
+COMMIT;
+GO
+

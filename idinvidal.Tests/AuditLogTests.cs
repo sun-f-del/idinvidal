@@ -25,7 +25,7 @@ public class AuditLogTests(DatabaseFixture fixture) : IClassFixture<DatabaseFixt
         await using var db = fixture.CreateContext();
         var entities = db.Model.GetEntityTypes().Where(x => typeof(EntityBase).IsAssignableFrom(x.ClrType)).ToList();
         var missing = entities.Select(x => x.ClrType)
-            .Except(AuditCatalog.Types.Keys).Except([typeof(ExperienceAchievement)]).ToList();
+            .Except(AuditCatalog.Types.Keys).Except([typeof(ExperienceAchievement), typeof(ContentDraft)]).ToList();
         Assert.Empty(missing);
 
         foreach (var entity in entities.Where(x => AuditCatalog.Types.ContainsKey(x.ClrType) && x.ClrType != typeof(ContactMessage)))
