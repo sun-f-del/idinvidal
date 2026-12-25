@@ -10,6 +10,7 @@ namespace idinvidal.Server.Caching;
 public static class PublicCache
 {
     public const string Policy = "public";
+    public const string PdfPolicy = "public-pdf";
     public const string Tag = "public";
 }
 

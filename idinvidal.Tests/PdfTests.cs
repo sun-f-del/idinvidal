@@ -46,6 +46,31 @@ public class PdfTests(DatabaseFixture fixture) : IClassFixture<DatabaseFixture>
         Assert.DoesNotContain("代表專案", full);
     }
 
+    [Fact]
+    public async Task Public_pdf_has_no_private_data_and_ignores_query()
+    {
+        await using var factory = new IdinvidalServerFactory("Production", fixture.ConnectionString);
+        await SetContactAsync("me@example.test", "0912-345-678");
+        var client = new AdminClient(factory).Http;
+
+        var response = await client.GetAsync("/api/cv.pdf?IncludePhone=true&UseRealCompanyNames=true");
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal("application/pdf", response.Content.Headers.ContentType?.MediaType);
+        Assert.Equal("attachment", response.Content.Headers.ContentDisposition?.DispositionType);
+        Assert.Contains("王小明", response.Content.Headers.ContentDisposition?.FileNameStar);
+
+        var text = ReadText(await response.Content.ReadAsByteArrayAsync());
+        Assert.Contains("公開經歷", text);
+        Assert.Contains("公開專案", text);
+        Assert.DoesNotContain(DatabaseFixture.Secret, text);
+        Assert.DoesNotContain("me@example.test", text);
+        Assert.DoesNotContain("0912-345-678", text);
+
+        // 查詢字串不同時仍使用快取
+        Assert.Null(response.Headers.Age);
+        Assert.NotNull((await client.GetAsync("/api/cv.pdf?x=1")).Headers.Age);
+    }
+
     private static async Task<string> DownloadTextAsync(AdminClient admin, string query)
     {
         var response = await admin.Http.GetAsync("/admin/pdf/download" + query);
@@ -53,7 +78,12 @@ public class PdfTests(DatabaseFixture fixture) : IClassFixture<DatabaseFixture>
         Assert.Equal("application/pdf", response.Content.Headers.ContentType?.MediaType);
         Assert.True(response.Headers.CacheControl?.NoStore);
 
-        using var pdf = PdfDocument.Open(await response.Content.ReadAsByteArrayAsync());
+        return ReadText(await response.Content.ReadAsByteArrayAsync());
+    }
+
+    private static string ReadText(byte[] content)
+    {
+        using var pdf = PdfDocument.Open(content);
         return string.Join('\n', pdf.GetPages().Select(p => ContentOrderTextExtractor.GetText(p)));
     }
 

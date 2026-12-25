@@ -14,7 +14,7 @@ namespace idinvidal.Server.Pdf;
 public class CvDocument(CvPdfData data) : IDocument
 {
     private const string FontFamily = "Noto Sans TC";
-    private const string Accent = "#1F4E79";
+    private const string Accent = "#095E5C";
     private const string Muted = "#595959";
 
     private static readonly Dictionary<SkillLevel, string> Levels = new()

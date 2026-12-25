@@ -14,6 +14,7 @@ public static class AdminSecurity
 
     public const string LoginRateLimit = "login";
     public const string ContactRateLimit = "contact";
+    public const string PdfRateLimit = "pdf";
 
     public const string MfaClaimType = "amr";
     public const string MfaClaimValue = "mfa";
@@ -89,6 +90,9 @@ public static class AdminSecurity
             options.AddPolicy(ContactRateLimit, context => RateLimitPartition.GetFixedWindowLimiter(
                 context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
                 _ => new FixedWindowRateLimiterOptions { PermitLimit = 5, Window = TimeSpan.FromMinutes(10) }));
+            options.AddPolicy(PdfRateLimit, context => RateLimitPartition.GetFixedWindowLimiter(
+                context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+                _ => new FixedWindowRateLimiterOptions { PermitLimit = 20, Window = TimeSpan.FromMinutes(1) }));
         });
 
         return services;

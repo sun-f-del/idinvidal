@@ -46,7 +46,12 @@ dotnet run --project idinvidal.Server -- set-admin
 
 ## PDF 履歷
 
-登入後台，在「PDF 履歷」下載。只收錄已公開的內容，並加入 Email；電話與公司真實名稱可自行選擇是否加入。
+兩種版本都只收錄已公開的內容：
+
+- **公開版**：訪客在前台下載（`/api/cv.pdf`），不含 Email、電話與公司真實名稱。
+- **完整版**：登入後台，在「PDF 履歷」下載。會加入 Email；電話與公司真實名稱可自行選擇是否加入。
+
+其他說明：
 
 - 使用 [QuestPDF](https://www.questpdf.com/license/) Community License，適用於年收入低於 100 萬美元的個人與組織。
 - 內嵌字型為修改過字元對應的 Noto Sans TC。更換字型時，需先用 `tools/fix-font-cmap.py` 處理，否則 PDF 中的文字可能無法搜尋。

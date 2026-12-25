@@ -3,7 +3,8 @@
     ViewData["Title"] = "PDF 履歷";
 }
 <h1 class="h3">PDF 履歷</h1>
-<p>PDF 只收錄已公開的內容，並會加入你的 Email。只有登入後台才能下載，前台不提供連結。</p>
+<p>這是完整版：收錄已公開的內容，並加入你的 Email。只有登入後台才能下載。</p>
+<p class="text-muted">訪客在前台下載的是<a href="/api/cv.pdf">公開版</a>，不含 Email、電話與公司真名。但寫在說明文字裡的內容會出現，請自行確認。</p>
 <form asp-action="Download" method="get">
     <div asp-validation-summary="ModelOnly" class="text-danger mb-3" role="alert"></div>
     <div class="form-check mb-2">

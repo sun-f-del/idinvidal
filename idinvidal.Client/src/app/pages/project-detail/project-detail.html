@@ -41,7 +41,10 @@
         <div>
           <ul>
             @for (skill of s.data.skills; track skill.name) {
-              <li>{{ skill.name }}{{ skill.note ? '：' + skill.note : '' }}</li>
+              <li>
+                <a routerLink="/skills" [fragment]="anchor(skill.name)">{{ skill.name }}</a
+                >{{ skill.note ? '：' + skill.note : '' }}
+              </li>
             }
           </ul>
         </div>

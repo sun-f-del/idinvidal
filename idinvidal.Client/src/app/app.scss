@@ -2,19 +2,46 @@ header {
   border-bottom: 1px solid var(--rule);
 }
 
-nav,
+.bar,
 main {
   max-width: 64rem;
   margin: 0 auto;
-  padding-inline: 1.25rem;
+  padding-inline: max(1.25rem, env(safe-area-inset-left)) max(1.25rem, env(safe-area-inset-right));
+}
+
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 1.5rem;
+}
+
+.brand {
+  padding-block: 0.75rem;
+  color: var(--ink);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.toggle {
+  display: none;
+  min-width: 4rem;
+  min-height: 2.75rem;
+  border: 1px solid var(--ink-muted);
+  border-radius: 4px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
 }
 
 nav {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0 1.5rem;
+  align-items: center;
+  gap: 1.5rem;
 
-  a {
+  a:not(.button) {
     padding: 0.875rem 0 0.75rem;
     border-bottom: 3px solid transparent;
     color: var(--ink-muted);
@@ -30,6 +57,10 @@ nav {
       font-weight: 700;
     }
   }
+}
+
+.quick-actions {
+  display: none;
 }
 
 main {
@@ -49,9 +80,68 @@ main {
   }
 }
 
-@media (max-width: 40rem) {
+@media (max-width: 47.99rem) {
+  .bar {
+    padding-block: 0.5rem;
+  }
+
+  .brand {
+    padding-block: 0.5rem;
+  }
+
+  .toggle {
+    display: block;
+  }
+
   nav {
-    gap: 0 0.75rem;
-    font-size: 0.9375rem;
+    display: none;
+    flex-basis: 100%;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    padding-bottom: 1rem;
+
+    &.open {
+      display: flex;
+    }
+
+    a:not(.button) {
+      min-height: 3rem;
+      padding: 0.625rem 0.75rem;
+      border-bottom: 0;
+      border-left: 3px solid transparent;
+    }
+
+    .button {
+      margin-top: 0.75rem;
+    }
+  }
+
+  main {
+    padding-bottom: 8rem;
+  }
+
+  .quick-actions {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+    padding: 0.625rem max(1.25rem, env(safe-area-inset-right))
+      calc(0.625rem + env(safe-area-inset-bottom)) max(1.25rem, env(safe-area-inset-left));
+    border-top: 1px solid var(--rule);
+    background: var(--surface);
+  }
+
+  // 沒有 JavaScript 時無法展開，直接顯示選單
+  @media (scripting: none) {
+    .toggle {
+      display: none;
+    }
+
+    nav {
+      display: flex;
+    }
   }
 }

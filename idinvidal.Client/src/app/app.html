@@ -1,22 +1,37 @@
 <a class="skip-link" href="#main" (click)="focusMain($event, main)">跳到主要內容</a>
-<header>
-  <nav aria-label="主選單">
-    <a
-      routerLink="/"
-      routerLinkActive="active"
-      ariaCurrentWhenActive="page"
-      [routerLinkActiveOptions]="{ exact: true }"
-      >首頁</a
+<header (keydown.escape)="closeMenu(toggle)">
+  <div class="bar">
+    <a class="brand" routerLink="/" (click)="menuOpen.set(false)">個人履歷</a>
+    <button
+      #toggle
+      type="button"
+      class="toggle"
+      aria-controls="menu"
+      [attr.aria-expanded]="menuOpen()"
+      (click)="menuOpen.set(!menuOpen())"
     >
-    <a routerLink="/experience" routerLinkActive="active" ariaCurrentWhenActive="page">工作經歷</a>
-    <a routerLink="/skills" routerLinkActive="active" ariaCurrentWhenActive="page">技能</a>
-    <a routerLink="/projects" routerLinkActive="active" ariaCurrentWhenActive="page">專案</a>
-    <a routerLink="/qualifications" routerLinkActive="active" ariaCurrentWhenActive="page"
-      >學歷證照</a
-    >
-    <a routerLink="/contact" routerLinkActive="active" ariaCurrentWhenActive="page">聯絡我</a>
-  </nav>
+      {{ menuOpen() ? '關閉' : '選單' }}
+    </button>
+    <nav id="menu" aria-label="主選單" [class.open]="menuOpen()" (click)="menuOpen.set(false)">
+      <a
+        routerLink="/"
+        routerLinkActive="active"
+        ariaCurrentWhenActive="page"
+        [routerLinkActiveOptions]="{ exact: true }"
+        >首頁</a
+      >
+      <a routerLink="/experience" routerLinkActive="active" ariaCurrentWhenActive="page">經歷</a>
+      <a routerLink="/skills" routerLinkActive="active" ariaCurrentWhenActive="page">技能</a>
+      <a routerLink="/projects" routerLinkActive="active" ariaCurrentWhenActive="page">專案</a>
+      <a class="button" routerLink="/contact" routerLinkActive ariaCurrentWhenActive="page">聯絡我</a>
+    </nav>
+  </div>
 </header>
 <main id="main" tabindex="-1" #main>
   <router-outlet />
 </main>
+<!-- 手機固定列。聯絡頁不顯示（見 styles.scss），以免擋住表單 -->
+<div class="quick-actions" role="group" aria-label="快速操作">
+  <a class="button outline" [href]="cvUrl" download>下載 PDF</a>
+  <a class="button" routerLink="/contact">聯絡我</a>
+</div>

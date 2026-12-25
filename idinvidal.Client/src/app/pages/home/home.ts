@@ -2,10 +2,11 @@ import { Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { ContentService } from '../../core/content.service';
 import { loadContent } from '../../core/load-content';
-import { Highlight, HighlightType, Profile } from '../../core/models';
+import { Highlight, HighlightType, Profile, ProjectSummary, SkillCategory } from '../../core/models';
 import { SeoService } from '../../core/seo.service';
-import { SITE_NAME } from '../../core/site';
+import { CV_URL, SITE_NAME } from '../../core/site';
 import { LoadMessage } from '../../shared/load-message';
+import { skillAnchor } from '../../shared/skill-anchor';
 
 @Component({
   selector: 'app-home',
@@ -23,7 +24,18 @@ export class Home {
     { type: 'Strength', title: '優點' },
   ];
 
+  protected readonly cvUrl = CV_URL;
+  protected readonly anchor = skillAnchor;
   protected readonly state;
+  // 分開載入，其中一項失敗時不影響個人資料
+  protected readonly projects = loadContent({
+    key: 'projects',
+    request: () => this.content.getProjects(),
+  });
+  protected readonly skills = loadContent({
+    key: 'skills',
+    request: () => this.content.getSkills(),
+  });
 
   constructor() {
     this.seo.setPage({ title: SITE_NAME, description: '個人履歷：工作經歷、技能與專案。', path: '/' });
@@ -36,6 +48,15 @@ export class Home {
 
   protected ofType(highlights: Highlight[], type: HighlightType): Highlight[] {
     return highlights.filter((h) => h.type === type);
+  }
+
+  protected featuredOf(projects: ProjectSummary[]): ProjectSummary[] {
+    return projects.filter((p) => p.isFeatured);
+  }
+
+  /** 只列出有專案佐證的技能，其餘在技能頁。 */
+  protected withEvidence(categories: SkillCategory[]) {
+    return categories.flatMap((c) => c.skills).filter((s) => s.evidence.length);
   }
 
   private describe(profile: Profile): void {

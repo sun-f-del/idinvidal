@@ -44,12 +44,20 @@ builder.Services.AddDbContext<PublicDbContext>(options =>
 // 公開 API 快取：後台儲存時立即清除，到期時間只是最後防線
 builder.Services.AddScoped<PublicCacheInvalidator>();
 builder.Services.AddOutputCache(options =>
+{
     options.AddPolicy(PublicCache.Policy, policy => policy
         .Expire(TimeSpan.FromMinutes(5))
         .SetVaryByHeader("Origin")
-        .Tag(PublicCache.Tag)));
+        .Tag(PublicCache.Tag));
+    // 忽略查詢字串，避免用不同參數反覆觸發產生 PDF
+    options.AddPolicy(PublicCache.PdfPolicy, policy => policy
+        .Expire(TimeSpan.FromMinutes(5))
+        .SetVaryByQuery([])
+        .Tag(PublicCache.Tag));
+});
 
 builder.Services.AddScoped<IPublicContentService, PublicContentService>();
+builder.Services.AddScoped<PublicCvPdfService>();
 builder.Services.AddScoped<CvPdfService>();
 builder.Services.AddSingleton<UploadStore>();
 

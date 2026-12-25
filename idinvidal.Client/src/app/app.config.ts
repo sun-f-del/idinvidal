@@ -13,7 +13,7 @@ import { SITE_ORIGIN } from './core/site';
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
-    provideRouter(routes, withInMemoryScrolling({ scrollPositionRestoration: 'enabled' })),
+    provideRouter(routes, withInMemoryScrolling({ scrollPositionRestoration: 'enabled', anchorScrolling: 'enabled' })),
     provideHttpClient(withFetch()),
     // 資料由 loadContent 交給瀏覽器，不使用內建的 HTTP 快取
     provideClientHydration(withEventReplay(), withNoHttpTransferCache()),

@@ -4,6 +4,7 @@ import { ContentService } from '../../core/content.service';
 import { loadContent } from '../../core/load-content';
 import { ProjectDocument } from '../../core/models';
 import { SeoService } from '../../core/seo.service';
+import { skillAnchor } from '../../shared/skill-anchor';
 import { LoadMessage } from '../../shared/load-message';
 import { ImageViewer } from '../../shared/image-viewer';
 import { MonthPipe, PeriodPipe } from '../../shared/period.pipe';
@@ -56,6 +57,7 @@ export class ProjectDetailPage {
     Other: '其他',
   };
 
+  protected readonly anchor = skillAnchor;
   protected readonly state;
 
   constructor() {

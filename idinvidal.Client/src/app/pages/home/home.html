@@ -6,10 +6,11 @@
   </h1>
   <p class="lead text">{{ s.data.summary }}</p>
 
+  <p class="wide-only"><a class="button outline" [href]="cvUrl" download>下載 PDF 履歷</a></p>
+
   <ul class="inline">
     <li><a routerLink="/experience">看工作經歷</a></li>
     <li><a routerLink="/projects">看專案</a></li>
-    <li><a routerLink="/contact">聯絡我</a></li>
     @if (s.data.gitHubUrl; as url) {
       <li><a [href]="url" target="_blank" rel="noopener">GitHub</a></li>
     }
@@ -42,6 +43,50 @@
           </div>
         </section>
       }
+    }
+
+    @let p = projects();
+    @if (p.status === 'ready') {
+      @let featured = featuredOf(p.data);
+      @if (featured.length) {
+        <section class="entry">
+          <h2>精選專案</h2>
+          <div>
+            @for (project of featured; track project.slug) {
+              <div class="item">
+                <h3><a [routerLink]="['/projects', project.slug]">{{ project.title }}</a></h3>
+                <p class="text">{{ project.summary }}</p>
+                @if (project.skills.length) {
+                  <p class="muted">使用技能：{{ project.skills.join('、') }}</p>
+                }
+              </div>
+            }
+          </div>
+        </section>
+      }
+    } @else {
+      <app-load-message [status]="p.status" />
+    }
+
+    @let k = skills();
+    @if (k.status === 'ready') {
+      @let proven = withEvidence(k.data);
+      @if (proven.length) {
+        <section class="entry">
+          <h2>技能與佐證</h2>
+          <ul class="tags">
+            @for (skill of proven; track skill.name) {
+              <li>
+                <a routerLink="/skills" [fragment]="anchor(skill.name)"
+                  >{{ skill.name }} <span class="muted">{{ skill.evidence.length }} 個專案</span></a
+                >
+              </li>
+            }
+          </ul>
+        </section>
+      }
+    } @else {
+      <app-load-message [status]="k.status" />
     }
   </div>
 } @else {

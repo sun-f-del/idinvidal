@@ -20,32 +20,28 @@ public record CvPdfData(
     QualificationsDto Qualifications);
 
 /// <summary>
-/// 產生 PDF 履歷。履歷內容取自公開服務，因此不會包含未公開的項目；
-/// 只有聯絡資料與公司真名另外從後台資料讀取。
+/// 供訪客下載的 PDF 履歷。只依賴公開服務，因此讀不到 Email、電話與公司真名。
+/// 不可注入 AppDbContext。
 /// </summary>
-public class CvPdfService(IPublicContentService content, AppDbContext db)
+public class PublicCvPdfService(IPublicContentService content)
 {
+    /// <summary>與後台下載的預設專案數相同。</summary>
+    private const int ProjectCount = 3;
+
     /// <returns>尚未填寫個人資料時為 null。</returns>
-    public async Task<CvPdfFile?> GenerateAsync(CvPdfOptions options, CancellationToken cancellationToken)
+    public async Task<CvPdfFile?> GenerateAsync(CancellationToken cancellationToken) =>
+        await LoadAsync(ProjectCount, cancellationToken) is { } data ? Render(data) : null;
+
+    /// <summary>載入公開內容，聯絡資料為 null。</summary>
+    public async Task<CvPdfData?> LoadAsync(int projectCount, CancellationToken cancellationToken)
     {
         if (await content.GetProfileAsync(cancellationToken) is not { } profile)
         {
             return null;
         }
 
-        var contact = await db.Profiles.Select(x => new { x.Email, x.Phone }).SingleAsync(cancellationToken);
-
-        var experiences = await content.GetExperiencesAsync(cancellationToken);
-        if (options.UseRealCompanyNames)
-        {
-            var ids = experiences.Select(x => x.Id).ToList();
-            var names = await db.Experiences.Where(x => ids.Contains(x.Id))
-                .ToDictionaryAsync(x => x.Id, x => x.CompanyName, cancellationToken);
-            experiences = [.. experiences.Select(x => x with { CompanyName = names.GetValueOrDefault(x.Id, x.CompanyName) })];
-        }
-
         var projects = new List<ProjectDetailDto>();
-        foreach (var summary in (await content.GetProjectsAsync(cancellationToken)).Take(options.ProjectCount))
+        foreach (var summary in (await content.GetProjectsAsync(cancellationToken)).Take(projectCount))
         {
             if (await content.GetProjectAsync(summary.Slug, cancellationToken) is { } project)
             {
@@ -53,15 +49,45 @@ public class CvPdfService(IPublicContentService content, AppDbContext db)
             }
         }
 
-        var data = new CvPdfData(
+        return new CvPdfData(
             profile,
-            contact.Email,
-            options.IncludePhone ? contact.Phone : null,
-            experiences,
+            Email: null,
+            Phone: null,
+            await content.GetExperiencesAsync(cancellationToken),
             await content.GetSkillsAsync(cancellationToken),
             projects,
             await content.GetQualificationsAsync(cancellationToken));
+    }
 
-        return new CvPdfFile(new CvDocument(data).GeneratePdf(), $"履歷_{profile.FullName}.pdf");
+    public static CvPdfFile Render(CvPdfData data) =>
+        new(new CvDocument(data).GeneratePdf(), $"履歷_{data.Profile.FullName}_{DateTime.Now:yyyyMMdd}.pdf");
+}
+
+/// <summary>後台下載的 PDF 履歷：在公開內容之外，加入 Email，並可選擇加入電話與公司真名。</summary>
+public class CvPdfService(PublicCvPdfService publicCv, AppDbContext db)
+{
+    /// <returns>尚未填寫個人資料時為 null。</returns>
+    public async Task<CvPdfFile?> GenerateAsync(CvPdfOptions options, CancellationToken cancellationToken)
+    {
+        if (await publicCv.LoadAsync(options.ProjectCount, cancellationToken) is not { } data)
+        {
+            return null;
+        }
+
+        var contact = await db.Profiles.Select(x => new { x.Email, x.Phone }).SingleAsync(cancellationToken);
+        data = data with { Email = contact.Email, Phone = options.IncludePhone ? contact.Phone : null };
+
+        if (options.UseRealCompanyNames)
+        {
+            var ids = data.Experiences.Select(x => x.Id).ToList();
+            var names = await db.Experiences.Where(x => ids.Contains(x.Id))
+                .ToDictionaryAsync(x => x.Id, x => x.CompanyName, cancellationToken);
+            data = data with
+            {
+                Experiences = [.. data.Experiences.Select(x => x with { CompanyName = names.GetValueOrDefault(x.Id, x.CompanyName) })],
+            };
+        }
+
+        return PublicCvPdfService.Render(data);
     }
 }

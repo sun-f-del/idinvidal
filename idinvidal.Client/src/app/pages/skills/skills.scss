@@ -12,6 +12,12 @@ li {
   border-top: 1px solid var(--rule);
 }
 
+// 從其他頁面的技能連結過來時，標示是哪一項
+h3:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
 p {
   margin-bottom: 0.25rem;
 }

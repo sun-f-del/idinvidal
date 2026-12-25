@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace idinvidal.Server.Areas.Admin.Controllers;
 
-/// <summary>PDF 含有不公開的聯絡資料，因此只能在後台下載。</summary>
+/// <summary>完整版 PDF 含有不公開的聯絡資料，因此只能在後台下載。訪客版見 Api/CvController。</summary>
 public class PdfController(CvPdfService pdf) : AdminControllerBase
 {
     [HttpGet]

@@ -24,9 +24,9 @@ export const routes: Routes = [
       import('./pages/project-detail/project-detail').then((m) => m.ProjectDetailPage),
   },
   {
+    // 已併入經歷頁，保留舊網址
     path: 'qualifications',
-    loadComponent: () =>
-      import('./pages/qualifications/qualifications').then((m) => m.Qualifications),
+    redirectTo: 'experience',
   },
   {
     path: 'contact',

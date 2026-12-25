@@ -4,15 +4,18 @@ import { forkJoin } from 'rxjs';
 import { ContentService } from '../../core/content.service';
 import { loadContent } from '../../core/load-content';
 import { SeoService } from '../../core/seo.service';
+import { CV_URL } from '../../core/site';
 import { LoadMessage } from '../../shared/load-message';
 import { PeriodPipe } from '../../shared/period.pipe';
 import { Timeline } from '../../shared/timeline/timeline';
+import { Qualifications } from './qualifications';
 
 @Component({
   selector: 'app-experience',
-  imports: [LoadMessage, PeriodPipe, RouterLink, Timeline],
+  imports: [LoadMessage, PeriodPipe, Qualifications, RouterLink, Timeline],
   template: `
-    <h1>工作經歷</h1>
+    <h1>經歷</h1>
+    <p class="wide-only"><a class="button outline" [href]="cvUrl" download>下載 PDF 履歷</a></p>
     @let s = state();
     @if (s.status === 'ready') {
       @if (s.data.experiences.length) {
@@ -49,9 +52,11 @@ import { Timeline } from '../../shared/timeline/timeline';
     } @else {
       <app-load-message [status]="s.status" />
     }
+    <app-qualifications />
   `,
 })
 export class Experience {
+  protected readonly cvUrl = CV_URL;
   private readonly content = inject(ContentService);
   protected readonly state = loadContent({
     key: 'experience',
@@ -64,8 +69,8 @@ export class Experience {
 
   constructor() {
     inject(SeoService).setPage({
-      title: '工作經歷',
-      description: '歷年工作經歷、負責內容、具體成果與相關專案。',
+      title: '經歷',
+      description: '歷年工作經歷、負責內容、具體成果與相關專案，以及學歷、證照與語言能力。',
       path: '/experience',
     });
   }
