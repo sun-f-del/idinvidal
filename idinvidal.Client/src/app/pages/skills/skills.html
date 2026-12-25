@@ -1,0 +1,30 @@
+<h1>技能</h1>
+@let s = state();
+@if (s.status === 'ready') {
+  @for (category of s.data; track category.name) {
+    <section>
+      <h2>{{ category.name }}</h2>
+      <ul class="wall">
+        @for (skill of category.skills; track skill.name) {
+          <li>
+            <h3>{{ skill.name }}</h3>
+            <p class="muted">
+              <span class="level" [class]="skill.level">{{ levels[skill.level] }}</span
+              >{{ skill.startedYear ? '，' + skill.startedYear + ' 年開始使用' : '' }}
+            </p>
+            @for (evidence of skill.evidence; track evidence.projectSlug) {
+              <p class="evidence">
+                <a [routerLink]="['/projects', evidence.projectSlug]">{{ evidence.projectTitle }}</a
+                >{{ evidence.note ? '：' + evidence.note : '' }}
+              </p>
+            }
+          </li>
+        }
+      </ul>
+    </section>
+  } @empty {
+    <p>內容準備中。</p>
+  }
+} @else {
+  <app-load-message [status]="s.status" />
+}

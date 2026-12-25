@@ -50,6 +50,21 @@ dotnet run --project idinvidal.Server -- set-admin
 - 使用 [QuestPDF](https://www.questpdf.com/license/) Community License，適用於年收入低於 100 萬美元的個人與組織。
 - 內嵌字型為修改過字元對應的 Noto Sans TC。更換字型時，需先用 `tools/fix-font-cmap.py` 處理，否則 PDF 中的文字可能無法搜尋。
 
+## 前台正式建置
+
+搜尋引擎讀到的 HTML 是建置時從 API 取得的內容，因此建置時後端必須啟動。在 PowerShell 執行：
+
+```
+cd idinvidal.Client
+$env:PRERENDER_API_URL = "http://localhost:5213"
+$env:SITE_URL = "https://正式網址"
+npm run build:site
+```
+
+- 訪客開啟網頁時會再向 API 取得最新內容，所以後台修改後前台立即更新；搜尋引擎看到的內容則要重新建置才會更新。
+- 有任何一頁缺少內容時，建置會失敗。
+- `/sitemap.xml` 與 `/robots.txt` 由後端產生，需設定 `Site:BaseUrl`（環境變數 `Site__BaseUrl`）。
+
 ## 資料庫
 
 - 後台使用 `AppDbContext`（`DefaultConnection`，可讀寫）。

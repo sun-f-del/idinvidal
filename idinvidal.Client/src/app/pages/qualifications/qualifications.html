@@ -1,0 +1,48 @@
+<h1>學歷與證照</h1>
+@let s = state();
+@if (s.status === 'ready') {
+  @let data = s.data;
+  @if (data.educations.length) {
+    <h2>學歷</h2>
+    @for (item of data.educations; track $index) {
+      <div class="entry">
+        <p class="muted">{{ item | period: '在學' }}</p>
+        <div>
+          <h3>{{ item.school }}</h3>
+          <p>{{ item.major }} {{ item.degree }}</p>
+        </div>
+      </div>
+    }
+  }
+  @if (data.certifications.length) {
+    <h2>證照</h2>
+    @for (item of data.certifications; track $index) {
+      <div class="entry">
+        <p class="muted">{{ item.issuedDate | month }}</p>
+        <div>
+          <h3>{{ item.name }}</h3>
+          <p>
+            {{ item.issuer }}{{ item.expiryDate ? '，有效至 ' + (item.expiryDate | month) : '' }}
+          </p>
+          @if (item.credentialUrl; as url) {
+            <p><a [href]="url" target="_blank" rel="noopener">查證連結</a></p>
+          }
+        </div>
+      </div>
+    }
+  }
+  @if (data.languages.length) {
+    <h2>語言能力</h2>
+    @for (item of data.languages; track item.name) {
+      <div class="entry">
+        <h3>{{ item.name }}</h3>
+        <div><p>{{ item.level }}</p></div>
+      </div>
+    }
+  }
+  @if (!data.educations.length && !data.certifications.length && !data.languages.length) {
+    <p>內容準備中。</p>
+  }
+} @else {
+  <app-load-message [status]="s.status" />
+}

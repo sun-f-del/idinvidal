@@ -1,35 +1,53 @@
-<p><a routerLink="/projects">← 所有專案</a></p>
+<p><a routerLink="/projects">所有專案</a></p>
 
 @let s = state();
 @if (s.status === 'ready') {
   <h1>{{ s.data.title }}</h1>
   <p class="muted">{{ s.data.role }}｜{{ s.data | period }}</p>
-  <p class="text">{{ s.data.summary }}</p>
-
-  <h2>問題</h2>
-  <p class="text">{{ s.data.problem }}</p>
-  <h2>做法</h2>
-  <p class="text">{{ s.data.solution }}</p>
-  <h2>成果</h2>
-  <p class="text">{{ s.data.result }}</p>
-
-  @if (s.data.skills.length) {
-    <h2>使用技能</h2>
-    <ul>
-      @for (skill of s.data.skills; track skill.name) {
-        <li>{{ skill.name }}{{ skill.note ? '：' + skill.note : '' }}</li>
+  <p class="lead text">{{ s.data.summary }}</p>
+  @if (s.data.repoUrl || s.data.demoUrl) {
+    <ul class="inline">
+      @if (s.data.repoUrl; as url) {
+        <li><a [href]="url" target="_blank" rel="noopener">原始碼</a></li>
+      }
+      @if (s.data.demoUrl; as url) {
+        <li><a [href]="url" target="_blank" rel="noopener">展示網站</a></li>
       }
     </ul>
   }
 
-  <ul class="inline">
-    @if (s.data.repoUrl; as url) {
-      <li><a [href]="url" target="_blank" rel="noopener">原始碼</a></li>
+  <div class="details">
+    <section class="entry">
+      <h2>問題</h2>
+      <div>
+        <p class="text">{{ s.data.problem }}</p>
+      </div>
+    </section>
+    <section class="entry">
+      <h2>做法</h2>
+      <div>
+        <p class="text">{{ s.data.solution }}</p>
+      </div>
+    </section>
+    <section class="entry">
+      <h2>成果</h2>
+      <div>
+        <p class="text">{{ s.data.result }}</p>
+      </div>
+    </section>
+    @if (s.data.skills.length) {
+      <section class="entry">
+        <h2>使用技能</h2>
+        <div>
+          <ul>
+            @for (skill of s.data.skills; track skill.name) {
+              <li>{{ skill.name }}{{ skill.note ? '：' + skill.note : '' }}</li>
+            }
+          </ul>
+        </div>
+      </section>
     }
-    @if (s.data.demoUrl; as url) {
-      <li><a [href]="url" target="_blank" rel="noopener">展示網站</a></li>
-    }
-  </ul>
+  </div>
 } @else {
   <h1>專案</h1>
   <app-load-message [status]="s.status" notFoundText="找不到這個專案。" />

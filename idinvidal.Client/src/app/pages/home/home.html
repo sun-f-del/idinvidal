@@ -1,38 +1,48 @@
 @let s = state();
 @if (s.status === 'ready') {
-  <h1>{{ s.data.fullName }}</h1>
-  <p class="lead">{{ s.data.headline }}</p>
-  <p class="text">{{ s.data.summary }}</p>
+  <h1>
+    <span class="name">{{ s.data.fullName }}</span>
+    {{ s.data.headline }}
+  </h1>
+  <p class="lead text">{{ s.data.summary }}</p>
 
   <ul class="inline">
-    @if (s.data.location; as location) {
-      <li>{{ location }}</li>
-    }
+    <li><a routerLink="/experience">看工作經歷</a></li>
+    <li><a routerLink="/projects">看專案</a></li>
     @if (s.data.gitHubUrl; as url) {
       <li><a [href]="url" target="_blank" rel="noopener">GitHub</a></li>
     }
     @if (s.data.linkedInUrl; as url) {
       <li><a [href]="url" target="_blank" rel="noopener">LinkedIn</a></li>
     }
+    @if (s.data.location; as location) {
+      <li class="muted">{{ location }}</li>
+    }
   </ul>
 
-  @for (section of sections; track section.type) {
-    @let items = ofType(s.data.highlights, section.type);
-    @if (items.length) {
-      <section>
-        <h2>{{ section.title }}</h2>
-        @for (item of items; track $index) {
-          <article class="card">
-            <h3>{{ item.title }}</h3>
-            <p class="text">{{ item.description }}</p>
-            @if (item.project; as project) {
-              <p>佐證：<a [routerLink]="['/projects', project.slug]">{{ project.title }}</a></p>
+  <div class="highlights">
+    @for (section of sections; track section.type) {
+      @let items = ofType(s.data.highlights, section.type);
+      @if (items.length) {
+        <section class="entry">
+          <h2>{{ section.title }}</h2>
+          <div>
+            @for (item of items; track $index) {
+              <div class="item">
+                <h3>{{ item.title }}</h3>
+                <p class="text">{{ item.description }}</p>
+                @if (item.project; as project) {
+                  <p>
+                    佐證專案：<a [routerLink]="['/projects', project.slug]">{{ project.title }}</a>
+                  </p>
+                }
+              </div>
             }
-          </article>
-        }
-      </section>
+          </div>
+        </section>
+      }
     }
-  }
+  </div>
 } @else {
   <h1>個人履歷</h1>
   <app-load-message [status]="s.status" notFoundText="內容準備中。" />

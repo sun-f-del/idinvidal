@@ -1,0 +1,19 @@
+.name {
+  display: block;
+  margin-bottom: 0.25rem;
+  color: var(--accent);
+  font-size: max(0.5em, 1.0625rem);
+}
+
+.highlights {
+  margin-top: 3rem;
+
+  h2 {
+    margin: 0;
+    font-size: 1.0625rem;
+  }
+}
+
+.item + .item {
+  margin-top: 1.25rem;
+}

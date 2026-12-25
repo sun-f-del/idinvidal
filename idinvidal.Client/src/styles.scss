@@ -1,45 +1,143 @@
+:root {
+  color-scheme: light dark;
+
+  --surface: #ffffff;
+  --surface-hover: #f3f6f9;
+  --ink: #17212b;
+  --ink-muted: #56626e;
+  --rule: #d9e0e6;
+  --accent: #1f4e79;
+  --series-experience: #2866a6;
+  --series-project: #b0561f;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --surface: #14181d;
+    --surface-hover: #1c2229;
+    --ink: #e6ebf0;
+    --ink-muted: #a3afba;
+    --rule: #303943;
+    --accent: #8fc0ee;
+    --series-experience: #4a8fd4;
+    --series-project: #c96f35;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
 body {
   margin: 0;
-  font-family: system-ui, 'Microsoft JhengHei', sans-serif;
-  line-height: 1.6;
+  background: var(--surface);
+  color: var(--ink);
+  font-family: system-ui, 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+  line-height: 1.75;
+  overflow-wrap: anywhere;
 }
 
-.lead {
-  font-size: 1.25rem;
+h1,
+h2,
+h3 {
+  line-height: 1.35;
+  text-wrap: balance;
 }
 
-.muted {
-  color: #595959;
+h1 {
+  margin: 0 0 1.5rem;
+  font-size: clamp(1.75rem, 1.4rem + 1.6vw, 2.5rem);
+}
+
+h2 {
+  margin: 3rem 0 0.75rem;
+  font-size: 1.375rem;
+}
+
+h3 {
+  margin: 0 0 0.25rem;
+  font-size: 1.0625rem;
+}
+
+p {
+  margin: 0 0 0.75rem;
+}
+
+a {
+  color: var(--accent);
+  text-underline-offset: 0.2em;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
 }
 
 // 保留後台輸入的換行
 .text {
+  max-width: 42rem;
   white-space: pre-line;
 }
 
-.card {
-  margin: 1rem 0;
-  padding: 1rem;
-  border: 1px solid #ddd;
-  border-radius: 0.5rem;
+.muted {
+  color: var(--ink-muted);
+  font-variant-numeric: tabular-nums;
+}
 
-  > :first-child {
-    margin-top: 0;
+.lead {
+  max-width: 42rem;
+  font-size: 1.125rem;
+}
+
+// 共用版面：左欄放時間或標籤，右欄放內容
+.entry {
+  display: grid;
+  grid-template-columns: 11rem 1fr;
+  gap: 0.25rem 1.5rem;
+  padding: 1.25rem 0;
+  border-top: 1px solid var(--rule);
+
+  > * {
+    min-width: 0;
+  }
+
+  // 左欄標題與右欄內文同行高，基線才會對齊
+  > h2,
+  > h3 {
+    line-height: 1.75;
+  }
+
+  > :last-child > :last-child {
+    margin-bottom: 0;
+  }
+
+  ul {
+    max-width: 42rem;
+    margin: 0 0 0.75rem;
+    padding-left: 1.25rem;
   }
 }
 
 .inline {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem 1rem;
-  padding: 0;
+  gap: 0.25rem 1.25rem;
+  margin: 0 0 0.75rem;
+  padding: 0 !important;
   list-style: none;
 }
 
-.tag {
-  padding: 0 0.5rem;
-  border-radius: 0.25rem;
-  background: #eef2f7;
-  font-size: 0.875rem;
-  font-weight: 400;
+@media (max-width: 40rem) {
+  .entry {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media print {
+  header,
+  .skip-link {
+    display: none !important;
+  }
 }

@@ -1,7 +1,8 @@
 import { Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { ContentService } from '../../core/content.service';
-import { loadInBrowser } from '../../core/load-state';
+import { loadContent } from '../../core/load-content';
+import { SeoService } from '../../core/seo.service';
 import { LoadMessage } from '../../shared/load-message';
 import { PeriodPipe } from '../../shared/period.pipe';
 
@@ -13,20 +14,18 @@ import { PeriodPipe } from '../../shared/period.pipe';
     @let s = state();
     @if (s.status === 'ready') {
       @for (project of s.data; track project.slug) {
-        <article class="card">
-          <h2>
-            <a [routerLink]="['/projects', project.slug]">{{ project.title }}</a>
-            @if (project.isFeatured) {
-              <span class="tag">精選</span>
+        <article class="entry">
+          <p class="muted">{{ project | period }}{{ project.isFeatured ? '｜精選' : '' }}</p>
+          <div>
+            <h2 class="project-title">
+              <a [routerLink]="['/projects', project.slug]">{{ project.title }}</a>
+            </h2>
+            <p class="muted">{{ project.role }}</p>
+            <p class="text">{{ project.summary }}</p>
+            @if (project.skills.length) {
+              <p class="muted">使用技能：{{ project.skills.join('、') }}</p>
             }
-          </h2>
-          <p class="muted">{{ project.role }}｜{{ project | period }}</p>
-          <p class="text">{{ project.summary }}</p>
-          <ul class="inline">
-            @for (skill of project.skills; track skill) {
-              <li class="tag">{{ skill }}</li>
-            }
-          </ul>
+          </div>
         </article>
       } @empty {
         <p>內容準備中。</p>
@@ -35,8 +34,25 @@ import { PeriodPipe } from '../../shared/period.pipe';
       <app-load-message [status]="s.status" />
     }
   `,
+  styles: `
+    .project-title {
+      margin: 0;
+      font-size: 1.25rem;
+    }
+  `,
 })
 export class Projects {
   private readonly content = inject(ContentService);
-  protected readonly state = loadInBrowser(() => this.content.getProjects());
+  protected readonly state = loadContent({
+    key: 'projects',
+    request: () => this.content.getProjects(),
+  });
+
+  constructor() {
+    inject(SeoService).setPage({
+      title: '專案',
+      description: '參與過的專案：要解決的問題、採用的做法與成果。',
+      path: '/projects',
+    });
+  }
 }

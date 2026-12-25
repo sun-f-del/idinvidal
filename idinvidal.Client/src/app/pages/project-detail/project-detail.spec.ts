@@ -1,17 +1,24 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
 import { ProjectDetail } from '../../core/models';
 import { ProjectDetailPage } from './project-detail';
 
 describe('ProjectDetailPage', () => {
   async function setup() {
     TestBed.configureTestingModule({
-      providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()],
+      providers: [
+        provideRouter([]),
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        {
+          provide: ActivatedRoute,
+          useValue: { snapshot: { paramMap: convertToParamMap({ slug: 'demo' }) } },
+        },
+      ],
     });
     const fixture = TestBed.createComponent(ProjectDetailPage);
-    fixture.componentRef.setInput('slug', 'demo');
     fixture.detectChanges();
     const request = TestBed.inject(HttpTestingController).expectOne('/api/projects/demo');
     return { fixture, request, element: fixture.nativeElement as HTMLElement };
@@ -29,6 +36,8 @@ describe('ProjectDetailPage', () => {
 
     expect(element.querySelector('h1')?.textContent).toBe('示範專案');
     expect(element.textContent).toContain('2024/01 – 至今');
+    expect(document.title).toContain('示範專案');
+    expect(document.head.querySelector('meta[name="robots"]')).toBeNull();
   });
 
   it('shows a message when the project does not exist', async () => {
@@ -37,5 +46,6 @@ describe('ProjectDetailPage', () => {
     await fixture.whenStable();
 
     expect(element.textContent).toContain('找不到這個專案');
+    expect(document.head.querySelector('meta[name="robots"]')?.getAttribute('content')).toBe('noindex');
   });
 });

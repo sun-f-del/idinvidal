@@ -1,38 +1,47 @@
 import { Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { forkJoin } from 'rxjs';
 import { ContentService } from '../../core/content.service';
-import { loadInBrowser } from '../../core/load-state';
+import { loadContent } from '../../core/load-content';
+import { SeoService } from '../../core/seo.service';
 import { LoadMessage } from '../../shared/load-message';
 import { PeriodPipe } from '../../shared/period.pipe';
+import { Timeline } from '../../shared/timeline/timeline';
 
 @Component({
   selector: 'app-experience',
-  imports: [LoadMessage, PeriodPipe, RouterLink],
+  imports: [LoadMessage, PeriodPipe, RouterLink, Timeline],
   template: `
     <h1>工作經歷</h1>
     @let s = state();
     @if (s.status === 'ready') {
-      @for (item of s.data; track item.id) {
-        <article class="card">
-          <h2>{{ item.companyName }}｜{{ item.jobTitle }}</h2>
+      @if (s.data.experiences.length) {
+        <app-timeline [experiences]="s.data.experiences" [projects]="s.data.projects" />
+        <h2>經歷說明</h2>
+      }
+      @for (item of s.data.experiences; track item.id) {
+        <article class="entry">
           <p class="muted">{{ item | period }}</p>
-          <p class="text">{{ item.summary }}</p>
-          @if (item.achievements.length) {
-            <ul>
-              @for (achievement of item.achievements; track $index) {
-                <li>{{ achievement }}</li>
-              }
-            </ul>
-          }
-          @if (item.projects.length) {
-            <p>
-              相關專案：
-              @for (project of item.projects; track project.slug) {
-                <a [routerLink]="['/projects', project.slug]">{{ project.title }}</a
-                >{{ $last ? '' : '、' }}
-              }
-            </p>
-          }
+          <div>
+            <h3>{{ item.companyName }}｜{{ item.jobTitle }}</h3>
+            <p class="text">{{ item.summary }}</p>
+            @if (item.achievements.length) {
+              <ul>
+                @for (achievement of item.achievements; track $index) {
+                  <li>{{ achievement }}</li>
+                }
+              </ul>
+            }
+            @if (item.projects.length) {
+              <p>
+                相關專案：
+                @for (project of item.projects; track project.slug) {
+                  <a [routerLink]="['/projects', project.slug]">{{ project.title }}</a
+                  >{{ $last ? '' : '、' }}
+                }
+              </p>
+            }
+          </div>
         </article>
       } @empty {
         <p>內容準備中。</p>
@@ -44,5 +53,20 @@ import { PeriodPipe } from '../../shared/period.pipe';
 })
 export class Experience {
   private readonly content = inject(ContentService);
-  protected readonly state = loadInBrowser(() => this.content.getExperiences());
+  protected readonly state = loadContent({
+    key: 'experience',
+    request: () =>
+      forkJoin({
+        experiences: this.content.getExperiences(),
+        projects: this.content.getProjects(),
+      }),
+  });
+
+  constructor() {
+    inject(SeoService).setPage({
+      title: '工作經歷',
+      description: '歷年工作經歷、負責內容、具體成果與相關專案。',
+      path: '/experience',
+    });
+  }
 }

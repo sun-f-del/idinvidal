@@ -1,12 +1,21 @@
+<a class="skip-link" href="#main" (click)="focusMain($event, main)">跳到主要內容</a>
 <header>
   <nav aria-label="主選單">
-    <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">首頁</a>
-    <a routerLink="/experience" routerLinkActive="active">工作經歷</a>
-    <a routerLink="/skills" routerLinkActive="active">技能</a>
-    <a routerLink="/projects" routerLinkActive="active">專案</a>
-    <a routerLink="/qualifications" routerLinkActive="active">學歷證照</a>
+    <a
+      routerLink="/"
+      routerLinkActive="active"
+      ariaCurrentWhenActive="page"
+      [routerLinkActiveOptions]="{ exact: true }"
+      >首頁</a
+    >
+    <a routerLink="/experience" routerLinkActive="active" ariaCurrentWhenActive="page">工作經歷</a>
+    <a routerLink="/skills" routerLinkActive="active" ariaCurrentWhenActive="page">技能</a>
+    <a routerLink="/projects" routerLinkActive="active" ariaCurrentWhenActive="page">專案</a>
+    <a routerLink="/qualifications" routerLinkActive="active" ariaCurrentWhenActive="page"
+      >學歷證照</a
+    >
   </nav>
 </header>
-<main>
+<main id="main" tabindex="-1" #main>
   <router-outlet />
 </main>

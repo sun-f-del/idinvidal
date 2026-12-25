@@ -1,0 +1,30 @@
+.wall {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+  gap: 0 2rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+li {
+  padding: 1rem 0;
+  border-top: 1px solid var(--rule);
+}
+
+p {
+  margin-bottom: 0.25rem;
+}
+
+.evidence {
+  font-size: 0.9375rem;
+}
+
+.Expert {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.Proficient {
+  color: var(--ink);
+}

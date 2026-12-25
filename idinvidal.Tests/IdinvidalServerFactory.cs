@@ -17,6 +17,7 @@ public sealed class IdinvidalServerFactory(
         builder.UseEnvironment(environment);
         builder.UseSetting("ConnectionStrings:DefaultConnection", connection);
         builder.UseSetting("ConnectionStrings:PublicConnection", connection);
+        builder.UseSetting("Site:BaseUrl", "https://example.test");
         if (configureServices is not null)
         {
             builder.ConfigureTestServices(configureServices);

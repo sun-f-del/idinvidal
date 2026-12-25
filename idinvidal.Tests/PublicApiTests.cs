@@ -40,6 +40,18 @@ public class PublicApiTests(DatabaseFixture fixture) : IClassFixture<DatabaseFix
     }
 
     [Fact]
+    public async Task Sitemap_lists_only_published_projects()
+    {
+        await using var factory = CreateFactory();
+        var client = factory.CreateClient();
+
+        var sitemap = await client.GetStringAsync("/sitemap.xml");
+        Assert.Contains("<loc>https://example.test/projects/open</loc>", sitemap);
+        Assert.DoesNotContain("hidden", sitemap);
+        Assert.Contains("Sitemap: https://example.test/sitemap.xml", await client.GetStringAsync("/robots.txt"));
+    }
+
+    [Fact]
     public async Task Related_items_are_included()
     {
         await using var factory = CreateFactory();

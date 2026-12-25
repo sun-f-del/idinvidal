@@ -1,10 +1,23 @@
-import { RenderMode, ServerRoute } from '@angular/ssr';
+import { PrerenderFallback, RenderMode, ServerRoute } from '@angular/ssr';
 
 export const serverRoutes: ServerRoute[] = [
-  // 專案網址由資料庫決定，建置時無法得知，改在瀏覽器渲染
   {
+    // 建置後才新增的專案改在瀏覽器渲染
     path: 'projects/:slug',
-    renderMode: RenderMode.Client,
+    renderMode: RenderMode.Prerender,
+    fallback: PrerenderFallback.Client,
+    async getPrerenderParams() {
+      const apiUrl = process.env['PRERENDER_API_URL'];
+      if (!apiUrl) {
+        return [];
+      }
+      const response = await fetch(`${apiUrl}/api/projects`);
+      if (!response.ok) {
+        throw new Error(`無法取得專案列表：HTTP ${response.status}`);
+      }
+      const projects = (await response.json()) as { slug: string }[];
+      return projects.map(({ slug }) => ({ slug }));
+    },
   },
   {
     path: '**',

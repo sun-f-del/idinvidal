@@ -1,0 +1,37 @@
+<div class="axis" aria-hidden="true">
+  @for (tick of ticks(); track tick.year) {
+    @if (tick.left <= maxLabelLeft) {
+      <span class="tick" [style.left.%]="tick.left">{{ tick.year }}</span>
+    }
+  }
+</div>
+@for (group of groups(); track group.kind) {
+  <h3 class="group"><span class="key" [class]="group.kind"></span>{{ group.name }}</h3>
+  <ul>
+    @for (bar of group.bars; track $index) {
+      <li>
+        <span class="label">
+          @if (bar.slug) {
+            <a [routerLink]="['/projects', bar.slug]">{{ bar.label }}</a>
+          } @else {
+            {{ bar.label }}
+          }
+          <span class="period">{{ bar | period }}（{{ bar.duration }}）</span>
+        </span>
+        <span class="track" aria-hidden="true">
+          @for (tick of ticks(); track tick.year) {
+            <span class="grid" [style.left.%]="tick.left"></span>
+          }
+          <span
+            class="bar"
+            [class]="group.kind"
+            [class.ongoing]="!bar.endDate"
+            [style.left.%]="bar.left"
+            [style.width.%]="bar.width"
+            [title]="bar.label + '：' + bar.duration"
+          ></span>
+        </span>
+      </li>
+    }
+  </ul>
+}

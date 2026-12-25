@@ -1,0 +1,11 @@
+import { InjectionToken } from '@angular/core';
+
+export const SITE_NAME = '個人履歷';
+
+/** 建置時抓取資料的 API 網址。只在預渲染時有值，瀏覽器一律使用相對路徑。 */
+export const PRERENDER_API_URL = new InjectionToken<string>('PRERENDER_API_URL', {
+  factory: () => '',
+});
+
+/** 正式網址（不含結尾斜線），用於 canonical。空字串代表不輸出。 */
+export const SITE_ORIGIN = new InjectionToken<string>('SITE_ORIGIN', { factory: () => '' });
