@@ -40,7 +40,15 @@ public class MessagesController(AppDbContext db, ContactSignal signal, IMailSend
     [HttpPost]
     public async Task<IActionResult> Delete(int id)
     {
-        await db.ContactMessages.Where(x => x.Id == id).ExecuteDeleteAsync();
+        if (await db.ContactMessages.SingleOrDefaultAsync(x => x.Id == id) is { } message)
+        {
+            db.Remove(message);
+            if (!await TrySaveAsync(db))
+            {
+                TempData["Error"] = "這則訊息正在寄送通知信，請稍後再刪除一次。";
+                return RedirectToAction(nameof(Index));
+            }
+        }
         TempData["Message"] = "已刪除";
         return RedirectToAction(nameof(Index));
     }

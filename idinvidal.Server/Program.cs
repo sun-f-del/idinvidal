@@ -1,3 +1,4 @@
+using idinvidal.Server.Auditing;
 using idinvidal.Server.Caching;
 using idinvidal.Server.Contact;
 using idinvidal.Server.Data;
@@ -32,6 +33,8 @@ builder.Services.AddAdminSecurity(builder.Environment.IsDevelopment());
 // 資料庫：後台用 DefaultConnection 讀寫，公開 API 用 PublicConnection 唯讀帳號
 var defaultConnection = GetRequiredConnectionString("DefaultConnection");
 var publicConnection = GetRequiredConnectionString("PublicConnection");
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddScoped<CurrentUser>();
 builder.Services.AddDbContext<AppDbContext>((services, options) => options
     .UseSqlServer(defaultConnection, sql => sql.EnableRetryOnFailure())
     .AddInterceptors(services.GetRequiredService<PublicCacheInvalidator>()));

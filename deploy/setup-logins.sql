@@ -23,6 +23,9 @@ END;
 SET @sql = N'ALTER ROLE db_datareader ADD MEMBER ' + QUOTENAME(@appPool)
          + N'; ALTER ROLE db_datawriter ADD MEMBER ' + QUOTENAME(@appPool);
 EXEC (@sql);
+-- 操作紀錄只能新增，網站不能修改或刪除
+SET @sql = N'DENY UPDATE, DELETE ON dbo.AuditLog TO ' + QUOTENAME(@appPool);
+EXEC (@sql);
 
 -- 公開 API：只能讀取 pub schema 的 View
 SET @sql = CASE WHEN SUSER_ID(N'idinvidal_public') IS NULL THEN N'CREATE' ELSE N'ALTER' END

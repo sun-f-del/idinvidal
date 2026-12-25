@@ -1,0 +1,97 @@
+@using idinvidal.Server.Auditing
+@model AuditLogSearch
+@{
+    ViewData["Title"] = "操作紀錄";
+    var types = AuditCatalog.Types.Select(x => new SelectListItem(x.Value.Label, x.Key.Name));
+}
+<h1 class="h3">操作紀錄</h1>
+<form method="get" class="row g-2 align-items-end mb-3">
+    <div asp-validation-summary="All" class="text-danger" role="alert"></div>
+    <div class="col-6 col-md-2">
+        <label asp-for="From" class="form-label"></label>
+        <input asp-for="From" type="date" class="form-control" />
+    </div>
+    <div class="col-6 col-md-2">
+        <label asp-for="To" class="form-label"></label>
+        <input asp-for="To" type="date" class="form-control" />
+    </div>
+    <div class="col-6 col-md-2">
+        <label asp-for="Type" class="form-label"></label>
+        <select asp-for="Type" asp-items="types" class="form-select"><option value="">全部</option></select>
+    </div>
+    <div class="col-6 col-md-2">
+        <label asp-for="Do" class="form-label"></label>
+        <select asp-for="Do" asp-items="Html.GetEnumSelectList<AuditAction>()" class="form-select"><option value="">全部</option></select>
+    </div>
+    <div class="col-12 col-md-2">
+        <label asp-for="Keyword" class="form-label"></label>
+        <input asp-for="Keyword" class="form-control" />
+    </div>
+    <div class="col-12 col-md-2 text-nowrap">
+        <button class="btn btn-primary">查詢</button>
+        <a asp-action="Index" asp-route-id="" class="btn btn-link">清除</a>
+    </div>
+</form>
+
+@if (Model.EntityId is { } entityId)
+{
+    <p>只顯示這筆資料的紀錄：@AuditCatalog.TypeLabel(Model.Type ?? "")（編號 @entityId）</p>
+}
+<p class="text-muted">共 @Model.Total 筆</p>
+
+@if (Model.Items.Count > 0)
+{
+    <div class="table-responsive">
+        <table class="table">
+            <thead><tr><th>時間</th><th>操作者</th><th>動作</th><th>內容</th><th>異動</th></tr></thead>
+            <tbody>
+                @foreach (var item in Model.Items)
+                {
+                    var changes = AuditChange.Parse(item.Changes);
+                    <tr>
+                        <td class="text-nowrap">@item.OccurredAt.ToLocalTime().ToString("yyyy/MM/dd HH:mm:ss")</td>
+                        <td>@item.Actor</td>
+                        <td class="text-nowrap">@AuditWriter.DisplayName(item.Action)</td>
+                        <td>@AuditCatalog.TypeLabel(item.EntityType)<br />@item.Title</td>
+                        <td class="w-50">
+                            @if (changes.Count > 0)
+                            {
+                                <details>
+                                    <summary>@string.Join("、", changes.Select(x => AuditCatalog.FieldLabel(item.EntityType, x.Field)))</summary>
+                                    <dl class="mt-2 mb-0">
+                                        @foreach (var change in changes)
+                                        {
+                                            <dt>@AuditCatalog.FieldLabel(item.EntityType, change.Field)</dt>
+                                            @if (item.Action != AuditAction.Created)
+                                            {
+                                                <dd class="audit-value"><span class="text-muted">原本：</span>@(change.Old ?? "（空白）")</dd>
+                                            }
+                                            @if (item.Action != AuditAction.Deleted)
+                                            {
+                                                <dd class="audit-value"><span class="text-muted">改為：</span>@(change.New ?? "（空白）")</dd>
+                                            }
+                                        }
+                                    </dl>
+                                </details>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+@if (Model.PageCount > 1)
+{
+    <nav aria-label="分頁" class="d-flex gap-3 align-items-center">
+        @if (Model.Page > 1)
+        {
+            <a asp-action="Index" asp-all-route-data="Model.RouteFor(Model.Page - 1)" class="btn btn-outline-secondary">較新</a>
+        }
+        <span>第 @Model.Page 頁，共 @Model.PageCount 頁</span>
+        @if (Model.Page < Model.PageCount)
+        {
+            <a asp-action="Index" asp-all-route-data="Model.RouteFor(Model.Page + 1)" class="btn btn-outline-secondary">較舊</a>
+        }
+    </nav>
+}

@@ -52,7 +52,7 @@
    ```
    .\deploy\publish.ps1 -SiteUrl https://example.com -ApiUrl http://localhost:5213
    ```
-2. 資料表有異動時，先備份，再對正式資料庫執行 `database/schema.sql`。它只會套用尚未執行過的部分。
+2. 資料表有異動時，先備份，再對正式資料庫執行 `database/schema.sql`。它只會套用尚未執行過的部分。接著重新執行 `deploy/setup-logins.sql`，套用新資料表的權限（例如操作紀錄不可修改或刪除）；`@password` 請填 `appsettings.Production.json` 中 `PublicConnection` 目前的密碼，否則公開 API 會無法連線。
 3. 複製到主機。`app_offline.htm` 會讓網站暫停並釋放檔案：
    ```
    New-Item D:\idinvidal\site\app_offline.htm -Value "網站更新中，請稍後再試。" -Force

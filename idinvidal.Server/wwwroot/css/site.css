@@ -24,3 +24,9 @@ body {
 .narrow {
   max-width: 24rem;
 }
+
+/* 操作紀錄：保留內容的換行 */
+.audit-value {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}

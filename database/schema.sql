@@ -727,3 +727,43 @@ END;
 COMMIT;
 GO
 
+BEGIN TRANSACTION;
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261225082748_AddAuditLog'
+)
+BEGIN
+    CREATE TABLE [AuditLog] (
+        [Id] int NOT NULL IDENTITY,
+        [OccurredAt] datetime2(0) NOT NULL,
+        [Actor] nvarchar(256) NOT NULL,
+        [Action] tinyint NOT NULL,
+        [EntityType] varchar(50) NOT NULL,
+        [EntityId] int NOT NULL,
+        [Title] nvarchar(200) NOT NULL,
+        [Changes] nvarchar(max) NOT NULL,
+        CONSTRAINT [PK_AuditLog] PRIMARY KEY ([Id]),
+        CONSTRAINT [CK_AuditLog_Action] CHECK ([Action] IN (1, 2, 3))
+    );
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261225082748_AddAuditLog'
+)
+BEGIN
+    CREATE INDEX [IX_AuditLog_EntityType_EntityId] ON [AuditLog] ([EntityType], [EntityId]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261225082748_AddAuditLog'
+)
+BEGIN
+    INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
+    VALUES (N'20261225082748_AddAuditLog', N'10.0.16');
+END;
+
+COMMIT;
+GO
+

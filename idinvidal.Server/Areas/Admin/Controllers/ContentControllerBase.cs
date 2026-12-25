@@ -49,7 +49,11 @@ public abstract class ContentControllerBase<TEntity, TForm>(AppDbContext db) : A
         .Select(x => new SelectListItem(x.IsPublished ? x.Title : x.Title + "（未公開）", x.Id.ToString()))
         .ToListAsync();
 
-    public override void OnActionExecuting(ActionExecutingContext context) => ViewData["ItemName"] = ItemName;
+    public override void OnActionExecuting(ActionExecutingContext context)
+    {
+        ViewData["ItemName"] = ItemName;
+        ViewData["EntityType"] = typeof(TEntity).Name;
+    }
 
     [HttpGet]
     public async Task<IActionResult> Index() => View("List", await GetListAsync());
