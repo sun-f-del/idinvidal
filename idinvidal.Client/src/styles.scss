@@ -194,6 +194,7 @@ a {
   .quick-actions.quick-actions .button {
     width: 100%;
     min-width: 0;
+    padding-inline: 0.25rem;
   }
 
   app-root:has(app-contact) .quick-actions.quick-actions {
@@ -239,7 +240,7 @@ a {
   list-style: none;
 }
 
-@media (max-width: 40rem) {
+@container (max-width: 37.5rem) {
   .entry {
     grid-template-columns: 1fr;
   }

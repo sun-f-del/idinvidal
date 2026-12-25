@@ -5,6 +5,13 @@
   <title>個人履歷</title>
   <base href="/">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <script>
+    // 在畫面出現前套用使用者選過的文字大小（見 text-size.ts）
+    try {
+      const size = localStorage.getItem('text-size');
+      if (size === '125' || size === '150') document.documentElement.style.fontSize = size + '%';
+    } catch {}
+  </script>
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
 </head>
 <body>

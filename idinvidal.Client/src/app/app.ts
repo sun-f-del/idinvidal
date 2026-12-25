@@ -1,10 +1,11 @@
 import { Component, signal } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { CvDownload } from './shared/cv-download';
+import { TextSize } from './shared/text-size';
 
 @Component({
   selector: 'app-root',
-  imports: [CvDownload, RouterLink, RouterLinkActive, RouterOutlet],
+  imports: [CvDownload, RouterLink, RouterLinkActive, RouterOutlet, TextSize],
   templateUrl: './app.html',
   styleUrl: './app.scss',
 })

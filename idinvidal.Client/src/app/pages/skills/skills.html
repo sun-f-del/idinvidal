@@ -13,7 +13,7 @@
               >{{ skill.startedYear ? '，' + skill.startedYear + ' 年開始使用' : '' }}
             </p>
             @for (evidence of skill.evidence; track evidence.projectSlug) {
-              <p class="evidence">
+              <p>
                 <a [routerLink]="['/projects', evidence.projectSlug]">{{ evidence.projectTitle }}</a
                 >{{ evidence.note ? '：' + evidence.note : '' }}
               </p>

@@ -1,5 +1,6 @@
 <a class="skip-link" href="#main" (click)="focusMain($event, main)">跳到主要內容</a>
 <header (keydown.escape)="closeMenu(toggle)">
+  <app-text-size class="text-size" />
   <div class="bar">
     <a class="brand" routerLink="/" (click)="menuOpen.set(false)">個人履歷</a>
     <button
