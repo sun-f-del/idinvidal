@@ -9,11 +9,12 @@ using QRCoder;
 
 namespace idinvidal.Server.Areas.Admin.Controllers;
 
-/// <summary>登入、MFA 與登出。未完成 MFA 的登入只能使用 SetupMfa 與 Logout。</summary>
+/// <summary>登入、MFA、修改自己的密碼與登出。未完成 MFA 的登入只能使用 SetupMfa 與 Logout。</summary>
 [Authorize]
 public class AccountController(
     SignInManager<IdentityUser> signIn,
     UserManager<IdentityUser> users,
+    AccountService accounts,
     ILogger<AccountController> logger) : AdminAreaController
 {
     private const int RecoveryCodeCount = 10;
@@ -102,6 +103,40 @@ public class AccountController(
 
         // 復原碼只在此顯示一次
         return View("RecoveryCodes", codes!.ToList());
+    }
+
+    [HttpGet, Authorize(Policy = AdminSecurity.MfaPolicy)]
+    public IActionResult ChangePassword() => View(new ChangePasswordForm());
+
+    [HttpPost, Authorize(Policy = AdminSecurity.MfaPolicy), EnableRateLimiting(AdminSecurity.LoginRateLimit)]
+    public async Task<IActionResult> ChangePassword(ChangePasswordForm form)
+    {
+        if (!ModelState.IsValid)
+        {
+            return View(form);
+        }
+        if (users.GetUserId(User) is not { } id)
+        {
+            return Challenge();
+        }
+
+        var result = await accounts.ChangePasswordAsync(id, form.CurrentPassword, form.NewPassword);
+        if (!result.Succeeded)
+        {
+            foreach (var error in result.Errors)
+            {
+                var field = error.Code == nameof(IdentityErrorDescriber.PasswordMismatch)
+                    ? nameof(form.CurrentPassword) : nameof(form.NewPassword);
+                ModelState.AddModelError(field, AccountService.Describe(error));
+            }
+            return View(form);
+        }
+
+        // 其他裝置會被登出，目前的畫面則以新的狀態繼續
+        await signIn.SignInWithClaimsAsync((await users.FindByIdAsync(id))!, isPersistent: false,
+            [new Claim(AdminSecurity.MfaClaimType, AdminSecurity.MfaClaimValue)]);
+        TempData["Message"] = "密碼已修改";
+        return RedirectToHome();
     }
 
     [HttpPost]

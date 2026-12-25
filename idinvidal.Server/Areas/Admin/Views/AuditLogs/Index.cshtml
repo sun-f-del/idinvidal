@@ -2,7 +2,7 @@
 @model AuditLogSearch
 @{
     ViewData["Title"] = "操作紀錄";
-    var types = AuditCatalog.Types.Select(x => new SelectListItem(x.Value.Label, x.Key.Name));
+    var types = AuditCatalog.Labels.Select(x => new SelectListItem(x.Label, x.Name));
 }
 <h1 class="h3">操作紀錄</h1>
 <form method="get" class="row g-2 align-items-end mb-3">

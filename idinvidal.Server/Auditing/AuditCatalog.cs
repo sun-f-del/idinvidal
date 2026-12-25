@@ -77,7 +77,16 @@ public static class AuditCatalog
         [typeof(ContactMessage)] = new("聯絡訊息", "Id", []),
     };
 
-    private static readonly Dictionary<string, AuditType> ByName = Types.ToDictionary(x => x.Key.Name, x => x.Value);
+    /// <summary>後台帳號。由 AccountService 自行寫入紀錄，不記錄密碼內容。</summary>
+    public const string AccountType = "Account";
+
+    private static readonly Dictionary<string, AuditType> ByName = new(Types.ToDictionary(x => x.Key.Name, x => x.Value))
+    {
+        [AccountType] = new("帳號", "Email", [new("Status", "狀態"), new("Password", "密碼"), new("Mfa", "手機驗證器")]),
+    };
+
+    /// <summary>所有會出現在操作紀錄的類別與顯示名稱。</summary>
+    public static IEnumerable<(string Name, string Label)> Labels => ByName.Select(x => (x.Key, x.Value.Label));
 
     public static string TypeLabel(string entityType) => ByName.GetValueOrDefault(entityType)?.Label ?? entityType;
 

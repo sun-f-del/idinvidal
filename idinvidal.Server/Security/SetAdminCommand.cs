@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore;
 namespace idinvidal.Server.Security;
 
 /// <summary>
-/// 指令 set-admin：建立唯一的管理者。帳號已存在時重設密碼、解除鎖定並清除 MFA，
+/// 指令 set-admin：建立管理者，編輯者則由管理者在後台新增。管理者已存在時重設密碼、解除鎖定並清除 MFA，
 /// 供忘記密碼或遺失驗證器時使用。
 /// </summary>
 public static class SetAdminCommand
@@ -21,7 +21,11 @@ public static class SetAdminCommand
         var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
         var users = scope.ServiceProvider.GetRequiredService<UserManager<IdentityUser>>();
 
-        var existing = await db.Users.SingleOrDefaultAsync();
+        var existing = (await users.GetUsersForClaimAsync(AdminSecurity.Owner)).SingleOrDefault();
+        if (existing is null && await db.Users.CountAsync() == 1)
+        {
+            existing = await db.Users.SingleAsync(); // 尚未區分身分時建立的管理者
+        }
         string email;
         if (existing is null)
         {
@@ -81,6 +85,15 @@ public static class SetAdminCommand
             }
         }
 
+        if (!(await users.GetClaimsAsync(user)).Any(AdminSecurity.IsOwnerClaim))
+        {
+            var granted = await users.AddClaimAsync(user, AdminSecurity.Owner);
+            if (!granted.Succeeded)
+            {
+                return Fail(granted);
+            }
+        }
+
         Console.WriteLine("完成。請登入 /admin 並設定 MFA。");
         return 0;
     }
@@ -89,13 +102,7 @@ public static class SetAdminCommand
     {
         foreach (var error in result.Errors)
         {
-            Console.Error.WriteLine(error.Code switch
-            {
-                nameof(IdentityErrorDescriber.PasswordTooShort) => "密碼太短。",
-                nameof(IdentityErrorDescriber.PasswordRequiresUniqueChars) => "密碼中不同的字元太少。",
-                nameof(IdentityErrorDescriber.InvalidEmail) or nameof(IdentityErrorDescriber.InvalidUserName) => "Email 格式不正確。",
-                _ => error.Description,
-            });
+            Console.Error.WriteLine(AccountService.Describe(error));
         }
         return 1;
     }

@@ -18,6 +18,7 @@ public abstract class AdminAreaController : Controller;
 
 /// <summary>所有後台功能的基底類別，必須以 MFA 登入。只有登入流程（AccountController）例外。</summary>
 [Authorize(Policy = AdminSecurity.MfaPolicy)]
+[RequireOwnPassword]
 public abstract class AdminControllerBase : AdminAreaController
 {
     private const int UniqueIndexViolation = 2601;

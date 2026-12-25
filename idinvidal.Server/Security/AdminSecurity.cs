@@ -12,6 +12,15 @@ public static class AdminSecurity
     /// <summary>必須以 MFA 登入才能使用後台。</summary>
     public const string MfaPolicy = "AdminMfa";
 
+    /// <summary>可管理帳號。只有一位，由 set-admin 指令建立。</summary>
+    public const string OwnerPolicy = "AdminOwner";
+
+    /// <summary>存在 auth.UserClaim，登入時載入。</summary>
+    public static readonly Claim Owner = new("idinvidal.role", "owner");
+
+    /// <summary>仍在使用管理者給的臨時密碼。</summary>
+    public static readonly Claim TemporaryPassword = new("idinvidal.temporary-password", "true");
+
     public const string LoginRateLimit = "login";
     public const string ContactRateLimit = "contact";
     public const string PdfRateLimit = "pdf";
@@ -20,6 +29,15 @@ public static class AdminSecurity
     public const string MfaClaimValue = "mfa";
 
     public static bool HasMfa(this ClaimsPrincipal user) => user.HasClaim(MfaClaimType, MfaClaimValue);
+
+    public static bool IsOwner(this ClaimsPrincipal user) => user.HasClaim(IsOwnerClaim);
+
+    public static bool HasTemporaryPassword(this ClaimsPrincipal user) => user.HasClaim(x => x.Type == TemporaryPassword.Type);
+
+    public static bool IsOwnerClaim(Claim claim) => claim.Type == Owner.Type && claim.Value == Owner.Value;
+
+    /// <summary>停用以永久鎖定表示，與密碼錯誤造成的 15 分鐘鎖定區分。</summary>
+    public static bool IsDisabled(this IdentityUser user) => user.LockoutEnd > DateTimeOffset.UtcNow.AddYears(100);
 
     public static IServiceCollection AddAdminSecurity(this IServiceCollection services, bool isDevelopment)
     {
@@ -44,6 +62,8 @@ public static class AdminSecurity
             .AddSignInManager()
             .AddDefaultTokenProviders();
 
+        services.AddScoped<AccountService>();
+
         services.ConfigureApplicationCookie(options =>
         {
             options.LoginPath = "/admin/account/login";
@@ -57,6 +77,8 @@ public static class AdminSecurity
 
         services.Configure<SecurityStampValidatorOptions>(options =>
         {
+            // 停用帳號或重設密碼後，已登入的畫面最多在這段時間內失效
+            options.ValidationInterval = TimeSpan.FromMinutes(1);
             // 定期重新驗證時 Identity 會重建身分，需保留 MFA 標記，否則會被要求重新登入
             options.OnRefreshingPrincipal = context =>
             {
@@ -68,9 +90,14 @@ public static class AdminSecurity
             };
         });
 
-        services.AddAuthorizationBuilder().AddPolicy(MfaPolicy, policy => policy
-            .RequireAuthenticatedUser()
-            .RequireClaim(MfaClaimType, MfaClaimValue));
+        services.AddAuthorizationBuilder()
+            .AddPolicy(MfaPolicy, policy => policy
+                .RequireAuthenticatedUser()
+                .RequireClaim(MfaClaimType, MfaClaimValue))
+            .AddPolicy(OwnerPolicy, policy => policy
+                .RequireAuthenticatedUser()
+                .RequireClaim(MfaClaimType, MfaClaimValue)
+                .RequireAssertion(context => context.User.IsOwner()));
 
         services.AddRateLimiter(options =>
         {

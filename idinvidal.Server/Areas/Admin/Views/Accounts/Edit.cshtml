@@ -1,0 +1,28 @@
+@model AccountItem
+@{
+    ViewData["Title"] = "管理帳號";
+}
+<h1 class="h3">@Model.Email</h1>
+<p>編輯者，狀態：@Model.Status，手機驗證器：@(Model.HasMfa ? "已設定" : "未設定")</p>
+
+<h2 class="form-section">重設密碼</h2>
+<p>會產生新的臨時密碼，舊密碼立即失效。</p>
+<form asp-action="ResetPassword" asp-route-id="@Model.Id" method="post" data-confirm="確定要重設「@Model.Email」的密碼嗎？">
+    <div class="form-check mb-3">
+        <input type="checkbox" name="clearMfa" value="true" id="clearMfa" class="form-check-input" />
+        <label for="clearMfa" class="form-check-label">同時清除手機驗證器（對方手機遺失或更換時勾選）</label>
+    </div>
+    <button class="btn btn-outline-primary">重設密碼</button>
+</form>
+
+<h2 class="form-section">@(Model.IsDisabled ? "啟用帳號" : "停用帳號")</h2>
+<p>@(Model.IsDisabled ? "啟用後，對方可用原本的密碼登入。" : "停用後無法登入，過去的操作紀錄會保留，之後可以再啟用。")</p>
+<form asp-action="SetDisabled" asp-route-id="@Model.Id" method="post" data-confirm="@(Model.IsDisabled ? null : $"確定要停用「{Model.Email}」嗎？")">
+    <input type="hidden" name="disabled" value="@(Model.IsDisabled ? "false" : "true")" />
+    <button class="btn @(Model.IsDisabled ? "btn-outline-primary" : "btn-outline-danger")">@(Model.IsDisabled ? "啟用" : "停用")</button>
+</form>
+
+<p class="mt-4">
+    <a asp-action="Index" asp-route-id="">返回列表</a>
+    <a asp-controller="AuditLogs" asp-action="Index" asp-route-id="" asp-route-Keyword="@Model.Email" class="ms-3">查看操作紀錄</a>
+</p>

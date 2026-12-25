@@ -1,0 +1,29 @@
+@model List<AccountItem>
+@{
+    ViewData["Title"] = "帳號管理";
+}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">帳號管理</h1>
+    <a asp-action="Create" class="btn btn-primary">新增帳號</a>
+</div>
+<p>編輯者可以維護履歷，也能看到聯絡訊息、電話、公司真實名稱、客戶名稱與操作紀錄，但不能管理帳號。</p>
+<table class="table align-middle table-cards" role="table">
+    <thead role="rowgroup"><tr role="row"><th>Email</th><th>身分</th><th>狀態</th><th>手機驗證器</th><th><span class="visually-hidden">操作</span></th></tr></thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr role="row">
+                <td role="cell">@item.Email</td>
+                <td role="cell" data-label="身分">@(item.IsOwner ? "管理者" : "編輯者")</td>
+                <td role="cell" data-label="狀態"><span class="badge @(item.Status == "啟用" ? "text-bg-success" : "text-bg-secondary")">@item.Status</span></td>
+                <td role="cell" data-label="手機驗證器">@(item.HasMfa ? "已設定" : "未設定")</td>
+                <td role="cell" class="actions text-end text-nowrap">
+                    @if (!item.IsOwner)
+                    {
+                        <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-secondary" aria-label="管理 @item.Email">管理</a>
+                    }
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

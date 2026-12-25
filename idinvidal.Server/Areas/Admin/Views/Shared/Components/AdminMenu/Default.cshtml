@@ -10,7 +10,9 @@
             ("Educations", "學歷"), ("Certifications", "證照"), ("Languages", "語言"),
         ]),
         ("專案佐證", [("Documents", "工程文件"), ("Improvements", "改進紀錄")]),
-        ("工具", [("Pdf", "PDF 履歷"), ("AuditLogs", "操作紀錄")]),
+        ("工具", ViewContext.HttpContext.User.IsOwner()
+            ? [("Pdf", "PDF 履歷"), ("AuditLogs", "操作紀錄"), ("Accounts", "帳號管理")]
+            : [("Pdf", "PDF 履歷"), ("AuditLogs", "操作紀錄")]),
     };
     var current = (string?)ViewContext.RouteData.Values["controller"];
 }
@@ -44,8 +46,9 @@
                 </ul>
             }
         </nav>
-        <div class="d-flex gap-2 p-2 pt-3">
+        <div class="d-flex flex-wrap gap-2 p-2 pt-3">
             <a href="/" target="_blank" class="btn btn-sm btn-outline-light">看前台</a>
+            <a asp-area="Admin" asp-controller="Account" asp-action="ChangePassword" asp-route-id="" class="btn btn-sm btn-outline-light">修改密碼</a>
             <form asp-area="Admin" asp-controller="Account" asp-action="Logout" asp-route-id="" method="post">
                 <button class="btn btn-sm btn-outline-light">登出</button>
             </form>
