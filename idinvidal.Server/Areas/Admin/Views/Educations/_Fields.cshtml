@@ -1,0 +1,26 @@
+@model EducationForm
+<div class="mb-3">
+    <label asp-for="School" class="form-label"></label>
+    <input asp-for="School" class="form-control" />
+    <span asp-validation-for="School" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="Major" class="form-label"></label>
+    <input asp-for="Major" class="form-control" />
+    <span asp-validation-for="Major" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="Degree" class="form-label"></label>
+    <input asp-for="Degree" class="form-control" />
+    <span asp-validation-for="Degree" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="StartDate" class="form-label"></label>
+    <input asp-for="StartDate" type="date" asp-format="{0:yyyy-MM-dd}" class="form-control narrow" />
+    <span asp-validation-for="StartDate" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="EndDate" class="form-label"></label>
+    <input asp-for="EndDate" type="date" asp-format="{0:yyyy-MM-dd}" class="form-control narrow" />
+    <span asp-validation-for="EndDate" class="text-danger"></span>
+</div>

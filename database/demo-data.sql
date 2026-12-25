@@ -35,4 +35,11 @@ INSERT dbo.ProjectSkill (ProjectId, SkillId, EvidenceNote) VALUES (@proj, @skill
 INSERT dbo.ProfileHighlight (Type, Title, Description, ProjectId, SortOrder, IsPublished, CreatedAt, UpdatedAt)
 VALUES (1, N'【示範】後端工程師', N'【示範】適合以資料為核心的系統。', NULL, 1, 1, @now, @now),
        (3, N'【示範】重視資料正確性', N'【示範】從資料庫層防止錯誤。', @proj, 1, 1, @now, @now);
+
+INSERT dbo.Education (School, Major, Degree, StartDate, EndDate, SortOrder, IsPublished, CreatedAt, UpdatedAt)
+VALUES (N'【示範】大學', N'資訊工程學系', N'學士', '2014-09-01', '2018-06-30', 1, 1, @now, @now);
+INSERT dbo.Certification (Name, Issuer, IssuedDate, SortOrder, IsPublished, CreatedAt, UpdatedAt)
+VALUES (N'【示範】資料庫證照', N'【示範】發證單位', '2022-05-01', 1, 1, @now, @now);
+INSERT dbo.LanguageSkill (Name, Level, SortOrder, IsPublished, CreatedAt, UpdatedAt)
+VALUES (N'中文', N'母語', 1, 1, @now, @now), (N'英文', N'【示範】TOEIC 750', 2, 1, @now, @now);
 COMMIT;

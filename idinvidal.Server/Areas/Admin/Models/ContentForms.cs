@@ -51,7 +51,7 @@ public class ProfileForm : ContentForm
     [Display(Name = "Email（不公開，供 PDF 使用）"), StringLength(254, ErrorMessage = MaxLength), EmailAddress(ErrorMessage = "Email 格式不正確")]
     public string? Email { get; set; }
 
-    [Display(Name = "電話（不公開）"), StringLength(30, ErrorMessage = MaxLength)]
+    [Display(Name = "電話（不公開，產生 PDF 時可選擇加入）"), StringLength(30, ErrorMessage = MaxLength)]
     public string? Phone { get; set; }
 }
 

@@ -58,3 +58,16 @@ public record ProjectDetailDto(
     IReadOnlyList<ProjectSkillDto> Skills);
 
 public record ProjectSkillDto(string Name, string? Note);
+
+public record QualificationsDto(
+    IReadOnlyList<EducationDto> Educations,
+    IReadOnlyList<CertificationDto> Certifications,
+    IReadOnlyList<LanguageDto> Languages);
+
+/// <param name="EndDate">null 代表在學。</param>
+public record EducationDto(string School, string Major, string? Degree, DateOnly StartDate, DateOnly? EndDate);
+
+/// <param name="ExpiryDate">null 代表永久有效。</param>
+public record CertificationDto(string Name, string Issuer, DateOnly IssuedDate, DateOnly? ExpiryDate, string? CredentialUrl);
+
+public record LanguageDto(string Name, string Level);

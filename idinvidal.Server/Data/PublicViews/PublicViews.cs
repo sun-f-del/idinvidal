@@ -85,3 +85,33 @@ public class PublicProjectSkill
     public int SkillId { get; init; }
     public string? EvidenceNote { get; init; }
 }
+
+public class PublicEducation
+{
+    public int Id { get; init; }
+    public required string School { get; init; }
+    public required string Major { get; init; }
+    public string? Degree { get; init; }
+    public DateOnly StartDate { get; init; }
+    public DateOnly? EndDate { get; init; }
+    public int SortOrder { get; init; }
+}
+
+public class PublicCertification
+{
+    public int Id { get; init; }
+    public required string Name { get; init; }
+    public required string Issuer { get; init; }
+    public DateOnly IssuedDate { get; init; }
+    public DateOnly? ExpiryDate { get; init; }
+    public string? CredentialUrl { get; init; }
+    public int SortOrder { get; init; }
+}
+
+public class PublicLanguageSkill
+{
+    public int Id { get; init; }
+    public required string Name { get; init; }
+    public required string Level { get; init; }
+    public int SortOrder { get; init; }
+}

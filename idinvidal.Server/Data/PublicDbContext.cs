@@ -18,6 +18,9 @@ public class PublicDbContext(DbContextOptions<PublicDbContext> options) : DbCont
     public DbSet<PublicProject> Projects => Set<PublicProject>();
     public DbSet<PublicSkill> Skills => Set<PublicSkill>();
     public DbSet<PublicProjectSkill> ProjectSkills => Set<PublicProjectSkill>();
+    public DbSet<PublicEducation> Educations => Set<PublicEducation>();
+    public DbSet<PublicCertification> Certifications => Set<PublicCertification>();
+    public DbSet<PublicLanguageSkill> LanguageSkills => Set<PublicLanguageSkill>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -28,5 +31,8 @@ public class PublicDbContext(DbContextOptions<PublicDbContext> options) : DbCont
         modelBuilder.Entity<PublicProject>().HasNoKey().ToView("Project", Schema);
         modelBuilder.Entity<PublicSkill>().HasNoKey().ToView("Skill", Schema);
         modelBuilder.Entity<PublicProjectSkill>().HasNoKey().ToView("ProjectSkill", Schema);
+        modelBuilder.Entity<PublicEducation>().HasNoKey().ToView("Education", Schema);
+        modelBuilder.Entity<PublicCertification>().HasNoKey().ToView("Certification", Schema);
+        modelBuilder.Entity<PublicLanguageSkill>().HasNoKey().ToView("LanguageSkill", Schema);
     }
 }

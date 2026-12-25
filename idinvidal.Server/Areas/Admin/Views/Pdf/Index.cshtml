@@ -1,0 +1,25 @@
+@model PdfForm
+@{
+    ViewData["Title"] = "PDF 履歷";
+}
+<h1 class="h3">PDF 履歷</h1>
+<p>PDF 只收錄已公開的內容，並會加入你的 Email。只有登入後台才能下載，前台不提供連結。</p>
+<form asp-action="Download" method="get">
+    <div asp-validation-summary="ModelOnly" class="text-danger mb-3" role="alert"></div>
+    <div class="form-check mb-2">
+        <input asp-for="IncludePhone" class="form-check-input" />
+        <label asp-for="IncludePhone" class="form-check-label"></label>
+    </div>
+    <div class="form-check mb-3">
+        <input asp-for="UseRealCompanyNames" class="form-check-input" />
+        <label asp-for="UseRealCompanyNames" class="form-check-label"></label>
+        <div class="form-text">不勾選時使用公開顯示名稱。</div>
+    </div>
+    <div class="mb-3">
+        <label asp-for="ProjectCount" class="form-label"></label>
+        <input asp-for="ProjectCount" class="form-control narrow" />
+        <span asp-validation-for="ProjectCount" class="text-danger"></span>
+        <div class="form-text">依專案列表的順序選取，精選優先。履歷建議一到兩頁，超過時請減少數量。</div>
+    </div>
+    <button class="btn btn-primary">下載 PDF</button>
+</form>

@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { Experience, Profile, ProjectDetail, ProjectSummary, SkillCategory } from './models';
+import { Experience, Profile, ProjectDetail, ProjectSummary, Qualifications, SkillCategory } from './models';
 
 @Injectable({ providedIn: 'root' })
 export class ContentService {
@@ -16,6 +16,10 @@ export class ContentService {
 
   getSkills() {
     return this.http.get<SkillCategory[]>('/api/skills');
+  }
+
+  getQualifications() {
+    return this.http.get<Qualifications>('/api/qualifications');
   }
 
   getProjects() {

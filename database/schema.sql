@@ -495,3 +495,107 @@ END;
 COMMIT;
 GO
 
+BEGIN TRANSACTION;
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261225072321_AddQualifications'
+)
+BEGIN
+    CREATE TABLE [Certification] (
+        [Id] int NOT NULL IDENTITY,
+        [Name] nvarchar(100) NOT NULL,
+        [Issuer] nvarchar(100) NOT NULL,
+        [IssuedDate] date NOT NULL,
+        [ExpiryDate] date NULL,
+        [CredentialUrl] nvarchar(300) NULL,
+        [SortOrder] int NOT NULL,
+        [IsPublished] bit NOT NULL,
+        [CreatedAt] datetime2(0) NOT NULL,
+        [UpdatedAt] datetime2(0) NOT NULL,
+        [RowVersion] rowversion NOT NULL,
+        CONSTRAINT [PK_Certification] PRIMARY KEY ([Id]),
+        CONSTRAINT [CK_Certification_Dates] CHECK ([ExpiryDate] IS NULL OR [ExpiryDate] >= [IssuedDate])
+    );
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261225072321_AddQualifications'
+)
+BEGIN
+    CREATE TABLE [Education] (
+        [Id] int NOT NULL IDENTITY,
+        [School] nvarchar(100) NOT NULL,
+        [Major] nvarchar(100) NOT NULL,
+        [Degree] nvarchar(50) NULL,
+        [StartDate] date NOT NULL,
+        [EndDate] date NULL,
+        [SortOrder] int NOT NULL,
+        [IsPublished] bit NOT NULL,
+        [CreatedAt] datetime2(0) NOT NULL,
+        [UpdatedAt] datetime2(0) NOT NULL,
+        [RowVersion] rowversion NOT NULL,
+        CONSTRAINT [PK_Education] PRIMARY KEY ([Id]),
+        CONSTRAINT [CK_Education_Dates] CHECK ([EndDate] IS NULL OR [EndDate] >= [StartDate])
+    );
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261225072321_AddQualifications'
+)
+BEGIN
+    CREATE TABLE [LanguageSkill] (
+        [Id] int NOT NULL IDENTITY,
+        [Name] nvarchar(50) NOT NULL,
+        [Level] nvarchar(100) NOT NULL,
+        [SortOrder] int NOT NULL,
+        [IsPublished] bit NOT NULL,
+        [CreatedAt] datetime2(0) NOT NULL,
+        [UpdatedAt] datetime2(0) NOT NULL,
+        [RowVersion] rowversion NOT NULL,
+        CONSTRAINT [PK_LanguageSkill] PRIMARY KEY ([Id])
+    );
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261225072321_AddQualifications'
+)
+BEGIN
+    CREATE UNIQUE INDEX [IX_LanguageSkill_Name] ON [LanguageSkill] ([Name]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261225072321_AddQualifications'
+)
+BEGIN
+    EXEC (N'CREATE VIEW pub.Education AS
+    SELECT Id, School, Major, Degree, StartDate, EndDate, SortOrder
+    FROM dbo.Education
+    WHERE IsPublished = 1');
+
+    EXEC (N'CREATE VIEW pub.Certification AS
+    SELECT Id, Name, Issuer, IssuedDate, ExpiryDate, CredentialUrl, SortOrder
+    FROM dbo.Certification
+    WHERE IsPublished = 1');
+
+    EXEC (N'CREATE VIEW pub.LanguageSkill AS
+    SELECT Id, Name, Level, SortOrder
+    FROM dbo.LanguageSkill
+    WHERE IsPublished = 1');
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261225072321_AddQualifications'
+)
+BEGIN
+    INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
+    VALUES (N'20261225072321_AddQualifications', N'10.0.16');
+END;
+
+COMMIT;
+GO
+

@@ -16,4 +16,6 @@ public interface IPublicContentService
 
     /// <returns>專案不存在或未公開時為 null。</returns>
     Task<ProjectDetailDto?> GetProjectAsync(string slug, CancellationToken cancellationToken);
+
+    Task<QualificationsDto> GetQualificationsAsync(CancellationToken cancellationToken);
 }

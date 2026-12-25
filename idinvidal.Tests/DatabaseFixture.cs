@@ -81,11 +81,20 @@ public sealed class DatabaseFixture : IAsyncLifetime
             new ProjectSkill { Project = openProject, Skill = openSkill, EvidenceNote = "公開證據" },
             new ProjectSkill { Project = openProject, Skill = hiddenSkill, EvidenceNote = Secret },
             new ProjectSkill { Project = hiddenProject, Skill = openSkill, EvidenceNote = Secret });
+        db.AddRange(NewQualifications("公開", published: true));
+        db.AddRange(NewQualifications(Secret, published: false));
         db.AddRange(
             NewHighlight("有公開佐證", openProject, published: true),
             NewHighlight("佐證未公開", hiddenProject, published: true),
             NewHighlight(Secret, null, published: false));
     }
+
+    private static IEnumerable<object> NewQualifications(string prefix, bool published) =>
+    [
+        new Education { School = prefix + "學校", Major = prefix, StartDate = new DateOnly(2015, 9, 1), IsPublished = published },
+        new Certification { Name = prefix + "證照", Issuer = prefix, IssuedDate = new DateOnly(2022, 5, 1), IsPublished = published },
+        new LanguageSkill { Name = prefix + "語言", Level = prefix, IsPublished = published },
+    ];
 
     private static Experience NewExperience(string text, bool published) => new()
     {

@@ -28,5 +28,11 @@ export const routes: Routes = [
     loadComponent: () =>
       import('./pages/project-detail/project-detail').then((m) => m.ProjectDetailPage),
   },
+  {
+    path: 'qualifications',
+    title: '學歷與證照',
+    loadComponent: () =>
+      import('./pages/qualifications/qualifications').then((m) => m.Qualifications),
+  },
   { path: '**', redirectTo: '' },
 ];

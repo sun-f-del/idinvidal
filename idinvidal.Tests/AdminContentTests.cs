@@ -29,6 +29,12 @@ public class AdminContentTests(DatabaseFixture fixture) : IClassFixture<Database
     [InlineData("/admin/experiences/create")]
     [InlineData("/admin/projects")]
     [InlineData("/admin/projects/create")]
+    [InlineData("/admin/educations")]
+    [InlineData("/admin/educations/create")]
+    [InlineData("/admin/certifications")]
+    [InlineData("/admin/certifications/create")]
+    [InlineData("/admin/languages")]
+    [InlineData("/admin/languages/create")]
     [InlineData("/admin/skills")]
     [InlineData("/admin/skills/create")]
     [InlineData("/admin/skillcategories")]
@@ -89,6 +95,26 @@ public class AdminContentTests(DatabaseFixture fixture) : IClassFixture<Database
         // 只改成果時，舊版本也要被偵測
         fields["Achievements"] = "覆蓋";
         Assert.Contains("已在其他視窗被修改", await PostExpectingErrorAsync(url, fields));
+    }
+
+    [Theory]
+    [InlineData("educations", "School=測試學校&Major=資工&Degree=學士&StartDate=2015-09-01&SortOrder=0")]
+    [InlineData("certifications", "Name=測試證照&Issuer=單位&IssuedDate=2022-05-01&SortOrder=0")]
+    [InlineData("languages", "Name=測試語言&Level=母語&SortOrder=0")]
+    public async Task Qualifications_can_be_created_and_edited(string controller, string query)
+    {
+        Dictionary<string, string> Fields() => query.Split('&').Select(x => x.Split('=')).ToDictionary(x => x[0], x => x[1]);
+        var id = await CreateAsync(controller, Fields());
+
+        var url = $"/admin/{controller}/edit/{id}";
+        var fields = Fields();
+        fields["IsPublished"] = "true";
+        fields["RowVersion"] = AdminClient.HiddenValue(await _admin.GetHtmlAsync(url), "RowVersion");
+        Assert.Equal(HttpStatusCode.Redirect, (await _admin.PostAsync(url, fields)).StatusCode);
+
+        var body = await new AdminClient(_factory).Http.GetFromJsonAsync<JsonElement>("/api/qualifications");
+        Assert.Contains("測試", body.EnumerateObject().SelectMany(p => p.Value.EnumerateArray())
+            .SelectMany(x => x.EnumerateObject()).Select(p => p.Value.ToString()).FirstOrDefault(v => v.StartsWith("測試")) ?? "");
     }
 
     [Fact]

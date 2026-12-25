@@ -120,4 +120,18 @@ public class PublicContentService(PublicDbContext db) : IPublicContentService
             project.Problem, project.Solution, project.Result,
             project.StartDate, project.EndDate, project.RepoUrl, project.DemoUrl, skills);
     }
+
+    public async Task<QualificationsDto> GetQualificationsAsync(CancellationToken cancellationToken) => new(
+        await db.Educations
+            .OrderBy(x => x.SortOrder).ThenByDescending(x => x.StartDate).ThenBy(x => x.Id)
+            .Select(x => new EducationDto(x.School, x.Major, x.Degree, x.StartDate, x.EndDate))
+            .ToListAsync(cancellationToken),
+        await db.Certifications
+            .OrderBy(x => x.SortOrder).ThenByDescending(x => x.IssuedDate).ThenBy(x => x.Id)
+            .Select(x => new CertificationDto(x.Name, x.Issuer, x.IssuedDate, x.ExpiryDate, x.CredentialUrl))
+            .ToListAsync(cancellationToken),
+        await db.LanguageSkills
+            .OrderBy(x => x.SortOrder).ThenBy(x => x.Id)
+            .Select(x => new LanguageDto(x.Name, x.Level))
+            .ToListAsync(cancellationToken));
 }

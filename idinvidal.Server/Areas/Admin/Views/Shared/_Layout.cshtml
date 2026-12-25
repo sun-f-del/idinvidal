@@ -3,6 +3,7 @@
     {
         ("Profile", "個人資料"), ("Experiences", "經歷"), ("Projects", "專案"),
         ("Skills", "技能"), ("SkillCategories", "技能分類"), ("Highlights", "適合度與優點"),
+        ("Educations", "學歷"), ("Certifications", "證照"), ("Languages", "語言"), ("Pdf", "PDF 履歷"),
     };
 }
 <!DOCTYPE html>
@@ -17,7 +18,7 @@
 </head>
 <body>
     <header>
-        <nav class="navbar navbar-expand-sm navbar-light bg-white border-bottom mb-3">
+        <nav class="navbar navbar-expand-lg navbar-light bg-white border-bottom mb-3">
             <div class="container">
                 <a class="navbar-brand" asp-area="Admin" asp-controller="Home" asp-action="Index">履歷後台</a>
                 @if (User.HasMfa())

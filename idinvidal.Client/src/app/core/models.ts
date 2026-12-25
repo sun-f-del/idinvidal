@@ -79,3 +79,25 @@ export interface ProjectDetail {
   demoUrl: string | null;
   skills: { name: string; note: string | null }[];
 }
+
+export interface Education {
+  school: string;
+  major: string;
+  degree: string | null;
+  startDate: string;
+  endDate: string | null;
+}
+
+export interface Certification {
+  name: string;
+  issuer: string;
+  issuedDate: string;
+  expiryDate: string | null;
+  credentialUrl: string | null;
+}
+
+export interface Qualifications {
+  educations: Education[];
+  certifications: Certification[];
+  languages: { name: string; level: string }[];
+}

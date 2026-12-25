@@ -1,0 +1,26 @@
+@model CertificationForm
+<div class="mb-3">
+    <label asp-for="Name" class="form-label"></label>
+    <input asp-for="Name" class="form-control" />
+    <span asp-validation-for="Name" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="Issuer" class="form-label"></label>
+    <input asp-for="Issuer" class="form-control" />
+    <span asp-validation-for="Issuer" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="IssuedDate" class="form-label"></label>
+    <input asp-for="IssuedDate" type="date" asp-format="{0:yyyy-MM-dd}" class="form-control narrow" />
+    <span asp-validation-for="IssuedDate" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="ExpiryDate" class="form-label"></label>
+    <input asp-for="ExpiryDate" type="date" asp-format="{0:yyyy-MM-dd}" class="form-control narrow" />
+    <span asp-validation-for="ExpiryDate" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="CredentialUrl" class="form-label"></label>
+    <input asp-for="CredentialUrl" class="form-control" />
+    <span asp-validation-for="CredentialUrl" class="text-danger"></span>
+</div>

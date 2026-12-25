@@ -11,6 +11,7 @@ public class PublicApiTests(DatabaseFixture fixture) : IClassFixture<DatabaseFix
     [InlineData("/api/experiences")]
     [InlineData("/api/skills")]
     [InlineData("/api/projects")]
+    [InlineData("/api/qualifications")]
     [InlineData("/api/projects/open")]
     [InlineData("/api/projects/orphan")]
     public async Task Public_endpoints_never_return_secrets(string url)

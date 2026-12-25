@@ -1,5 +1,6 @@
 using idinvidal.Server.Caching;
 using idinvidal.Server.Data;
+using idinvidal.Server.Pdf;
 using idinvidal.Server.Security;
 using idinvidal.Server.Services;
 using Microsoft.EntityFrameworkCore;
@@ -41,6 +42,8 @@ builder.Services.AddOutputCache(options =>
         .Tag(PublicCache.Tag)));
 
 builder.Services.AddScoped<IPublicContentService, PublicContentService>();
+builder.Services.AddScoped<CvPdfService>();
+CvDocument.Initialize();
 
 // API 錯誤格式、文件、健康檢查
 builder.Services.AddProblemDetails();
