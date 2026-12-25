@@ -3,7 +3,7 @@
     ViewData["Title"] = (Model.RowVersion is null ? "新增" : "修改") + ViewData["ItemName"];
 }
 <h1 class="h3">@ViewData["Title"]</h1>
-<form method="post" enctype="multipart/form-data">
+<form method="post" enctype="multipart/form-data" data-warn-unsaved>
     <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
     <input type="hidden" asp-for="RowVersion" />
     <partial name="_Fields" model="Model" />
@@ -15,6 +15,10 @@
     <div class="form-actions">
     <button class="btn btn-primary" data-busy-text="儲存中…">儲存</button>
     <a asp-action="Index" class="btn btn-link">取消</a>
+    @if (ViewData["PublicPath"] is string publicPath)
+    {
+        <partial name="_PublicLink" model="publicPath" />
+    }
     @if (Model.RowVersion is not null)
     {
         <a asp-controller="AuditLogs" asp-action="Index" asp-route-id="" asp-route-Type="@ViewData["EntityType"]" asp-route-EntityId="@ViewContext.RouteData.Values["id"]" class="btn btn-link">查看操作紀錄</a>

@@ -6,6 +6,7 @@ namespace idinvidal.Server.Areas.Admin.Models;
 public record DraftCount(string Controller, string Label, int Count);
 
 public record OverviewModel(
-    bool HasProfile, int UnreadMessages, int FailedMails, List<DraftCount> Drafts, List<PublishIssue> Issues);
+    bool HasProfile, int UnreadMessages, int FailedMails, List<DraftCount> Drafts, List<PublishIssue> Issues,
+    Completeness Completeness);
 
 public record AdminMenuModel(int UnreadMessages);

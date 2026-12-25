@@ -1,6 +1,7 @@
 using idinvidal.Server.Areas.Admin.Models;
 using idinvidal.Server.Data;
 using idinvidal.Server.Data.Entities;
+using idinvidal.Server.Publishing;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.AspNetCore.Mvc.Rendering;
@@ -20,6 +21,19 @@ public abstract class ContentControllerBase<TEntity, TForm>(AppDbContext db) : A
 
     /// <summary>畫面上顯示的內容名稱，例如「工作經歷」。</summary>
     protected abstract string ItemName { get; }
+
+    /// <summary>這類內容在前台的頁面。</summary>
+    protected abstract string PublicPath { get; }
+
+    /// <summary>單筆內容在前台的頁面，訪客看不到時為 null。</summary>
+    protected virtual Task<string?> GetPublicPathAsync(TEntity entity) =>
+        Task.FromResult(PublishChecker.IsPublic(entity) ? PublicPath : null);
+
+    /// <summary>專案內容的前台頁面，專案未公開時為 null。</summary>
+    protected async Task<string?> ProjectPathAsync(int projectId) =>
+        await Db.Projects.Where(x => x.Id == projectId && x.IsPublished).Select(x => x.Slug).SingleOrDefaultAsync() is { } slug
+            ? $"/projects/{slug}"
+            : null;
 
     /// <summary>有唯一限制的欄位，重複時錯誤會顯示在該欄位。</summary>
     protected virtual string UniqueField => "";
@@ -56,7 +70,11 @@ public abstract class ContentControllerBase<TEntity, TForm>(AppDbContext db) : A
     }
 
     [HttpGet]
-    public async Task<IActionResult> Index() => View("List", await GetListAsync());
+    public async Task<IActionResult> Index()
+    {
+        ViewData["PublicPath"] = PublicPath;
+        return View("List", await GetListAsync());
+    }
 
     [HttpGet]
     public Task<IActionResult> Create() => FormAsync(new TForm());
@@ -84,6 +102,7 @@ public abstract class ContentControllerBase<TEntity, TForm>(AppDbContext db) : A
         }
         var form = ToForm(entity);
         form.RowVersion = entity.RowVersion;
+        ViewData["PublicPath"] = await GetPublicPathAsync(entity);
         return await FormAsync(form);
     }
 

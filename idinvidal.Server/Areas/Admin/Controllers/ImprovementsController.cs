@@ -8,6 +8,11 @@ namespace idinvidal.Server.Areas.Admin.Controllers;
 public class ImprovementsController(AppDbContext db) : ContentControllerBase<ImprovementRecord, ImprovementForm>(db)
 {
     protected override string ItemName => "改進紀錄";
+    protected override string PublicPath => "/projects";
+
+    protected override async Task<string?> GetPublicPathAsync(ImprovementRecord entity) =>
+        entity.IsPublished ? await ProjectPathAsync(entity.ProjectId) : null;
+
 
     protected override Task<List<ContentListItem>> GetListAsync() => Db.ImprovementRecords
         .OrderBy(x => x.Project.Title).ThenBy(x => x.SortOrder).ThenByDescending(x => x.RecordedDate).ThenBy(x => x.Id)

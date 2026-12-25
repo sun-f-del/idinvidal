@@ -8,6 +8,7 @@ namespace idinvidal.Server.Areas.Admin.Controllers;
 public class HighlightsController(AppDbContext db) : ContentControllerBase<ProfileHighlight, HighlightForm>(db)
 {
     protected override string ItemName => "適合度與優點";
+    protected override string PublicPath => "/";
 
     protected override async Task<List<ContentListItem>> GetListAsync()
     {

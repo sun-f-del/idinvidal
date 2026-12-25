@@ -1,5 +1,6 @@
 using System.Net;
 using idinvidal.Server.Data.Entities;
+using idinvidal.Server.Publishing;
 using Microsoft.EntityFrameworkCore;
 
 namespace idinvidal.Tests;
@@ -95,6 +96,51 @@ public class PublishCheckTests(DatabaseFixture fixture) : IClassFixture<Database
         Assert.Contains("佐證專案未公開", checks);
         // 未公開的內容不列入
         Assert.DoesNotContain($"技能：{DatabaseFixture.Secret}</a>", checks);
+    }
+
+    [Fact]
+    public async Task Overview_lists_what_can_be_added_and_clears_when_filled()
+    {
+        var fields = Experience("待補公司", "待補公司", "工作內容");
+        await _admin.PostAsync("/admin/experiences/create", fields);
+        var id = await IdAsync("待補公司");
+        const string title = "工作經歷：待補公司｜工程師";
+        Assert.Equal("沒有成果", await MissingAsync());
+
+        await SaveAchievementAsync("縮短報表時間");
+        Assert.Contains("成果沒有數字", await MissingAsync());
+
+        await SaveAchievementAsync("報表從 40 秒降到 3 秒");
+        Assert.Null(await MissingAsync());
+        Assert.Contains("個段落已公開", await _admin.GetHtmlAsync("/admin"));
+
+        async Task SaveAchievementAsync(string text)
+        {
+            var url = $"/admin/experiences/edit/{id}";
+            fields["Achievements"] = text;
+            fields["RowVersion"] = AdminClient.HiddenValue(await _admin.GetHtmlAsync(url), "RowVersion");
+            Assert.Equal(HttpStatusCode.Redirect, (await _admin.PostAsync(url, fields)).StatusCode);
+        }
+
+        async Task<string?> MissingAsync()
+        {
+            await using var db = fixture.CreateContext();
+            return (await new CompletenessChecker(db).CheckAsync()).Missing.SingleOrDefault(x => x.Title == title)?.Message;
+        }
+    }
+
+    [Fact]
+    public async Task Edit_page_links_to_the_public_page_only_when_visitors_can_see_it()
+    {
+        await using var db = fixture.CreateContext();
+        var projects = await db.Projects.Select(x => new { x.Id, x.Slug, x.IsPublished }).ToListAsync();
+        Assert.Contains(projects, x => x.IsPublished);
+        Assert.Contains(projects, x => !x.IsPublished);
+        foreach (var project in projects)
+        {
+            var html = await _admin.GetHtmlAsync($"/admin/projects/edit/{project.Id}");
+            Assert.Equal(project.IsPublished, html.Contains($"href=\"/projects/{project.Slug}\""));
+        }
     }
 
     private static Dictionary<string, string> Experience(string company, string display, string summary) => new()

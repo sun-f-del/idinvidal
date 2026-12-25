@@ -8,6 +8,7 @@ namespace idinvidal.Server.Areas.Admin.Controllers;
 public class EducationsController(AppDbContext db) : ContentControllerBase<Education, EducationForm>(db)
 {
     protected override string ItemName => "學歷";
+    protected override string PublicPath => "/experience";
 
     protected override Task<List<ContentListItem>> GetListAsync() => Db.Educations
         .OrderBy(x => x.SortOrder).ThenByDescending(x => x.StartDate).ThenBy(x => x.Id)

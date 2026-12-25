@@ -6,7 +6,8 @@
 </div>
 <div class="mb-3">
     <label asp-for="DisplayName" class="form-label"></label>
-    <input asp-for="DisplayName" class="form-control" />
+    <input asp-for="DisplayName" class="form-control" aria-describedby="DisplayName-hint" />
+    <div class="form-text" id="DisplayName-hint">訪客看到的名稱。不方便寫真名時，可寫「某醫療業公司」。</div>
     <span asp-validation-for="DisplayName" class="text-danger"></span>
 </div>
 <div class="mb-3">
@@ -26,11 +27,13 @@
 </div>
 <div class="mb-3">
     <label asp-for="Summary" class="form-label"></label>
-    <textarea asp-for="Summary" class="form-control" rows="5"></textarea>
+    <textarea asp-for="Summary" class="form-control" aria-describedby="Summary-hint" rows="5"></textarea>
+    <div class="form-text" id="Summary-hint">說明負責的系統、使用者與你的職責。不要寫公司真名或客戶名稱。</div>
     <span asp-validation-for="Summary" class="text-danger"></span>
 </div>
 <div class="mb-3">
     <label asp-for="Achievements" class="form-label"></label>
-    <textarea asp-for="Achievements" class="form-control" rows="6"></textarea>
+    <textarea asp-for="Achievements" class="form-control" aria-describedby="Achievements-hint" data-line-max="@ExperienceForm.AchievementMaxLength" rows="6"></textarea>
+    <div class="form-text" id="Achievements-hint">每行一項，寫出做法與結果。例如：調整索引與查詢，報表產生時間從 40 秒降到 3 秒。只寫實際量測過的數字。</div>
     <span asp-validation-for="Achievements" class="text-danger"></span>
 </div>

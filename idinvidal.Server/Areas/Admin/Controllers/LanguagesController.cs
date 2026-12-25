@@ -8,6 +8,7 @@ namespace idinvidal.Server.Areas.Admin.Controllers;
 public class LanguagesController(AppDbContext db) : ContentControllerBase<LanguageSkill, LanguageForm>(db)
 {
     protected override string ItemName => "語言能力";
+    protected override string PublicPath => "/experience";
     protected override string UniqueField => nameof(LanguageForm.Name);
 
     protected override Task<List<ContentListItem>> GetListAsync() => Db.LanguageSkills

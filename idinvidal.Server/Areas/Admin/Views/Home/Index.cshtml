@@ -22,6 +22,34 @@
     }
 }
 
+@{
+    var sections = Model.Completeness.Sections;
+}
+<h2 class="h5">履歷完成度：@sections.Count(x => x.IsDone) / @sections.Count 個段落已公開</h2>
+<ul class="list-inline">
+    @foreach (var part in sections)
+    {
+        <li class="list-inline-item me-3"><a asp-controller="@part.Controller" asp-action="Index">@part.Label</a>：@(part.IsDone ? "已公開" : "未完成")</li>
+    }
+</ul>
+@if (Model.Completeness.Missing.Count == 0)
+{
+    <p class="text-success">沒有需要補充的內容。</p>
+}
+else
+{
+    <p>以下可以再補充。只填寫真實發生且量測過的內容，沒有的項目可以略過。</p>
+    <ul class="list-group mb-4">
+        @foreach (var item in Model.Completeness.Missing)
+        {
+            <li class="list-group-item">
+                <a asp-controller="@item.Controller" asp-action="@item.Action" asp-route-id="@item.Id">@item.Title</a>
+                <div>@item.Message</div>
+            </li>
+        }
+    </ul>
+}
+
 <h2 class="h5">未公開的內容</h2>
 @if (Model.Drafts.Count == 0)
 {

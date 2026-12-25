@@ -11,7 +11,8 @@
 </div>
 <div class="mb-3">
     <label asp-for="Description" class="form-label"></label>
-    <textarea asp-for="Description" class="form-control" rows="4"></textarea>
+    <textarea asp-for="Description" class="form-control" aria-describedby="Description-hint" rows="4"></textarea>
+    <div class="form-text" id="Description-hint">用一件具體的事說明，避免只寫「認真負責」。優點請選擇佐證專案。</div>
     <span asp-validation-for="Description" class="text-danger"></span>
 </div>
 <div class="mb-3">

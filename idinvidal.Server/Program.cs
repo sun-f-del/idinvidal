@@ -62,6 +62,7 @@ builder.Services.AddScoped<PublicCvPdfService>();
 builder.Services.AddScoped<CvPdfService>();
 builder.Services.AddSingleton<UploadStore>();
 builder.Services.AddScoped<PublishChecker>();
+builder.Services.AddScoped<CompletenessChecker>();
 
 // 聯絡表單與通知信
 builder.Services.Configure<SmtpOptions>(builder.Configuration.GetSection("Smtp"));

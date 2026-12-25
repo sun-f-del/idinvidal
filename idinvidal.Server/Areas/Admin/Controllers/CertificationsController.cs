@@ -8,6 +8,7 @@ namespace idinvidal.Server.Areas.Admin.Controllers;
 public class CertificationsController(AppDbContext db) : ContentControllerBase<Certification, CertificationForm>(db)
 {
     protected override string ItemName => "證照";
+    protected override string PublicPath => "/experience";
 
     protected override Task<List<ContentListItem>> GetListAsync() => Db.Certifications
         .OrderBy(x => x.SortOrder).ThenByDescending(x => x.IssuedDate).ThenBy(x => x.Id)

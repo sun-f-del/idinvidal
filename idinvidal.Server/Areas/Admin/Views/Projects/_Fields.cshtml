@@ -6,7 +6,8 @@
 </div>
 <div class="mb-3">
     <label asp-for="Slug" class="form-label"></label>
-    <input asp-for="Slug" class="form-control" />
+    <input asp-for="Slug" class="form-control" aria-describedby="Slug-hint" />
+    <div class="form-text" id="Slug-hint">會成為網址的一部分，例如 clinic-booking。公開後請避免修改，否則舊連結會失效。</div>
     <span asp-validation-for="Slug" class="text-danger"></span>
 </div>
 <div class="mb-3">
@@ -36,22 +37,26 @@
 </div>
 <div class="mb-3">
     <label asp-for="Summary" class="form-label"></label>
-    <textarea asp-for="Summary" class="form-control" rows="3"></textarea>
+    <textarea asp-for="Summary" class="form-control" aria-describedby="Summary-hint" rows="3"></textarea>
+    <div class="form-text" id="Summary-hint">一到兩句，說明這個系統給誰用、解決什麼事。會顯示在專案列表。</div>
     <span asp-validation-for="Summary" class="text-danger"></span>
 </div>
 <div class="mb-3">
     <label asp-for="Problem" class="form-label"></label>
-    <textarea asp-for="Problem" class="form-control" rows="5"></textarea>
+    <textarea asp-for="Problem" class="form-control" aria-describedby="Problem-hint" rows="5"></textarea>
+    <div class="form-text" id="Problem-hint">原本的情況、受影響的人，以及造成的時間或錯誤成本。</div>
     <span asp-validation-for="Problem" class="text-danger"></span>
 </div>
 <div class="mb-3">
     <label asp-for="Solution" class="form-label"></label>
-    <textarea asp-for="Solution" class="form-control" rows="5"></textarea>
+    <textarea asp-for="Solution" class="form-control" aria-describedby="Solution-hint" rows="5"></textarea>
+    <div class="form-text" id="Solution-hint">你做了哪些判斷與取捨，不只列出技術名稱。團隊合作時，請寫明自己負責的部分。</div>
     <span asp-validation-for="Solution" class="text-danger"></span>
 </div>
 <div class="mb-3">
     <label asp-for="Result" class="form-label"></label>
-    <textarea asp-for="Result" class="form-control" rows="5"></textarea>
+    <textarea asp-for="Result" class="form-control" aria-describedby="Result-hint" rows="5"></textarea>
+    <div class="form-text" id="Result-hint">寫出前後差異與量測方式。例如：預約登記從每筆 5 分鐘降到 1 分鐘，以一週 50 筆紀錄計算。</div>
     <span asp-validation-for="Result" class="text-danger"></span>
 </div>
 <div class="mb-3">

@@ -126,3 +126,42 @@ document.querySelectorAll('[data-long-text]').forEach((box, index) => {
   });
   new ResizeObserver(render).observe(content);
 });
+
+// 顯示目前字數。換行送出後是兩個字元，與伺服器的計算方式一致
+document.querySelectorAll('[data-val-length-max], [data-line-max]').forEach((field) => {
+  const lineMax = Number(field.dataset.lineMax);
+  const max = lineMax || Number(field.dataset.valLengthMax);
+  const count = document.createElement('div');
+  count.className = 'form-text';
+  count.id = `${field.id}-count`;
+  field.after(count);
+  field.setAttribute('aria-describedby', `${field.getAttribute('aria-describedby') ?? ''} ${count.id}`.trim());
+
+  const render = () => {
+    const lines = field.value.split('\n').map((line) => line.trim()).filter(Boolean);
+    const length = lineMax
+      ? Math.max(0, ...lines.map((line) => line.length))
+      : field.value.length + field.value.split('\n').length - 1;
+    const over = length > max ? `，超過 ${length - max} 字` : '';
+    count.textContent = (lineMax ? `${lines.length} 項，最長一項 ` : '') + `${length} / ${max} 字${over}`;
+    count.classList.toggle('text-danger', length > max);
+    // 單行欄位通常很短，接近上限才提示
+    count.hidden = field.tagName === 'INPUT' && length < max * 0.8;
+  };
+  field.addEventListener('input', render);
+  render();
+});
+
+// 有未儲存的修改時，離開前提醒
+document.querySelectorAll('form[data-warn-unsaved]').forEach((form) => {
+  const snapshot = () =>
+    JSON.stringify([...new FormData(form)].map(([name, value]) => [name, value instanceof File ? value.name : value]));
+  // 伺服器退回的內容尚未儲存
+  const rejected = form.querySelector('.validation-summary-errors, .input-validation-error') !== null;
+  const saved = snapshot();
+  window.addEventListener('beforeunload', (event) => {
+    if (!form.dataset.busy && (rejected || snapshot() !== saved)) {
+      event.preventDefault();
+    }
+  });
+});

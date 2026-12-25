@@ -8,6 +8,7 @@ namespace idinvidal.Server.Areas.Admin.Controllers;
 public class SkillCategoriesController(AppDbContext db) : ContentControllerBase<SkillCategory, SkillCategoryForm>(db)
 {
     protected override string ItemName => "技能分類";
+    protected override string PublicPath => "/skills";
     protected override string UniqueField => nameof(SkillCategoryForm.Name);
 
     protected override Task<List<ContentListItem>> GetListAsync() => Db.SkillCategories

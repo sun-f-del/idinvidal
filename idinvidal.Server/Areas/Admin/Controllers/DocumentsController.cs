@@ -14,6 +14,11 @@ public class DocumentsController(AppDbContext db, UploadStore files)
     private string? _replacedFile;
 
     protected override string ItemName => "工程文件";
+    protected override string PublicPath => "/projects";
+
+    protected override async Task<string?> GetPublicPathAsync(ProjectDocument entity) =>
+        entity.IsPublished ? await ProjectPathAsync(entity.ProjectId) : null;
+
 
     /// <summary>預覽檔案，包含未公開的文件。</summary>
     [HttpGet]

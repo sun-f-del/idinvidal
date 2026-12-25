@@ -3,7 +3,7 @@
     ViewData["Title"] = "個人資料";
 }
 <h1 class="h3">個人資料</h1>
-<form method="post">
+<form method="post" data-warn-unsaved>
 <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
 <input type="hidden" asp-for="RowVersion" />
 <div class="mb-3">
@@ -13,12 +13,14 @@
 </div>
 <div class="mb-3">
     <label asp-for="Headline" class="form-label"></label>
-    <input asp-for="Headline" class="form-control" />
+    <input asp-for="Headline" class="form-control" aria-describedby="Headline-hint" />
+    <div class="form-text" id="Headline-hint">一句話說明你做什麼、擅長什麼。例如：以 ASP.NET Core 與 SQL Server 開發內部系統的後端工程師。</div>
     <span asp-validation-for="Headline" class="text-danger"></span>
 </div>
 <div class="mb-3">
     <label asp-for="Summary" class="form-label"></label>
-    <textarea asp-for="Summary" class="form-control" rows="6"></textarea>
+    <textarea asp-for="Summary" class="form-control" aria-describedby="Summary-hint" rows="6"></textarea>
+    <div class="form-text" id="Summary-hint">兩到四句：經驗範圍、擅長解決的問題、想找的工作。</div>
     <span asp-validation-for="Summary" class="text-danger"></span>
 </div>
 <div class="mb-3">
@@ -49,6 +51,10 @@
 <partial name="_ConfirmPublish" model="Model" />
 <div class="form-actions">
     <button class="btn btn-primary" data-busy-text="儲存中…">儲存</button>
+    @if (Model.RowVersion is not null)
+    {
+        <partial name="_PublicLink" model="@("/")" />
+    }
 </div>
 </form>
 @section Scripts {

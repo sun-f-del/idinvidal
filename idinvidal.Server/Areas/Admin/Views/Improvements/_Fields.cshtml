@@ -16,21 +16,25 @@
 </div>
 <div class="mb-3">
     <label asp-for="Problem" class="form-label"></label>
-    <textarea asp-for="Problem" class="form-control" rows="3"></textarea>
+    <textarea asp-for="Problem" class="form-control" aria-describedby="Problem-hint" rows="3"></textarea>
+    <div class="form-text" id="Problem-hint">發生了什麼、多久發生一次。</div>
     <span asp-validation-for="Problem" class="text-danger"></span>
 </div>
 <div class="mb-3">
     <label asp-for="Cause" class="form-label"></label>
-    <textarea asp-for="Cause" class="form-control" rows="3"></textarea>
+    <textarea asp-for="Cause" class="form-control" aria-describedby="Cause-hint" rows="3"></textarea>
+    <div class="form-text" id="Cause-hint">找到的根本原因，以及如何確認。</div>
     <span asp-validation-for="Cause" class="text-danger"></span>
 </div>
 <div class="mb-3">
     <label asp-for="Action" class="form-label"></label>
-    <textarea asp-for="Action" class="form-control" rows="3"></textarea>
+    <textarea asp-for="Action" class="form-control" aria-describedby="Action-hint" rows="3"></textarea>
+    <div class="form-text" id="Action-hint">實際改了什麼。</div>
     <span asp-validation-for="Action" class="text-danger"></span>
 </div>
 <div class="mb-3">
     <label asp-for="Verification" class="form-label"></label>
-    <textarea asp-for="Verification" class="form-control" rows="3"></textarea>
+    <textarea asp-for="Verification" class="form-control" aria-describedby="Verification-hint" rows="3"></textarea>
+    <div class="form-text" id="Verification-hint">如何確認有效。例如：同一查詢量測 10 次，平均從 8 秒降到 1 秒。</div>
     <span asp-validation-for="Verification" class="text-danger"></span>
 </div>

@@ -8,7 +8,7 @@ using Microsoft.EntityFrameworkCore;
 namespace idinvidal.Server.Areas.Admin.Controllers;
 
 /// <summary>總覽：列出需要處理的事項。</summary>
-public class HomeController(AppDbContext db, PublishChecker checker) : AdminControllerBase
+public class HomeController(AppDbContext db, PublishChecker checker, CompletenessChecker completeness) : AdminControllerBase
 {
     [HttpGet]
     public async Task<IActionResult> Index(CancellationToken cancellationToken)
@@ -30,7 +30,8 @@ public class HomeController(AppDbContext db, PublishChecker checker) : AdminCont
             await db.ContactMessages.CountAsync(x => !x.IsRead, cancellationToken),
             await db.ContactMessages.CountAsync(x => x.MailStatus == MailStatus.Failed, cancellationToken),
             [.. drafts.Where(x => x.Count > 0)],
-            await checker.CheckAllAsync(cancellationToken)));
+            await checker.CheckAllAsync(cancellationToken),
+            await completeness.CheckAsync(cancellationToken)));
 
         async Task<DraftCount> CountAsync<T>(string controller, string label, IQueryable<T> items) where T : class, IPublishable =>
             new(controller, label, await items.CountAsync(x => !x.IsPublished, cancellationToken));

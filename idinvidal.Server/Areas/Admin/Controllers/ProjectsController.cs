@@ -9,6 +9,10 @@ namespace idinvidal.Server.Areas.Admin.Controllers;
 public class ProjectsController(AppDbContext db) : ContentControllerBase<Project, ProjectForm>(db)
 {
     protected override string ItemName => "專案";
+    protected override string PublicPath => "/projects";
+
+    protected override Task<string?> GetPublicPathAsync(Project entity) => ProjectPathAsync(entity.Id);
+
     protected override string UniqueField => nameof(ProjectForm.Slug);
 
     protected override Task<List<ContentListItem>> GetListAsync() => Db.Projects

@@ -8,6 +8,7 @@ namespace idinvidal.Server.Areas.Admin.Controllers;
 public class ExperiencesController(AppDbContext db) : ContentControllerBase<Experience, ExperienceForm>(db)
 {
     protected override string ItemName => "工作經歷";
+    protected override string PublicPath => "/experience";
 
     protected override Task<List<ContentListItem>> GetListAsync() => Db.Experiences
         .OrderBy(x => x.SortOrder).ThenByDescending(x => x.StartDate).ThenBy(x => x.Id)
