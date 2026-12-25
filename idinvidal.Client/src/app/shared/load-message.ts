@@ -7,13 +7,41 @@ import { Component, input } from '@angular/core';
   template: `
     @switch (status()) {
       @case ('loading') {
-        <p role="status">載入中…</p>
+        <div class="placeholder">
+          <span class="visually-hidden" role="status">載入中…</span>
+          @for (width of ['40%', '90%', '75%', '30%', '85%', '60%']; track $index) {
+            <div class="skeleton" [style.width]="width"></div>
+          }
+        </div>
       }
       @case ('notFound') {
         <p>{{ notFoundText() }}</p>
       }
       @case ('error') {
         <p role="alert">資料載入失敗，請稍後再試。</p>
+      }
+    }
+  `,
+  styles: `
+    /* 延遲出現，載入很快時不會閃一下 */
+    .placeholder {
+      max-width: 42rem;
+      padding-block: 1.25rem;
+      animation: appear 0.15s 0.2s backwards;
+    }
+
+    .skeleton {
+      height: 1rem;
+      margin-bottom: 0.875rem;
+    }
+
+    .skeleton:nth-of-type(3n + 1) {
+      height: 1.5rem;
+    }
+
+    @keyframes appear {
+      from {
+        opacity: 0;
       }
     }
   `,

@@ -4,13 +4,14 @@ import { ContentService } from '../../core/content.service';
 import { loadContent } from '../../core/load-content';
 import { Highlight, HighlightType, Profile, ProjectSummary, SkillCategory } from '../../core/models';
 import { SeoService } from '../../core/seo.service';
-import { CV_URL, SITE_NAME } from '../../core/site';
+import { SITE_NAME } from '../../core/site';
+import { CvDownload } from '../../shared/cv-download';
 import { LoadMessage } from '../../shared/load-message';
 import { skillAnchor } from '../../shared/skill-anchor';
 
 @Component({
   selector: 'app-home',
-  imports: [LoadMessage, RouterLink],
+  imports: [CvDownload, LoadMessage, RouterLink],
   templateUrl: './home.html',
   styleUrl: './home.scss',
 })
@@ -24,7 +25,6 @@ export class Home {
     { type: 'Strength', title: '優點' },
   ];
 
-  protected readonly cvUrl = CV_URL;
   protected readonly anchor = skillAnchor;
   protected readonly state;
   // 分開載入，其中一項失敗時不影響個人資料

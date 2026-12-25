@@ -67,6 +67,9 @@
     </section>
 
     <button class="button" type="submit" [disabled]="!ready() || sending()">
+      @if (sending()) {
+        <span class="spinner" aria-hidden="true"></span>
+      }
       {{ sending() ? '傳送中…' : '送出訊息' }}
     </button>
     <p class="error" role="alert">{{ error() }}</p>

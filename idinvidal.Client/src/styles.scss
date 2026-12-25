@@ -134,9 +134,55 @@ a {
   }
 }
 
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+// 等待動畫。使用者要求減少動態時改為靜態，並一律搭配文字
+.spinner {
+  width: 1em;
+  height: 1em;
+  margin-right: 0.5rem;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+.skeleton {
+  border-radius: 4px;
+  background: var(--rule);
+  animation: pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.45;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner,
+  .skeleton {
+    animation: none;
+  }
+}
+
 // 手機由底部固定列提供相同的按鈕
 @media (max-width: 47.99rem) {
-  .wide-only {
+  // 重複 class 以高於元件樣式的優先順序
+  .wide-only.wide-only {
     display: none;
   }
 
@@ -145,7 +191,11 @@ a {
     scroll-padding-bottom: 6rem;
   }
 
-  // 重複 class 以高於元件樣式的優先順序
+  .quick-actions.quick-actions .button {
+    width: 100%;
+    min-width: 0;
+  }
+
   app-root:has(app-contact) .quick-actions.quick-actions {
     display: none;
   }

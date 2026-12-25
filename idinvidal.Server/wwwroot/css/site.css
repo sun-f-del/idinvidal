@@ -245,6 +245,12 @@
   line-height: 1.2;
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .spinner-border {
+    animation: none;
+  }
+}
+
 /* 操作紀錄：保留內容的換行 */
 .audit-value {
   white-space: pre-line;

@@ -1,12 +1,19 @@
-import { Component, ElementRef, input, signal, viewChild } from '@angular/core';
+import { Component, ElementRef, afterNextRender, input, signal, viewChild } from '@angular/core';
 
 /** 圖片縮圖，點選後在頁面內放大。沒有 JavaScript 時會直接開啟原圖。 */
 @Component({
   selector: 'app-image-viewer',
   template: `
     <figure>
-      <a [href]="url()" [attr.aria-label]="'放大：' + caption()" (click)="open($event)">
-        <img [src]="url()" [alt]="caption()" loading="lazy" />
+      <a [href]="url()" [class.loading]="!loaded()" [attr.aria-label]="'放大：' + caption()" (click)="open($event)">
+        <img
+          #thumbnail
+          [src]="url()"
+          [alt]="caption()"
+          loading="lazy"
+          (load)="loaded.set(true)"
+          (error)="loaded.set(true)"
+        />
       </a>
       <figcaption>{{ caption() }}</figcaption>
     </figure>
@@ -40,6 +47,32 @@ import { Component, ElementRef, input, signal, viewChild } from '@angular/core';
       display: block;
       max-width: 100%;
       background: #fff;
+    }
+
+    /* 沒有 JavaScript 時無法得知是否載入完成，因此不顯示 */
+    @media (scripting: enabled) {
+      a.loading {
+        width: min(100%, 24rem);
+        min-height: 12rem;
+        background: var(--rule);
+        animation: pulse 1.4s ease-in-out infinite;
+      }
+
+      a.loading img {
+        opacity: 0;
+      }
+    }
+
+    @keyframes pulse {
+      50% {
+        opacity: 0.45;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      a.loading {
+        animation: none;
+      }
     }
 
     a img {
@@ -110,7 +143,18 @@ export class ImageViewer {
   readonly caption = input.required<string>();
 
   protected readonly actualSize = signal(false);
+  protected readonly loaded = signal(false);
+  private readonly thumbnail = viewChild.required<ElementRef<HTMLImageElement>>('thumbnail');
   private readonly dialogElement = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
+
+  constructor() {
+    // 預渲染的圖片可能在程式啟動前就已載入，不會再觸發 load
+    afterNextRender(() => {
+      if (this.thumbnail().nativeElement.complete) {
+        this.loaded.set(true);
+      }
+    });
+  }
 
   protected open(event: MouseEvent): void {
     // 保留以新分頁開啟的操作

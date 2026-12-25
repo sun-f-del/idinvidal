@@ -1,5 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
+import { CV_URL } from './site';
 import { ContactRequest, Experience, Profile, ProjectDetail, ProjectSummary, Qualifications, SkillCategory } from './models';
 
 @Injectable({ providedIn: 'root' })
@@ -24,6 +25,10 @@ export class ContentService {
 
   getProjects() {
     return this.http.get<ProjectSummary[]>('/api/projects');
+  }
+
+  getCv() {
+    return this.http.get(CV_URL, { observe: 'response', responseType: 'blob' });
   }
 
   sendMessage(message: ContactRequest) {

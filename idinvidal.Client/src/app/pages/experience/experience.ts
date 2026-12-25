@@ -4,7 +4,7 @@ import { forkJoin } from 'rxjs';
 import { ContentService } from '../../core/content.service';
 import { loadContent } from '../../core/load-content';
 import { SeoService } from '../../core/seo.service';
-import { CV_URL } from '../../core/site';
+import { CvDownload } from '../../shared/cv-download';
 import { LoadMessage } from '../../shared/load-message';
 import { PeriodPipe } from '../../shared/period.pipe';
 import { Timeline } from '../../shared/timeline/timeline';
@@ -12,10 +12,10 @@ import { Qualifications } from './qualifications';
 
 @Component({
   selector: 'app-experience',
-  imports: [LoadMessage, PeriodPipe, Qualifications, RouterLink, Timeline],
+  imports: [CvDownload, LoadMessage, PeriodPipe, Qualifications, RouterLink, Timeline],
   template: `
     <h1>經歷</h1>
-    <p class="wide-only"><a class="button outline" [href]="cvUrl" download>下載 PDF 履歷</a></p>
+    <app-cv-download class="wide-only" />
     @let s = state();
     @if (s.status === 'ready') {
       @if (s.data.experiences.length) {
@@ -56,7 +56,6 @@ import { Qualifications } from './qualifications';
   `,
 })
 export class Experience {
-  protected readonly cvUrl = CV_URL;
   private readonly content = inject(ContentService);
   protected readonly state = loadContent({
     key: 'experience',
