@@ -1,0 +1,45 @@
+body {
+  margin: 0;
+  font-family: system-ui, 'Microsoft JhengHei', sans-serif;
+  line-height: 1.6;
+}
+
+.lead {
+  font-size: 1.25rem;
+}
+
+.muted {
+  color: #595959;
+}
+
+// 保留後台輸入的換行
+.text {
+  white-space: pre-line;
+}
+
+.card {
+  margin: 1rem 0;
+  padding: 1rem;
+  border: 1px solid #ddd;
+  border-radius: 0.5rem;
+
+  > :first-child {
+    margin-top: 0;
+  }
+}
+
+.inline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  padding: 0;
+  list-style: none;
+}
+
+.tag {
+  padding: 0 0.5rem;
+  border-radius: 0.25rem;
+  background: #eef2f7;
+  font-size: 0.875rem;
+  font-weight: 400;
+}

@@ -1,0 +1,19 @@
+@model LoginForm
+@{
+    ViewData["Title"] = "登入";
+}
+<h1 class="h3">後台登入</h1>
+<form method="post" class="narrow">
+    <div asp-validation-summary="ModelOnly" class="text-danger mb-3" role="alert"></div>
+    <div class="mb-3">
+        <label asp-for="Email" class="form-label"></label>
+        <input asp-for="Email" type="email" class="form-control" autocomplete="username" autofocus />
+        <span asp-validation-for="Email" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Password" class="form-label"></label>
+        <input asp-for="Password" class="form-control" autocomplete="current-password" />
+        <span asp-validation-for="Password" class="text-danger"></span>
+    </div>
+    <button class="btn btn-primary">登入</button>
+</form>

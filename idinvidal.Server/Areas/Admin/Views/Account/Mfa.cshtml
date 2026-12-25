@@ -1,0 +1,14 @@
+@model CodeForm
+@{
+    ViewData["Title"] = "兩步驟驗證";
+}
+<h1 class="h3">兩步驟驗證</h1>
+<form method="post" class="narrow">
+    <div class="mb-3">
+        <label asp-for="Code" class="form-label">驗證器 App 的 6 位數驗證碼</label>
+        <input asp-for="Code" class="form-control" inputmode="numeric" autocomplete="one-time-code" autofocus />
+        <span asp-validation-for="Code" class="text-danger"></span>
+    </div>
+    <button class="btn btn-primary">驗證</button>
+    <a asp-action="Recovery" asp-route-returnUrl="@Context.Request.Query["returnUrl"]" class="btn btn-link">改用復原碼</a>
+</form>

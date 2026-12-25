@@ -1,0 +1,53 @@
+@model ProfileForm
+@{
+    ViewData["Title"] = "個人資料";
+}
+<h1 class="h3">個人資料</h1>
+<form method="post">
+<div asp-validation-summary="ModelOnly" class="text-danger mb-3" role="alert"></div>
+<input type="hidden" asp-for="RowVersion" />
+<div class="mb-3">
+    <label asp-for="FullName" class="form-label"></label>
+    <input asp-for="FullName" class="form-control" />
+    <span asp-validation-for="FullName" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="Headline" class="form-label"></label>
+    <input asp-for="Headline" class="form-control" />
+    <span asp-validation-for="Headline" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="Summary" class="form-label"></label>
+    <textarea asp-for="Summary" class="form-control" rows="6"></textarea>
+    <span asp-validation-for="Summary" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="Location" class="form-label"></label>
+    <input asp-for="Location" class="form-control" />
+    <span asp-validation-for="Location" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="GitHubUrl" class="form-label"></label>
+    <input asp-for="GitHubUrl" class="form-control" />
+    <span asp-validation-for="GitHubUrl" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="LinkedInUrl" class="form-label"></label>
+    <input asp-for="LinkedInUrl" class="form-control" />
+    <span asp-validation-for="LinkedInUrl" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="Email" class="form-label"></label>
+    <input asp-for="Email" class="form-control" />
+    <span asp-validation-for="Email" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="Phone" class="form-label"></label>
+    <input asp-for="Phone" class="form-control" />
+    <span asp-validation-for="Phone" class="text-danger"></span>
+</div>
+<button class="btn btn-primary">儲存</button>
+</form>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,81 @@
+// 對應後端 idinvidal.Server/Dtos/PublicDtos.cs，日期格式為 yyyy-MM-dd
+
+export type HighlightType = 'SuitableRole' | 'Value' | 'Strength';
+export type SkillLevel = 'Basic' | 'Proficient' | 'Expert';
+
+export interface ProjectLink {
+  slug: string;
+  title: string;
+}
+
+export interface Highlight {
+  type: HighlightType;
+  title: string;
+  description: string;
+  project: ProjectLink | null;
+}
+
+export interface Profile {
+  fullName: string;
+  headline: string;
+  summary: string;
+  location: string | null;
+  gitHubUrl: string | null;
+  linkedInUrl: string | null;
+  highlights: Highlight[];
+}
+
+export interface Experience {
+  id: number;
+  companyName: string;
+  jobTitle: string;
+  startDate: string;
+  endDate: string | null;
+  summary: string;
+  achievements: string[];
+  projects: ProjectLink[];
+}
+
+export interface SkillEvidence {
+  projectSlug: string;
+  projectTitle: string;
+  note: string | null;
+}
+
+export interface Skill {
+  name: string;
+  level: SkillLevel;
+  startedYear: number | null;
+  evidence: SkillEvidence[];
+}
+
+export interface SkillCategory {
+  name: string;
+  skills: Skill[];
+}
+
+export interface ProjectSummary {
+  slug: string;
+  title: string;
+  role: string;
+  summary: string;
+  startDate: string;
+  endDate: string | null;
+  isFeatured: boolean;
+  skills: string[];
+}
+
+export interface ProjectDetail {
+  slug: string;
+  title: string;
+  role: string;
+  summary: string;
+  problem: string;
+  solution: string;
+  result: string;
+  startDate: string;
+  endDate: string | null;
+  repoUrl: string | null;
+  demoUrl: string | null;
+  skills: { name: string; note: string | null }[];
+}

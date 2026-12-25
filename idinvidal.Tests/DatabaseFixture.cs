@@ -1,0 +1,108 @@
+using idinvidal.Server.Data;
+using idinvidal.Server.Data.Entities;
+using Microsoft.Data.SqlClient;
+using Microsoft.EntityFrameworkCore;
+
+namespace idinvidal.Tests;
+
+/// <summary>
+/// 建立獨立的暫時資料庫並套用 Migration，測試結束後刪除，不會碰到開發資料庫。
+/// 伺服器預設為 localhost，可用環境變數 IDINVIDAL_TEST_SQLSERVER 指定。
+/// </summary>
+public sealed class DatabaseFixture : IAsyncLifetime
+{
+    /// <summary>所有不應公開的欄位與資料都含有此字串。</summary>
+    public const string Secret = "不可公開";
+
+    private const string Reader = "test_reader";
+
+    public string ConnectionString { get; } = new SqlConnectionStringBuilder
+    {
+        DataSource = Environment.GetEnvironmentVariable("IDINVIDAL_TEST_SQLSERVER") ?? "localhost",
+        InitialCatalog = $"idinvidal_test_{Guid.NewGuid():N}",
+        IntegratedSecurity = true,
+        TrustServerCertificate = true,
+        Pooling = false,
+    }.ConnectionString;
+
+    public AppDbContext CreateContext() =>
+        new(new DbContextOptionsBuilder<AppDbContext>().UseSqlServer(ConnectionString).Options);
+
+    /// <summary>開啟只具備 public_reader 權限的連線。</summary>
+    public async Task<SqlConnection> OpenReaderConnectionAsync()
+    {
+        var connection = new SqlConnection(ConnectionString);
+        await connection.OpenAsync();
+        await using var command = new SqlCommand($"EXECUTE AS USER = '{Reader}'", connection);
+        await command.ExecuteNonQueryAsync();
+        return connection;
+    }
+
+    public async Task InitializeAsync()
+    {
+        await using var db = CreateContext();
+        await db.Database.MigrateAsync();
+        await db.Database.ExecuteSqlRawAsync(
+            $"CREATE USER {Reader} WITHOUT LOGIN; ALTER ROLE public_reader ADD MEMBER {Reader};");
+        Seed(db);
+        await db.SaveChangesAsync();
+    }
+
+    public async Task DisposeAsync()
+    {
+        await using var db = CreateContext();
+        await db.Database.EnsureDeletedAsync();
+    }
+
+    private static void Seed(AppDbContext db)
+    {
+        db.Add(new Profile
+        {
+            Id = Profile.SingletonId, FullName = "王小明", Headline = "定位", Summary = "摘要",
+            Email = Secret, Phone = Secret,
+        });
+
+        var openExperience = NewExperience("公開經歷", published: true);
+        var hiddenExperience = NewExperience(Secret, published: false);
+
+        var openProject = NewProject("open", "公開專案", published: true);
+        openProject.Experience = openExperience;
+        var orphanProject = NewProject("orphan", "所屬經歷未公開", published: true);
+        orphanProject.Experience = hiddenExperience;
+        var hiddenProject = NewProject("hidden", Secret, published: false);
+
+        var openCategory = new SkillCategory { Name = "後端" };
+        var hiddenCategory = new SkillCategory { Name = Secret };
+        var openSkill = NewSkill("C#", openCategory, published: true);
+        var hiddenSkill = NewSkill(Secret, hiddenCategory, published: false);
+
+        db.AddRange(openProject, orphanProject, hiddenProject, openSkill, hiddenSkill);
+        db.AddRange(
+            new ProjectSkill { Project = openProject, Skill = openSkill, EvidenceNote = "公開證據" },
+            new ProjectSkill { Project = openProject, Skill = hiddenSkill, EvidenceNote = Secret },
+            new ProjectSkill { Project = hiddenProject, Skill = openSkill, EvidenceNote = Secret });
+        db.AddRange(
+            NewHighlight("有公開佐證", openProject, published: true),
+            NewHighlight("佐證未公開", hiddenProject, published: true),
+            NewHighlight(Secret, null, published: false));
+    }
+
+    private static Experience NewExperience(string text, bool published) => new()
+    {
+        CompanyName = Secret, DisplayName = text, JobTitle = text, Summary = text,
+        StartDate = new DateOnly(2020, 1, 1), IsPublished = published,
+        Achievements = { new ExperienceAchievement { Description = text } },
+    };
+
+    private static Project NewProject(string slug, string text, bool published) => new()
+    {
+        Slug = slug, Title = text, ClientName = Secret, Role = text, Summary = text, Problem = text,
+        Solution = text, Result = text, StartDate = new DateOnly(2021, 1, 1), IsPublished = published,
+    };
+
+    private static Skill NewSkill(string name, SkillCategory category, bool published) =>
+        new() { Name = name, Category = category, Level = SkillLevel.Expert, IsPublished = published };
+
+    private static ProfileHighlight NewHighlight(string title, Project? project, bool published) =>
+        new() { Type = HighlightType.Strength, Title = title, Description = title, Project = project, IsPublished = published };
+}

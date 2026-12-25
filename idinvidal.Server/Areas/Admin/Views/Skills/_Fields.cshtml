@@ -1,0 +1,25 @@
+@model SkillForm
+@if (Model.CategoryOptions.Count == 0)
+{
+    <div class="alert alert-info">請先<a asp-controller="SkillCategories" asp-action="Create">新增技能分類</a>。</div>
+}
+<div class="mb-3">
+    <label asp-for="Name" class="form-label"></label>
+    <input asp-for="Name" class="form-control" />
+    <span asp-validation-for="Name" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="CategoryId" class="form-label"></label>
+    <select asp-for="CategoryId" asp-items="Model.CategoryOptions" class="form-select"><option value="">請選擇</option></select>
+    <span asp-validation-for="CategoryId" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="Level" class="form-label"></label>
+    <select asp-for="Level" asp-items="Html.GetEnumSelectList<SkillLevel>()" class="form-select"></select>
+    <span asp-validation-for="Level" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="StartedYear" class="form-label"></label>
+    <input asp-for="StartedYear" class="form-control" />
+    <span asp-validation-for="StartedYear" class="text-danger"></span>
+</div>

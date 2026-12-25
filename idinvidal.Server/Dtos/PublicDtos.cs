@@ -1,0 +1,60 @@
+using idinvidal.Server.Data.Entities;
+
+namespace idinvidal.Server.Dtos;
+
+public record ProfileDto(
+    string FullName,
+    string Headline,
+    string Summary,
+    string? Location,
+    string? GitHubUrl,
+    string? LinkedInUrl,
+    IReadOnlyList<HighlightDto> Highlights);
+
+/// <param name="Project">佐證專案，沒有或未公開時為 null。</param>
+public record HighlightDto(HighlightType Type, string Title, string Description, ProjectLinkDto? Project);
+
+public record ProjectLinkDto(string Slug, string Title);
+
+/// <param name="EndDate">null 代表在職。</param>
+public record ExperienceDto(
+    int Id,
+    string CompanyName,
+    string JobTitle,
+    DateOnly StartDate,
+    DateOnly? EndDate,
+    string Summary,
+    IReadOnlyList<string> Achievements,
+    IReadOnlyList<ProjectLinkDto> Projects);
+
+public record SkillCategoryDto(string Name, IReadOnlyList<SkillDto> Skills);
+
+public record SkillDto(string Name, SkillLevel Level, int? StartedYear, IReadOnlyList<SkillEvidenceDto> Evidence);
+
+public record SkillEvidenceDto(string ProjectSlug, string ProjectTitle, string? Note);
+
+public record ProjectSummaryDto(
+    string Slug,
+    string Title,
+    string Role,
+    string Summary,
+    DateOnly StartDate,
+    DateOnly? EndDate,
+    bool IsFeatured,
+    IReadOnlyList<string> Skills);
+
+public record ProjectDetailDto(
+    string Slug,
+    string Title,
+    string Role,
+    string Summary,
+    string Problem,
+    string Solution,
+    string Result,
+    DateOnly StartDate,
+    DateOnly? EndDate,
+    string? RepoUrl,
+    string? DemoUrl,
+    IReadOnlyList<ProjectSkillDto> Skills);
+
+public record ProjectSkillDto(string Name, string? Note);

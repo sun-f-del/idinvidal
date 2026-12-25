@@ -1,0 +1,87 @@
+using idinvidal.Server.Data.Entities;
+
+namespace idinvidal.Server.Data.PublicViews;
+
+// 對應 pub schema 的 View，只包含可公開的欄位與已公開的資料。
+// 新增欄位前，請先確認該欄位可以公開。
+
+public class PublicProfile
+{
+    public required string FullName { get; init; }
+    public required string Headline { get; init; }
+    public required string Summary { get; init; }
+    public string? Location { get; init; }
+    public string? GitHubUrl { get; init; }
+    public string? LinkedInUrl { get; init; }
+}
+
+public class PublicProfileHighlight
+{
+    public int Id { get; init; }
+    public HighlightType Type { get; init; }
+    public required string Title { get; init; }
+    public required string Description { get; init; }
+
+    /// <summary>佐證專案未公開時為 null。</summary>
+    public string? ProjectSlug { get; init; }
+    public string? ProjectTitle { get; init; }
+    public int SortOrder { get; init; }
+}
+
+public class PublicExperience
+{
+    public int Id { get; init; }
+    public required string DisplayName { get; init; }
+    public required string JobTitle { get; init; }
+    public DateOnly StartDate { get; init; }
+    public DateOnly? EndDate { get; init; }
+    public required string Summary { get; init; }
+    public int SortOrder { get; init; }
+}
+
+public class PublicExperienceAchievement
+{
+    public int Id { get; init; }
+    public int ExperienceId { get; init; }
+    public required string Description { get; init; }
+    public int SortOrder { get; init; }
+}
+
+public class PublicProject
+{
+    public int Id { get; init; }
+    public required string Slug { get; init; }
+    public required string Title { get; init; }
+    public required string Role { get; init; }
+    public required string Summary { get; init; }
+    public required string Problem { get; init; }
+    public required string Solution { get; init; }
+    public required string Result { get; init; }
+    public DateOnly StartDate { get; init; }
+    public DateOnly? EndDate { get; init; }
+    public bool IsFeatured { get; init; }
+    public string? RepoUrl { get; init; }
+    public string? DemoUrl { get; init; }
+
+    /// <summary>所屬經歷未公開時為 null。</summary>
+    public int? ExperienceId { get; init; }
+    public int SortOrder { get; init; }
+}
+
+public class PublicSkill
+{
+    public int Id { get; init; }
+    public required string Name { get; init; }
+    public required string CategoryName { get; init; }
+    public int CategorySortOrder { get; init; }
+    public SkillLevel Level { get; init; }
+    public short? StartedYear { get; init; }
+    public int SortOrder { get; init; }
+}
+
+public class PublicProjectSkill
+{
+    public int ProjectId { get; init; }
+    public int SkillId { get; init; }
+    public string? EvidenceNote { get; init; }
+}

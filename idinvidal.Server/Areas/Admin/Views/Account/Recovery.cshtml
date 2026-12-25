@@ -1,0 +1,14 @@
+@model CodeForm
+@{
+    ViewData["Title"] = "使用復原碼";
+}
+<h1 class="h3">使用復原碼</h1>
+<p>每組復原碼只能使用一次。</p>
+<form method="post" class="narrow">
+    <div class="mb-3">
+        <label asp-for="Code" class="form-label">復原碼</label>
+        <input asp-for="Code" class="form-control" autocomplete="off" autofocus />
+        <span asp-validation-for="Code" class="text-danger"></span>
+    </div>
+    <button class="btn btn-primary">登入</button>
+</form>

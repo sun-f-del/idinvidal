@@ -1,0 +1,36 @@
+@model ExperienceForm
+<div class="mb-3">
+    <label asp-for="CompanyName" class="form-label"></label>
+    <input asp-for="CompanyName" class="form-control" />
+    <span asp-validation-for="CompanyName" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="DisplayName" class="form-label"></label>
+    <input asp-for="DisplayName" class="form-control" />
+    <span asp-validation-for="DisplayName" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="JobTitle" class="form-label"></label>
+    <input asp-for="JobTitle" class="form-control" />
+    <span asp-validation-for="JobTitle" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="StartDate" class="form-label"></label>
+    <input asp-for="StartDate" type="date" asp-format="{0:yyyy-MM-dd}" class="form-control narrow" />
+    <span asp-validation-for="StartDate" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="EndDate" class="form-label"></label>
+    <input asp-for="EndDate" type="date" asp-format="{0:yyyy-MM-dd}" class="form-control narrow" />
+    <span asp-validation-for="EndDate" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="Summary" class="form-label"></label>
+    <textarea asp-for="Summary" class="form-control" rows="5"></textarea>
+    <span asp-validation-for="Summary" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="Achievements" class="form-label"></label>
+    <textarea asp-for="Achievements" class="form-control" rows="6"></textarea>
+    <span asp-validation-for="Achievements" class="text-danger"></span>
+</div>

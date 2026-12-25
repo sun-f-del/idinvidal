@@ -1,0 +1,13 @@
+@model List<string>
+@{
+    ViewData["Title"] = "復原碼";
+}
+<h1 class="h3">請保存復原碼</h1>
+<div class="alert alert-warning">這些復原碼<strong>只會顯示這一次</strong>。手機遺失時可用來登入，每組限用一次，請存放在安全的地方。</div>
+<ul class="list-unstyled font-monospace">
+    @foreach (var code in Model)
+    {
+        <li>@code</li>
+    }
+</ul>
+<a asp-controller="Home" asp-action="Index" class="btn btn-primary">我已保存，進入後台</a>

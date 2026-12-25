@@ -1,0 +1,20 @@
+@model SetupMfaForm
+@{
+    ViewData["Title"] = "設定兩步驟驗證";
+}
+<h1 class="h3">設定兩步驟驗證</h1>
+<p>完成設定後才能使用後台。</p>
+<ol>
+    <li>用驗證器 App（例如 Microsoft Authenticator 或 Google Authenticator）掃描 QR Code。</li>
+    <li>輸入 App 顯示的 6 位數驗證碼。</li>
+</ol>
+<div class="mb-2" role="img" aria-label="MFA 設定 QR Code">@Html.Raw(Model.QrCodeSvg)</div>
+<p>無法掃描時，請手動輸入金鑰：<code>@Model.SharedKey</code></p>
+<form method="post" class="narrow">
+    <div class="mb-3">
+        <label asp-for="Code" class="form-label"></label>
+        <input asp-for="Code" class="form-control" inputmode="numeric" autocomplete="one-time-code" />
+        <span asp-validation-for="Code" class="text-danger"></span>
+    </div>
+    <button class="btn btn-primary">啟用</button>
+</form>

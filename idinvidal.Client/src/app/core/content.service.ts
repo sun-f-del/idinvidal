@@ -1,0 +1,28 @@
+import { HttpClient } from '@angular/common/http';
+import { Injectable, inject } from '@angular/core';
+import { Experience, Profile, ProjectDetail, ProjectSummary, SkillCategory } from './models';
+
+@Injectable({ providedIn: 'root' })
+export class ContentService {
+  private readonly http = inject(HttpClient);
+
+  getProfile() {
+    return this.http.get<Profile>('/api/profile');
+  }
+
+  getExperiences() {
+    return this.http.get<Experience[]>('/api/experiences');
+  }
+
+  getSkills() {
+    return this.http.get<SkillCategory[]>('/api/skills');
+  }
+
+  getProjects() {
+    return this.http.get<ProjectSummary[]>('/api/projects');
+  }
+
+  getProject(slug: string) {
+    return this.http.get<ProjectDetail>(`/api/projects/${encodeURIComponent(slug)}`);
+  }
+}

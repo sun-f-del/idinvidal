@@ -1,0 +1,13 @@
+@model SortableForm
+<div class="mb-3">
+    <label asp-for="SortOrder" class="form-label"></label>
+    <input asp-for="SortOrder" class="form-control narrow" />
+    <span asp-validation-for="SortOrder" class="text-danger"></span>
+</div>
+@if (Model is PublishableForm publishable)
+{
+    <div class="form-check mb-3">
+        <input asp-for="@publishable.IsPublished" name="IsPublished" id="IsPublished" class="form-check-input" />
+        <label for="IsPublished" class="form-check-label">公開（勾選後會顯示在前台）</label>
+    </div>
+}

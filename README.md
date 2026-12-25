@@ -1,0 +1,70 @@
+# 個人履歷系統
+
+| 資料夾 | 用途 |
+|---|---|
+| `idinvidal.Server` | .NET 10：公開 Web API（`Controllers/Api`）、管理後台 MVC（`Areas/Admin`）、EF Core（`Data`） |
+| `idinvidal.Client` | Angular 21：公開前台，建置時預渲染成靜態 HTML |
+| `idinvidal.Tests` | 後端測試 |
+| `database` | 建表腳本 `schema.sql`、示範資料、唯讀登入設定 |
+
+## 開發啟動
+
+需要 .NET 10 SDK、Node 22.12 以上、本機 SQL Server。第一次先安裝：
+
+```
+dotnet tool restore
+dotnet ef database update --project idinvidal.Server --context AppDbContext
+powershell -ExecutionPolicy Bypass -File database/setup-public-login.ps1
+dotnet run --project idinvidal.Server -- set-admin
+cd idinvidal.Client
+npm ci
+```
+
+之後開兩個終端機，都從根目錄執行：
+
+```
+dotnet run --project idinvidal.Server --launch-profile http
+```
+```
+cd idinvidal.Client
+npm start
+```
+
+- 前台：http://localhost:4200（`/api` 會轉送到後端）
+- 後台：http://localhost:5213/admin（第一次登入需設定 MFA）
+- API 文件：http://localhost:5213/swagger
+- 健康檢查：http://localhost:5213/health
+
+## 後台帳號
+
+只有一個管理者，沒有註冊功能。忘記密碼、遺失驗證器或被鎖定時，重新執行以下指令即可重設密碼並清除 MFA：
+
+```
+dotnet run --project idinvidal.Server -- set-admin
+```
+
+## 資料庫
+
+- 後台使用 `AppDbContext`（`DefaultConnection`，可讀寫）。
+- 公開 API 只能使用 `PublicDbContext`（`PublicConnection`，唯讀帳號，只能讀 `pub` schema 的 View）。
+- 唯讀帳號的密碼存在 User Secrets；正式環境請用環境變數 `ConnectionStrings__PublicConnection`。
+
+想先看畫面，可用 SSMS 對 `idinvidal` 執行 `database/demo-data.sql` 匯入虛構的示範資料；資料庫已有內容時不會寫入。
+
+修改資料表後：
+
+```
+dotnet ef migrations add <名稱> --project idinvidal.Server --context AppDbContext --output-dir Data/Migrations
+dotnet ef database update --project idinvidal.Server --context AppDbContext
+dotnet ef migrations script --idempotent --project idinvidal.Server --context AppDbContext -o database/schema.sql
+```
+
+## 測試
+
+後端測試會在本機 SQL Server 建立暫時資料庫，結束後自動刪除。
+
+```
+dotnet test idinvidal.sln
+cd idinvidal.Client
+npm test -- --watch=false
+```

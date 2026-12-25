@@ -1,0 +1,19 @@
+@model ContentForm
+@{
+    ViewData["Title"] = (Model.RowVersion is null ? "新增" : "修改") + ViewData["ItemName"];
+}
+<h1 class="h3">@ViewData["Title"]</h1>
+<form method="post">
+    <div asp-validation-summary="ModelOnly" class="text-danger mb-3" role="alert"></div>
+    <input type="hidden" asp-for="RowVersion" />
+    <partial name="_Fields" model="Model" />
+    @if (Model is SortableForm sortable)
+    {
+        <partial name="_SortFields" model="sortable" />
+    }
+    <button class="btn btn-primary">儲存</button>
+    <a asp-action="Index" class="btn btn-link">取消</a>
+</form>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
