@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000" font-family="'Microsoft JhengHei','PingFang TC','Noto Sans TC',sans-serif">
+  <title>個人履歷系統架構</title>
+  <!-- 修改後需重新輸出 architecture.png。後台只接受 PNG、JPEG、WebP 與 PDF -->
+  <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 10 5 0 10z" fill="#095e5c"/></marker></defs>
+  <rect width="1600" height="1000" fill="#fff"/>
+  <text x="60" y="82" font-size="42" font-weight="700" fill="#16202b">個人履歷系統架構</text>
+  <text x="60" y="126" font-size="25" fill="#44525f">訪客讀取與後台維護使用不同的資料庫帳號，公開頁面讀不到未公開的資料</text>
+  <rect x="410" y="170" width="710" height="770" rx="12" fill="#eef6f6" stroke="#0b7a78" stroke-width="2"/>
+  <text x="436" y="212" font-size="25" font-weight="700" fill="#095e5c">網站（IIS，同一網域）</text>
+  <rect x="1250" y="170" width="290" height="770" rx="12" fill="#f3f5f7" stroke="#5b6b7a" stroke-width="2"/>
+  <text x="1276" y="212" font-size="25" font-weight="700" fill="#16202b">SQL Server</text>
+  <rect x="60" y="240" width="240" height="170" rx="8" fill="#fff" stroke="#5b6b7a" stroke-width="2"/>
+  <text x="180" y="299" font-size="27" font-weight="700" text-anchor="middle" fill="#16202b">訪客</text>
+  <text x="180" y="337" font-size="22" text-anchor="middle" fill="#44525f">瀏覽履歷</text>
+  <text x="180" y="369" font-size="22" text-anchor="middle" fill="#44525f">下載 PDF、留言</text>
+  <rect x="60" y="480" width="240" height="150" rx="8" fill="#fff" stroke="#5b6b7a" stroke-width="2"/>
+  <text x="180" y="545" font-size="27" font-weight="700" text-anchor="middle" fill="#16202b">站長信箱</text>
+  <text x="180" y="583" font-size="22" text-anchor="middle" fill="#44525f">收到留言通知</text>
+  <rect x="60" y="720" width="240" height="170" rx="8" fill="#fff" stroke="#5b6b7a" stroke-width="2"/>
+  <text x="180" y="795" font-size="27" font-weight="700" text-anchor="middle" fill="#16202b">管理者、編輯者</text>
+  <text x="180" y="833" font-size="22" text-anchor="middle" fill="#44525f">維護履歷內容</text>
+  <rect x="440" y="240" width="270" height="170" rx="8" fill="#0b7a78" stroke="#0b7a78" stroke-width="2"/>
+  <text x="575" y="299" font-size="27" font-weight="700" text-anchor="middle" fill="#fff">前台</text>
+  <text x="575" y="337" font-size="22" text-anchor="middle" fill="#fff">Angular 21</text>
+  <text x="575" y="369" font-size="22" text-anchor="middle" fill="#fff">預先產生 HTML</text>
+  <rect x="810" y="240" width="280" height="170" rx="8" fill="#0b7a78" stroke="#0b7a78" stroke-width="2"/>
+  <text x="950" y="299" font-size="27" font-weight="700" text-anchor="middle" fill="#fff">公開 API</text>
+  <text x="950" y="337" font-size="22" text-anchor="middle" fill="#fff">.NET 10</text>
+  <text x="950" y="369" font-size="22" text-anchor="middle" fill="#fff">快取、流量限制</text>
+  <rect x="810" y="480" width="280" height="150" rx="8" fill="#0b7a78" stroke="#0b7a78" stroke-width="2"/>
+  <text x="950" y="529" font-size="27" font-weight="700" text-anchor="middle" fill="#fff">聯絡訊息處理</text>
+  <text x="950" y="567" font-size="22" text-anchor="middle" fill="#fff">先存入資料庫</text>
+  <text x="950" y="599" font-size="22" text-anchor="middle" fill="#fff">再寄通知信</text>
+  <rect x="440" y="720" width="650" height="170" rx="8" fill="#0b7a78" stroke="#0b7a78" stroke-width="2"/>
+  <text x="765" y="779" font-size="27" font-weight="700" text-anchor="middle" fill="#fff">管理後台（.NET MVC）</text>
+  <text x="765" y="817" font-size="22" text-anchor="middle" fill="#fff">密碼與 MFA 兩步驟登入</text>
+  <text x="765" y="849" font-size="22" text-anchor="middle" fill="#fff">公開前檢查是否寫到公司名稱、Email 或電話</text>
+  <rect x="1276" y="240" width="238" height="170" rx="8" fill="#fff" stroke="#0b7a78" stroke-width="2"/>
+  <text x="1395" y="315" font-size="27" font-weight="700" text-anchor="middle" fill="#16202b">公開檢視</text>
+  <text x="1395" y="353" font-size="22" text-anchor="middle" fill="#44525f">只含已公開內容</text>
+  <rect x="1276" y="480" width="238" height="410" rx="8" fill="#fff" stroke="#5b6b7a" stroke-width="2"/>
+  <text x="1395" y="627" font-size="27" font-weight="700" text-anchor="middle" fill="#16202b">資料表</text>
+  <text x="1395" y="665" font-size="22" text-anchor="middle" fill="#44525f">履歷內容</text>
+  <text x="1395" y="697" font-size="22" text-anchor="middle" fill="#44525f">聯絡訊息</text>
+  <text x="1395" y="729" font-size="22" text-anchor="middle" fill="#44525f">後台帳號</text>
+  <text x="1395" y="761" font-size="22" text-anchor="middle" fill="#44525f">操作紀錄</text>
+  <path d="M300 325H436" fill="none" stroke="#095e5c" stroke-width="3" marker-end="url(#a)"/>
+  <text x="356" y="310" font-size="22" text-anchor="middle" fill="#095e5c" font-weight="700" stroke="#fff" stroke-width="8" paint-order="stroke">瀏覽</text>
+  <path d="M710 325H806" fill="none" stroke="#095e5c" stroke-width="3" marker-end="url(#a)"/>
+  <text x="757" y="310" font-size="22" text-anchor="middle" fill="#095e5c" font-weight="700" stroke="#fff" stroke-width="8" paint-order="stroke">讀取</text>
+  <path d="M1090 325H1272" fill="none" stroke="#095e5c" stroke-width="3" marker-end="url(#a)"/>
+  <text x="1185" y="310" font-size="22" text-anchor="middle" fill="#095e5c" font-weight="700" stroke="#fff" stroke-width="8" paint-order="stroke">唯讀帳號</text>
+  <path d="M950 410V476" fill="none" stroke="#095e5c" stroke-width="3" marker-end="url(#a)"/>
+  <text x="990" y="452" font-size="22" text-anchor="middle" fill="#095e5c" font-weight="700" stroke="#fff" stroke-width="8" paint-order="stroke">留言</text>
+  <path d="M810 555H304" fill="none" stroke="#095e5c" stroke-width="3" marker-end="url(#a)"/>
+  <text x="556" y="540" font-size="22" text-anchor="middle" fill="#095e5c" font-weight="700" stroke="#fff" stroke-width="8" paint-order="stroke">寄信</text>
+  <path d="M1090 555H1272" fill="none" stroke="#095e5c" stroke-width="3" marker-end="url(#a)"/>
+  <text x="1185" y="540" font-size="22" text-anchor="middle" fill="#095e5c" font-weight="700" stroke="#fff" stroke-width="8" paint-order="stroke">讀寫帳號</text>
+  <path d="M300 805H436" fill="none" stroke="#095e5c" stroke-width="3" marker-end="url(#a)"/>
+  <text x="356" y="790" font-size="22" text-anchor="middle" fill="#095e5c" font-weight="700" stroke="#fff" stroke-width="8" paint-order="stroke">登入</text>
+  <path d="M1090 805H1272" fill="none" stroke="#095e5c" stroke-width="3" marker-end="url(#a)"/>
+  <text x="1185" y="790" font-size="22" text-anchor="middle" fill="#095e5c" font-weight="700" stroke="#fff" stroke-width="8" paint-order="stroke">讀寫帳號</text>
+  <path d="M1395 480V414" fill="none" stroke="#095e5c" stroke-width="3" marker-end="url(#a)"/>
+</svg>
