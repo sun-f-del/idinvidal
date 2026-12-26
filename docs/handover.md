@@ -1,6 +1,11 @@
 # 接手說明
 
-給在新電腦上接續開發的人。環境安裝與日常指令見 [README](../README.md)，上線見 [IIS 部署說明](../deploy/README.md)。本文記錄程式碼看不出來的設計決定、目前進度與待辦。
+給在新電腦上接續開發的人。環境安裝與日常指令見 [README](../README.md)，上線見 [IIS 部署說明](../deploy/README.md)。本文記錄設計決定、目前進度與待辦。
+
+完整設計另見：
+
+- [前台設計](frontend-design.md)：頁面、版面、顏色、元件、SEO 與無障礙。
+- [後端設計](backend-design.md)：架構、資料表、API、後台、權限與主要流程。
 
 更新日期：2026-12-26
 
@@ -32,7 +37,7 @@ git switch feature/audit-log-and-frontend
 
 ## 設計規格
 
-樣式集中在 `idinvidal.Client/src/styles.scss`，各頁只放自己的版面。
+以下是最常用的規則，完整內容見[前台設計](frontend-design.md)。樣式集中在 `idinvidal.Client/src/styles.scss`，各頁只放自己的版面。
 
 | 項目 | 規則 |
 |---|---|

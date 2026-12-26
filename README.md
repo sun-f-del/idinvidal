@@ -9,7 +9,7 @@
 | `idinvidal.Tests` | 後端測試 |
 | `database` | 建表腳本 `schema.sql`、示範資料、唯讀登入設定 |
 | `deploy` | 發佈、備份與還原測試腳本，以及 [IIS 部署說明](deploy/README.md) |
-| `docs` | [接手說明](docs/handover.md)、分享圖與架構圖原始檔 |
+| `docs` | [接手說明](docs/handover.md)、[前台設計](docs/frontend-design.md)、[後端設計](docs/backend-design.md)、分享圖與架構圖原始檔 |
 | `labs` | [SQL Server 效能實驗](labs/sql-performance/README.md)，與履歷系統各自獨立 |
 | `tools` | PDF 字型處理工具 |
 
