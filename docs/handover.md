@@ -11,12 +11,11 @@
 
 ## 在新電腦開始
 
-最新內容在 `feature/audit-log-and-frontend`，`main` 是較舊的版本。
+最新內容在 `main`。
 
 ```
 git clone https://github.com/sun-f-del/idinvidal.git
 cd idinvidal
-git switch feature/audit-log-and-frontend
 ```
 
 接著依 README 的「開發啟動」安裝。資料庫由 Migration 從頭建立，唯讀登入與管理者帳號也要在新電腦重新建立。
@@ -92,7 +91,7 @@ git switch feature/audit-log-and-frontend
 1. **在本機 SQL Server 執行完整的後端測試**。圖片處理、頁面標題、壓縮與技能顯示完成後，只跑過不需要資料庫的測試；`EvidenceTests` 與 `PdfTests` 已依新行為修改，但還沒執行過。
 2. 實際登入後台上傳圖片、公開專案，並檢查前台。
 3. 填入真實履歷內容，先準備 2 到 3 個工作專案。
-4. 測試通過後，將 `feature/audit-log-and-frontend` 合併到 `main`。
+4. 完整測試通過後再部署。`main` 已包含所有修改，但合併時還沒執行第 1 項。
 5. 需要更新資料庫的項目，建議合併成一次 Migration：
    - 新增「適合情境、工作方式、不適合的範圍」三種內容。
    - 在公開檢視加入更新時間，讓 `sitemap.xml` 提供 `lastmod`。
