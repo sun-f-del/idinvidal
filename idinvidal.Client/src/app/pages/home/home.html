@@ -30,7 +30,14 @@
     </div>
     @if (hero) {
       <a class="proof" [routerLink]="['/projects', hero.slug]">
-        <img class="screen" [src]="hero.thumbnailUrl" alt="" fetchpriority="high" />
+        <img
+          class="screen"
+          [attr.srcset]="srcset(hero.thumbnailUrl!)"
+          sizes="(max-width: 48rem) 100vw, 30rem"
+          [src]="hero.thumbnailUrl"
+          alt=""
+          fetchpriority="high"
+        />
         <span>代表專案：{{ hero.title }}</span>
       </a>
     }
@@ -73,7 +80,14 @@
               @let image = project === hero ? null : project.thumbnailUrl;
               <article class="card" [class.lead-card]="project === hero" [class.with-screen]="image">
                 @if (image) {
-                  <img class="screen" [src]="image" alt="" loading="lazy" />
+                  <img
+                    class="screen"
+                    [attr.srcset]="srcset(image)"
+                    sizes="(max-width: 48rem) 100vw, 30rem"
+                    [src]="image"
+                    alt=""
+                    loading="lazy"
+                  />
                 }
                 <div>
                   <h3><a [routerLink]="['/projects', project.slug]">{{ project.title }}</a></h3>

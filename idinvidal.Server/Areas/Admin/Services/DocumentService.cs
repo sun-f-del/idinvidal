@@ -58,11 +58,26 @@ public class DocumentService(AppDbContext db, ContentSaver saver, UploadStore fi
             return rejected;
         }
 
+        long size;
+        if (kind.IsImage)
+        {
+            await using var source = form.File.OpenReadStream();
+            if (ImageProcessor.Process(source) is not { } image)
+            {
+                return Reject(ImageProcessor.RejectedMessage);
+            }
+            _newFile = await files.SaveAsync(image);
+            (kind, size) = (FileKind.WebP, image.Full.Length);
+        }
+        else
+        {
+            _newFile = await files.SaveAsync(form.File, kind);
+            size = form.File.Length;
+        }
         _replacedFile = entity.HasFile ? entity.StoredName : null;
-        _newFile = await files.SaveAsync(form.File, kind);
-        // 副檔名以實際內容為準
+        // 副檔名以儲存的格式為準
         var name = Path.GetFileNameWithoutExtension(Path.GetFileName(form.File.FileName));
-        entity.AttachFile((name.Length > 150 ? name[..150] : name) + kind.Extension, _newFile, kind.ContentType, form.File.Length);
+        entity.AttachFile((name.Length > 150 ? name[..150] : name) + kind.Extension, _newFile, kind.ContentType, size);
         return SaveResult.Success;
     }
 

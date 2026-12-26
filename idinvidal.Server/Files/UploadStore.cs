@@ -1,6 +1,11 @@
 namespace idinvidal.Server.Files;
 
-public record FileKind(string Extension, string ContentType);
+public record FileKind(string Extension, string ContentType)
+{
+    public static readonly FileKind WebP = new(".webp", "image/webp");
+
+    public bool IsImage => ContentType.StartsWith("image/");
+}
 
 /// <summary>
 /// 上傳檔案的儲存。檔案放在網站目錄之外，檔名由系統產生，
@@ -41,7 +46,7 @@ public class UploadStore(AppStorage storage)
         }
         if (h.StartsWith("RIFF"u8) && h[8..].StartsWith("WEBP"u8))
         {
-            return new(".webp", "image/webp");
+            return FileKind.WebP;
         }
         return null;
     }
@@ -55,10 +60,49 @@ public class UploadStore(AppStorage storage)
         return storedName;
     }
 
+    /// <summary>儲存原尺寸與小圖。小圖的檔名由原尺寸的檔名推得，不需記錄在資料庫。</summary>
+    public async Task<string> SaveAsync(ProcessedImage image)
+    {
+        Directory.CreateDirectory(_root);
+        var storedName = $"{Guid.NewGuid():N}{FileKind.WebP.Extension}";
+        try
+        {
+            await File.WriteAllBytesAsync(PathOf(storedName), image.Full);
+            foreach (var (width, content) in image.Smaller)
+            {
+                await File.WriteAllBytesAsync(SmallerPathOf(storedName, width), content);
+            }
+        }
+        catch
+        {
+            Delete(storedName);
+            throw;
+        }
+        return storedName;
+    }
+
+    /// <summary>尋找小圖，格式一律為 WebP。</summary>
+    /// <returns>不提供這個寬度、原圖較窄，或檔案在加入此功能前上傳時為 null。</returns>
+    public string? FindSmaller(string storedName, int width) =>
+        ImageProcessor.SmallerWidths.Contains(width) && File.Exists(SmallerPathOf(storedName, width))
+            ? SmallerPathOf(storedName, width)
+            : null;
+
     /// <returns>檔案不存在時為 null。</returns>
     public string? Find(string storedName) => File.Exists(PathOf(storedName)) ? PathOf(storedName) : null;
 
-    public void Delete(string storedName) => File.Delete(PathOf(storedName));
+    /// <summary>刪除檔案與它的小圖。</summary>
+    public void Delete(string storedName)
+    {
+        File.Delete(PathOf(storedName));
+        foreach (var width in ImageProcessor.SmallerWidths)
+        {
+            File.Delete(SmallerPathOf(storedName, width));
+        }
+    }
+
+    private string SmallerPathOf(string storedName, int width) =>
+        PathOf($"{Path.GetFileNameWithoutExtension(storedName)}-{width}{FileKind.WebP.Extension}");
 
     private string PathOf(string storedName) => Path.Combine(_root, Path.GetFileName(storedName));
 }

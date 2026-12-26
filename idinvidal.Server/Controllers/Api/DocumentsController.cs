@@ -10,9 +10,10 @@ namespace idinvidal.Server.Controllers.Api;
 [Route("api/documents")]
 public class DocumentsController(PublicDbContext db, UploadStore files, ILogger<DocumentsController> logger) : ControllerBase
 {
+    /// <param name="width">圖片的寬度，可用 800 或 1280。沒有這個尺寸時傳回原圖。</param>
     [HttpGet("{id:int}")]
     [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
-    public async Task<IActionResult> Get(int id, CancellationToken cancellationToken)
+    public async Task<IActionResult> Get(int id, int? width, CancellationToken cancellationToken)
     {
         if (await db.ProjectDocuments.SingleOrDefaultAsync(x => x.Id == id, cancellationToken) is not { } document)
         {
@@ -28,6 +29,8 @@ public class DocumentsController(PublicDbContext db, UploadStore files, ILogger<
         var disposition = new Microsoft.Net.Http.Headers.ContentDispositionHeaderValue("inline");
         disposition.SetHttpFileName(document.FileName);
         Response.Headers.ContentDisposition = disposition.ToString();
-        return PhysicalFile(path, document.ContentType, enableRangeProcessing: true);
+        return width is { } requested && files.FindSmaller(document.StoredName, requested) is { } smaller
+            ? PhysicalFile(smaller, FileKind.WebP.ContentType)
+            : PhysicalFile(path, document.ContentType, enableRangeProcessing: true);
     }
 }

@@ -6,6 +6,7 @@ import { Highlight, HighlightType, Profile, ProjectSummary, Skill, SkillCategory
 import { SeoService } from '../../core/seo.service';
 import { SITE_NAME } from '../../core/site';
 import { CvDownload } from '../../shared/cv-download';
+import { srcsetOf } from '../../shared/image-sizes';
 import { LoadMessage } from '../../shared/load-message';
 
 @Component({
@@ -24,6 +25,7 @@ export class Home {
     { type: 'Strength', title: '優點' },
   ];
 
+  protected readonly srcset = srcsetOf;
   protected readonly state = loadContent({
     key: 'profile',
     request: () => this.content.getProfile(),

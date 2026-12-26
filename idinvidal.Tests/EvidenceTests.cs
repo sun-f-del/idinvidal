@@ -8,7 +8,7 @@ namespace idinvidal.Tests;
 
 public class EvidenceTests(DatabaseFixture fixture) : IClassFixture<DatabaseFixture>, IAsyncLifetime
 {
-    private static readonly byte[] Png = [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 1, 2, 3, 4, 5];
+    private static readonly byte[] Png = TestImage.Create(1000, 500);
 
     private readonly IdinvidalServerFactory _factory = new("Production", fixture.ConnectionString);
     private AdminClient _admin = null!;
@@ -31,15 +31,20 @@ public class EvidenceTests(DatabaseFixture fixture) : IClassFixture<DatabaseFixt
 
         await using var db = fixture.CreateContext();
         var document = await db.ProjectDocuments.AsNoTracking().SingleAsync(x => x.Title == "流程圖");
-        Assert.Equal("流程.png", document.FileName);
+        Assert.Equal("流程.webp", document.FileName);
         var url = $"/api/documents/{document.Id}";
         var visitor = new AdminClient(_factory).Http;
         Assert.Equal(HttpStatusCode.NotFound, (await visitor.GetAsync(url)).StatusCode);
 
         await PublishAsync("documents", document.Id, true);
         var file = await visitor.GetAsync(url);
-        Assert.Equal(Png, await file.Content.ReadAsByteArrayAsync());
-        Assert.Equal("image/png", file.Content.Headers.ContentType?.MediaType);
+        var full = await file.Content.ReadAsByteArrayAsync();
+        Assert.Equal((1000, 500), TestImage.SizeOf(full));
+        Assert.Equal(document.SizeBytes, full.Length);
+        Assert.Equal((800, 400), TestImage.SizeOf(await visitor.GetByteArrayAsync($"{url}?width=800")));
+        // 沒有這個尺寸時傳回原圖
+        Assert.Equal(full, await visitor.GetByteArrayAsync($"{url}?width=1280"));
+        Assert.Equal("image/webp", file.Content.Headers.ContentType?.MediaType);
         Assert.Equal("nosniff", file.Headers.GetValues("X-Content-Type-Options").Single());
         var project = await visitor.GetFromJsonAsync<JsonElement>("/api/projects/open");
         Assert.Contains(project.GetProperty("documents").EnumerateArray(), x => x.GetProperty("url").GetString() == url);
@@ -64,6 +69,8 @@ public class EvidenceTests(DatabaseFixture fixture) : IClassFixture<DatabaseFixt
         var projectId = await ProjectIdAsync("open");
         var html = await UploadAsync("/admin/documents/create", projectId, "x", [.. "<script>alert(1)</script>"u8], "a.png");
         Assert.Contains("只接受 PDF", WebUtility.HtmlDecode(await html.Content.ReadAsStringAsync()));
+        var broken = await UploadAsync("/admin/documents/create", projectId, "x", Png[..100], "a.png");
+        Assert.Contains("圖片已損壞", WebUtility.HtmlDecode(await broken.Content.ReadAsStringAsync()));
         var none = await UploadAsync("/admin/documents/create", projectId, "x", null, "");
         Assert.Contains("請選擇檔案", WebUtility.HtmlDecode(await none.Content.ReadAsStringAsync()));
         Assert.Empty(_factory.UploadedFiles());

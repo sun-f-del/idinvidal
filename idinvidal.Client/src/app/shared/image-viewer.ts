@@ -10,6 +10,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
+import { srcsetOf } from './image-sizes';
 
 export interface ViewerImage {
   url: string;
@@ -27,6 +28,8 @@ export interface ViewerImage {
           #thumbnail
           [attr.loading]="priority() ? 'eager' : 'lazy'"
           [attr.fetchpriority]="priority() ? 'high' : null"
+          [attr.srcset]="cover() ? srcset(url()) : null"
+          [attr.sizes]="cover() ? '(max-width: 48rem) 100vw, 42rem' : null"
           [src]="url()"
           [alt]="caption()"
           (load)="loaded.set(true)"
@@ -235,6 +238,8 @@ export interface ViewerImage {
   `,
 })
 export class ImageViewer {
+  // 只用於寬度由版面決定的圖片，否則較小的原圖會被放大
+  protected readonly srcset = srcsetOf;
   readonly url = input.required<string>();
   readonly caption = input.required<string>();
   readonly description = input<string | null>();

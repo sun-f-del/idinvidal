@@ -4,6 +4,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { ContentService } from '../../core/content.service';
 import { loadContent } from '../../core/load-content';
 import { SeoService } from '../../core/seo.service';
+import { srcsetOf } from '../../shared/image-sizes';
 import { LoadMessage } from '../../shared/load-message';
 import { PeriodPipe } from '../../shared/period.pipe';
 
@@ -49,6 +50,8 @@ import { PeriodPipe } from '../../shared/period.pipe';
                   class="screen"
                   [attr.loading]="first ? 'eager' : 'lazy'"
                   [attr.fetchpriority]="first ? 'high' : null"
+                  [attr.srcset]="srcset(url)"
+                  sizes="(max-width: 40rem) 100vw, 16rem"
                   [src]="url"
                   alt=""
                 />
@@ -138,6 +141,7 @@ import { PeriodPipe } from '../../shared/period.pipe';
   `,
 })
 export class Projects {
+  protected readonly srcset = srcsetOf;
   private readonly content = inject(ContentService);
   protected readonly state = loadContent({
     key: 'projects',
