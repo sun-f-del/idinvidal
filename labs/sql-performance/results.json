@@ -1,0 +1,392 @@
+{
+  "index": {
+    "measuredAt": "2026-12-26T16:59:33.6462176+08:00",
+    "before": {
+      "logicalReads": 16812,
+      "medianMs": 33.3265,
+      "samplesMs": [
+        45.0485,
+        33.3265,
+        28.519,
+        20.9357,
+        32.8594,
+        35.8266,
+        35.3474,
+        21.8047,
+        20.669,
+        22.1951,
+        31.2348,
+        36.0804,
+        36.7769,
+        33.4359,
+        35.7649
+      ],
+      "rows": 23,
+      "plan": [
+        {
+          "depth": 0,
+          "operator": "Sort",
+          "target": null,
+          "rows": 23,
+          "rowsRead": null
+        },
+        {
+          "depth": 1,
+          "operator": "Parallelism",
+          "target": null,
+          "rows": 23,
+          "rowsRead": null
+        },
+        {
+          "depth": 2,
+          "operator": "Clustered Index Scan",
+          "target": "PK_Orders",
+          "rows": 23,
+          "rowsRead": 1000000
+        }
+      ]
+    },
+    "after": {
+      "logicalReads": 3,
+      "medianMs": 0.2301,
+      "samplesMs": [
+        0.4383,
+        0.2301,
+        0.2157,
+        0.1961,
+        0.1688,
+        0.1709,
+        0.2452,
+        0.4606,
+        0.3479,
+        0.2617,
+        0.2307,
+        0.2325,
+        0.2253,
+        0.1814,
+        0.2021
+      ],
+      "rows": 23,
+      "plan": [
+        {
+          "depth": 0,
+          "operator": "Index Seek",
+          "target": "IX_Orders_Customer_Date",
+          "rows": 23,
+          "rowsRead": 23
+        }
+      ]
+    },
+    "sameResult": true
+  },
+  "index-cost": {
+    "measuredAt": "2026-12-26T16:59:55.8616671+08:00",
+    "before": {
+      "logicalReads": 5974,
+      "medianMs": 223.8473,
+      "samplesMs": [
+        155.9489,
+        278.5513,
+        252.7801,
+        160.5314,
+        233.2621,
+        176.079,
+        166.3853,
+        242.7145,
+        227.6045,
+        223.8473,
+        414.1202,
+        374.2639,
+        212.285,
+        208.3293,
+        200.5148
+      ],
+      "rows": 20000,
+      "plan": [
+        {
+          "depth": 0,
+          "operator": "Clustered Index Insert",
+          "target": "PK_Orders",
+          "rows": 20000,
+          "rowsRead": null
+        },
+        {
+          "depth": 1,
+          "operator": "Table Spool",
+          "target": null,
+          "rows": 20000,
+          "rowsRead": 20000
+        },
+        {
+          "depth": 2,
+          "operator": "Compute Scalar",
+          "target": null,
+          "rows": 20000,
+          "rowsRead": null
+        },
+        {
+          "depth": 3,
+          "operator": "Top",
+          "target": null,
+          "rows": 20000,
+          "rowsRead": null
+        },
+        {
+          "depth": 4,
+          "operator": "Clustered Index Scan",
+          "target": "PK_Orders",
+          "rows": 20000,
+          "rowsRead": 20000
+        }
+      ]
+    },
+    "after": {
+      "logicalReads": 69739,
+      "medianMs": 523.9185,
+      "samplesMs": [
+        377.1764,
+        253.6392,
+        522.5142,
+        521.7614,
+        236.937,
+        641.643,
+        523.9185,
+        543.5244,
+        494.8619,
+        332.8486,
+        892.2683,
+        633.7071,
+        700.2179,
+        602.1756,
+        934.2206
+      ],
+      "rows": 20000,
+      "plan": [
+        {
+          "depth": 0,
+          "operator": "Index Insert",
+          "target": "IX_Orders_Customer_Date",
+          "rows": 20000,
+          "rowsRead": null
+        },
+        {
+          "depth": 1,
+          "operator": "Sort",
+          "target": null,
+          "rows": 20000,
+          "rowsRead": null
+        },
+        {
+          "depth": 2,
+          "operator": "Clustered Index Insert",
+          "target": "PK_Orders",
+          "rows": 20000,
+          "rowsRead": null
+        },
+        {
+          "depth": 3,
+          "operator": "Table Spool",
+          "target": null,
+          "rows": 20000,
+          "rowsRead": 20000
+        },
+        {
+          "depth": 4,
+          "operator": "Compute Scalar",
+          "target": null,
+          "rows": 20000,
+          "rowsRead": null
+        },
+        {
+          "depth": 5,
+          "operator": "Top",
+          "target": null,
+          "rows": 20000,
+          "rowsRead": null
+        },
+        {
+          "depth": 6,
+          "operator": "Clustered Index Scan",
+          "target": "PK_Orders",
+          "rows": 20000,
+          "rowsRead": 20000
+        }
+      ]
+    },
+    "sameResult": true
+  },
+  "sargable": {
+    "measuredAt": "2026-12-26T17:00:04.5434228+08:00",
+    "before": {
+      "logicalReads": 3109,
+      "medianMs": 369.5057,
+      "samplesMs": [
+        365.4422,
+        481.2573,
+        637.8612,
+        584.0914,
+        383.8282,
+        326.9254,
+        352.5578,
+        352.1835,
+        343.7607,
+        499.0499,
+        303.8511,
+        369.5057,
+        425.2317,
+        383.3287,
+        356.1341
+      ],
+      "rows": 1,
+      "plan": [
+        {
+          "depth": 0,
+          "operator": "Compute Scalar",
+          "target": null,
+          "rows": null,
+          "rowsRead": null
+        },
+        {
+          "depth": 1,
+          "operator": "Stream Aggregate",
+          "target": null,
+          "rows": 1,
+          "rowsRead": null
+        },
+        {
+          "depth": 2,
+          "operator": "Index Scan",
+          "target": "IX_Orders_Date",
+          "rows": 27574,
+          "rowsRead": 1000000
+        }
+      ]
+    },
+    "after": {
+      "logicalReads": 89,
+      "medianMs": 13.5465,
+      "samplesMs": [
+        13.5073,
+        13.2429,
+        13.3285,
+        12.8468,
+        12.7637,
+        11.6122,
+        14.7094,
+        13.971,
+        13.5465,
+        11.8558,
+        16.4214,
+        15.4672,
+        15.4064,
+        16.2217,
+        14.8663
+      ],
+      "rows": 1,
+      "plan": [
+        {
+          "depth": 0,
+          "operator": "Compute Scalar",
+          "target": null,
+          "rows": null,
+          "rowsRead": null
+        },
+        {
+          "depth": 1,
+          "operator": "Stream Aggregate",
+          "target": null,
+          "rows": 1,
+          "rowsRead": null
+        },
+        {
+          "depth": 2,
+          "operator": "Index Seek",
+          "target": "IX_Orders_Date",
+          "rows": 27574,
+          "rowsRead": 27574
+        }
+      ]
+    },
+    "sameResult": true
+  },
+  "paging": {
+    "measuredAt": "2026-12-26T17:00:11.1933736+08:00",
+    "before": {
+      "logicalReads": 15032,
+      "medianMs": 313.4749,
+      "samplesMs": [
+        344.917,
+        238.3285,
+        372.8987,
+        313.4749,
+        308.4256,
+        277.2293,
+        196.9463,
+        299.8782,
+        325.7252,
+        425.5456,
+        294.8365,
+        285.4383,
+        333.9019,
+        382.8523,
+        343.4753
+      ],
+      "rows": 50,
+      "plan": [
+        {
+          "depth": 0,
+          "operator": "Top",
+          "target": null,
+          "rows": 50,
+          "rowsRead": null
+        },
+        {
+          "depth": 1,
+          "operator": "Clustered Index Scan",
+          "target": "PK_Orders",
+          "rows": 900050,
+          "rowsRead": 900050
+        }
+      ]
+    },
+    "after": {
+      "logicalReads": 4,
+      "medianMs": 0.4603,
+      "samplesMs": [
+        0.4892,
+        0.4699,
+        0.4449,
+        0.6019,
+        0.4867,
+        0.5044,
+        0.4541,
+        0.417,
+        0.4185,
+        0.5131,
+        0.4747,
+        0.4273,
+        0.4603,
+        0.4597,
+        0.4466
+      ],
+      "rows": 50,
+      "plan": [
+        {
+          "depth": 0,
+          "operator": "Top",
+          "target": null,
+          "rows": 50,
+          "rowsRead": null
+        },
+        {
+          "depth": 1,
+          "operator": "Clustered Index Seek",
+          "target": "PK_Orders",
+          "rows": 50,
+          "rowsRead": 50
+        }
+      ]
+    },
+    "sameResult": true
+  }
+}

@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SQL Server 查詢效能調校實驗</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>SQL Server 查詢效能調校實驗</h1>
+    <p>個人研究。以 100 萬筆模擬訂單，實際比較優化前後的讀取量、時間與執行計畫。</p>
+    <p id="environment" class="muted"></p>
+    <div class="actions">
+      <button id="create" hidden>建立實驗資料</button>
+      <button id="run-all" hidden>執行全部實驗</button>
+      <button id="delete" class="quiet" hidden>刪除實驗資料庫</button>
+    </div>
+    <p id="message" role="status"></p>
+  </header>
+  <main id="experiments"></main>
+  <footer class="muted">每種寫法先暖身一次，再執行 15 次取中位數，資料已在記憶體中，未包含磁碟讀取。邏輯讀取是讀取的資料頁數（每頁 8 KB），受電腦速度影響較小，以它為主要依據。</footer>
+  <script src="app.js"></script>
+</body>
+</html>

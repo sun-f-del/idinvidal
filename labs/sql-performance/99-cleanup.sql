@@ -1,0 +1,8 @@
+﻿-- 刪除實驗資料庫 SqlPerfLab，不影響其他資料庫。
+USE master;
+GO
+IF DB_ID(N'SqlPerfLab') IS NOT NULL
+BEGIN
+    ALTER DATABASE SqlPerfLab SET SINGLE_USER WITH ROLLBACK IMMEDIATE;
+    DROP DATABASE SqlPerfLab;
+END;
