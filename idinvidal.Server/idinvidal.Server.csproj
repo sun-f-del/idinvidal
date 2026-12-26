@@ -27,6 +27,11 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Content Remove="Areas\Admin\Import\resume-example.json" />
+    <EmbeddedResource Include="Areas\Admin\Import\resume-example.json" LogicalName="idinvidal.Server.Areas.Admin.Import.resume-example.json" />
+  </ItemGroup>
+
+  <ItemGroup>
     <None Update="Pdf\Fonts\*" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 

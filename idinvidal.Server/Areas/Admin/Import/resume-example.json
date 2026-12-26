@@ -1,0 +1,85 @@
+{
+  // 範例內容都是虛構的，請全部換成自己的資料。用不到的段落可以整段刪除。
+  // 匯入的內容一律先不公開。工程文件需要在後台上傳。
+  "profile": {
+    "fullName": "王小明",
+    "headline": "以 ASP.NET Core 與 SQL Server 開發內部系統的後端工程師",
+    "summary": "兩到四句：經驗範圍、擅長解決的問題、想找的工作。",
+    "location": "台北市",
+    "gitHubUrl": "https://github.com/your-account",
+    "linkedInUrl": null,
+    // Email 與電話不會公開
+    "email": "you@example.com",
+    "phone": null
+  },
+  "experiences": [
+    {
+      // 公司真實名稱不會公開，訪客看到的是 displayName
+      "companyName": "範例股份有限公司",
+      "displayName": "某醫療業公司",
+      "jobTitle": "後端工程師",
+      "startDate": "2021-03-01",
+      // 在職中請填 null
+      "endDate": null,
+      "summary": "負責的系統、使用者與你的職責。",
+      "achievements": ["做法與結果，只寫實際量測過的數字。"]
+    }
+  ],
+  "skillCategories": [
+    {
+      "name": "後端",
+      "skills": [
+        // level：Basic（了解）、Proficient（熟悉）、Expert（精通）
+        { "name": "ASP.NET Core", "level": "Proficient", "startedYear": 2021 },
+        { "name": "SQL Server", "level": "Proficient", "startedYear": null }
+      ]
+    }
+  ],
+  "projects": [
+    {
+      "title": "預約系統",
+      // 網址的一部分，只能使用小寫英文、數字和連字號
+      "slug": "clinic-booking",
+      // 客戶名稱不會公開
+      "clientName": null,
+      // 對應上方經歷的 companyName，沒有請填 null
+      "experience": "範例股份有限公司",
+      "role": "後端開發",
+      "summary": "一到兩句，說明給誰用、解決什麼事。",
+      "problem": "原本的情況與受影響的人。",
+      "solution": "你做的判斷與取捨。",
+      "result": "前後差異與量測方式。",
+      "startDate": "2023-01-01",
+      "endDate": "2023-08-31",
+      "repoUrl": null,
+      "demoUrl": null,
+      "videoUrl": null,
+      "isFeatured": true,
+      // name 必須出現在上方的 skillCategories
+      "skills": [{ "name": "SQL Server", "evidenceNote": "索引設計與交易控制" }],
+      "improvements": [
+        {
+          "title": "預約列表變快",
+          "recordedDate": "2023-06-01",
+          "problem": "發生了什麼、多久發生一次。",
+          "cause": "根本原因，以及如何確認。",
+          "action": "實際改了什麼。",
+          // 尚未驗證請填 null，填寫後才能公開
+          "verification": null
+        }
+      ]
+    }
+  ],
+  "highlights": [
+    // type：SuitableRole（適合的職位）、Value（能帶來的價值）、Strength（優點）
+    // project 對應上方專案的 slug
+    { "type": "Strength", "title": "重視驗證", "description": "用一件具體的事說明。", "project": "clinic-booking" }
+  ],
+  "educations": [
+    { "school": "範例大學", "major": "資訊管理系", "degree": "學士", "startDate": "2016-09-01", "endDate": "2020-06-30" }
+  ],
+  "certifications": [
+    { "name": "範例證照", "issuer": "發證單位", "issuedDate": "2022-05-01", "expiryDate": null, "credentialUrl": null }
+  ],
+  "languages": [{ "name": "英文", "level": "TOEIC 750" }]
+}
