@@ -43,8 +43,9 @@
    SQL Server Express 的 `Server` 是 `localhost\SQLEXPRESS`。
 6. **設定 HTTPS**：綁定憑證（可用 [win-acme](https://www.win-acme.com/) 申請免費憑證），並保留 80 埠，網站會自動轉到 HTTPS。
 7. **部署程式**（見下一節），然後在 `D:\idinvidal\site` 以可存取資料庫的系統管理員身分執行 `.\idinvidal.Server.exe set-admin` 建立後台帳號。
-8. **檢查**：`/health` 顯示 `Healthy`；登入 `/admin` 並設定 MFA；從 `/contact` 送出一則訊息，確認收到通知信。
-9. **設定備份**（見「備份與還原」）。
+8. **確認壓縮**：網站程式會自行壓縮文字內容，IIS 不需另外設定，WebP 圖片也不需新增 MIME 類型。`curl.exe -s -o NUL -D - -H "Accept-Encoding: br" https://example.com/` 的結果應包含 `Content-Encoding: br`。
+9. **檢查**：`/health` 顯示 `Healthy`；登入 `/admin` 並設定 MFA；從 `/contact` 送出一則訊息，確認收到通知信。
+10. **設定備份**（見「備份與還原」）。
 
 ## 部署新版本
 

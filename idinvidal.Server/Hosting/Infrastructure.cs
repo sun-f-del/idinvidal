@@ -1,11 +1,13 @@
+using System.IO.Compression;
 using idinvidal.Server.Files;
 using Microsoft.AspNetCore.DataProtection;
+using Microsoft.AspNetCore.ResponseCompression;
 using Serilog;
 using Serilog.Formatting.Compact;
 
 namespace idinvidal.Server.Hosting;
 
-/// <summary>日誌、金鑰保存與安全標頭。</summary>
+/// <summary>日誌、金鑰保存、壓縮與安全標頭。</summary>
 public static class Infrastructure
 {
     public static void AddInfrastructure(this WebApplicationBuilder builder)
@@ -32,7 +34,24 @@ public static class Infrastructure
         {
             protection.ProtectKeysWithDpapi(protectToLocalMachine: true);
         }
+
+        // 圖片與 PDF 本身已壓縮，不在預設的格式清單內
+        builder.Services.AddResponseCompression(options =>
+        {
+            options.EnableForHttps = true;
+            options.MimeTypes = [.. ResponseCompressionDefaults.MimeTypes, "image/svg+xml"];
+        });
+        builder.Services.Configure<BrotliCompressionProviderOptions>(options => options.Level = CompressionLevel.Optimal);
+        builder.Services.Configure<GzipCompressionProviderOptions>(options => options.Level = CompressionLevel.Optimal);
     }
+
+    /// <summary>
+    /// 壓縮公開網站的文字內容。後台不壓縮：頁面含有防偽權杖，
+    /// 在 HTTPS 下與使用者輸入一起壓縮時，可能從大小推測出內容（BREACH）。
+    /// </summary>
+    public static void UsePublicCompression(this WebApplication app) => app.UseWhen(
+        context => !context.Request.Path.StartsWithSegments("/admin"),
+        branch => branch.UseResponseCompression());
 
     public static void UseSecurityHeaders(this WebApplication app) => app.Use((context, next) =>
     {

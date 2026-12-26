@@ -102,6 +102,8 @@ if (isSetAdmin)
 
 app.UseSerilogRequestLogging();
 app.UseSecurityHeaders();
+// 必須在輸出快取與靜態檔案之前
+app.UsePublicCompression();
 
 if (!app.Environment.IsDevelopment())
 {
