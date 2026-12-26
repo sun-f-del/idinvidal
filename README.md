@@ -1,5 +1,7 @@
 # 個人履歷系統
 
+換電腦或第一次接手，請先看[接手說明](docs/handover.md)。
+
 | 資料夾 | 用途 |
 |---|---|
 | `idinvidal.Server` | .NET 10：公開 Web API（`Controllers/Api`）、管理後台 MVC（`Areas/Admin`）、EF Core（`Data`） |
@@ -7,6 +9,9 @@
 | `idinvidal.Tests` | 後端測試 |
 | `database` | 建表腳本 `schema.sql`、示範資料、唯讀登入設定 |
 | `deploy` | 發佈、備份與還原測試腳本，以及 [IIS 部署說明](deploy/README.md) |
+| `docs` | [接手說明](docs/handover.md)、分享圖與架構圖原始檔 |
+| `labs` | [SQL Server 效能實驗](labs/sql-performance/README.md)，與履歷系統各自獨立 |
+| `tools` | PDF 字型處理工具 |
 
 ## 開發啟動
 
@@ -69,6 +74,8 @@ dotnet run --project idinvidal.Server -- set-admin
 ## 上傳檔與日誌
 
 工程文件、登入金鑰與日誌存在 `Storage:Path`，開發時是 `idinvidal.Server/App_Data`（不會提交到 Git）。
+
+上傳的圖片會重新編碼為 WebP、移除拍攝地點等資訊，並產生小圖。
 
 ## 前台正式建置
 
