@@ -61,6 +61,7 @@ builder.Services.AddOutputCache(options =>
 });
 
 builder.Services.AddScoped<IPublicContentService, PublicContentService>();
+builder.Services.AddScoped<PageMetadata>();
 builder.Services.AddScoped<PublicCvPdfService>();
 builder.Services.AddScoped<CvPdfService>();
 builder.Services.AddSingleton<UploadStore>();

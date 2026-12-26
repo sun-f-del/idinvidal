@@ -110,6 +110,9 @@ public class PublicContentService(PublicDbContext db) : IPublicContentService
             screenshots[p.Id].FirstOrDefault(), [.. skills[p.Id]]));
     }
 
+    public Task<bool> ProjectExistsAsync(string slug, CancellationToken cancellationToken) =>
+        db.Projects.AnyAsync(p => p.Slug == slug, cancellationToken);
+
     public async Task<ProjectDetailDto?> GetProjectAsync(string slug, CancellationToken cancellationToken)
     {
         var project = await db.Projects.SingleOrDefaultAsync(p => p.Slug == slug, cancellationToken);

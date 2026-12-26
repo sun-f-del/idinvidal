@@ -18,7 +18,10 @@ export interface PageInfo {
 const MAX_DESCRIPTION = 155;
 const STRUCTURED_DATA_ID = 'structured-data';
 
-/** 設定每頁的標題、描述、canonical、社群分享資訊與結構化資料。 */
+/**
+ * 設定每頁的標題、描述、canonical、社群分享資訊與結構化資料。
+ * 後端 Hosting/PageMetadata.cs 使用相同的規則，修改時需一起調整。
+ */
 @Injectable({ providedIn: 'root' })
 export class SeoService {
   private readonly document = inject(DOCUMENT);

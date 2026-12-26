@@ -14,6 +14,9 @@ public interface IPublicContentService
 
     Task<IReadOnlyList<ProjectSummaryDto>> GetProjectsAsync(CancellationToken cancellationToken);
 
+    /// <summary>專案是否存在且已公開。</summary>
+    Task<bool> ProjectExistsAsync(string slug, CancellationToken cancellationToken);
+
     /// <returns>專案不存在或未公開時為 null。</returns>
     Task<ProjectDetailDto?> GetProjectAsync(string slug, CancellationToken cancellationToken);
 

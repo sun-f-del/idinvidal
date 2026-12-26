@@ -1,7 +1,6 @@
 using System.Text.RegularExpressions;
-using idinvidal.Server.Data;
 using idinvidal.Server.Files;
-using Microsoft.EntityFrameworkCore;
+using idinvidal.Server.Services;
 using Microsoft.Extensions.FileProviders;
 
 namespace idinvidal.Server.Hosting;
@@ -34,11 +33,12 @@ public static partial class ClientApp
                     HashedFile().IsMatch(context.File.Name) ? "public,max-age=31536000,immutable" : "public,max-age=3600",
             }));
 
-        app.MapFallback("{*path:nonfile}", (HttpContext context, PublicDbContext db, AppStorage storage) =>
-            ServePageAsync(context, db, storage, files));
+        app.MapFallback("{*path:nonfile}", (HttpContext context, IPublicContentService content, PageMetadata metadata, AppStorage storage) =>
+            ServePageAsync(context, content, metadata, storage, files));
     }
 
-    private static async Task ServePageAsync(HttpContext context, PublicDbContext db, AppStorage storage, PhysicalFileProvider files)
+    private static async Task ServePageAsync(
+        HttpContext context, IPublicContentService content, PageMetadata metadata, AppStorage storage, PhysicalFileProvider files)
     {
         var path = context.Request.Path.Value!.TrimEnd('/');
         if (!HttpMethods.IsGet(context.Request.Method) && !HttpMethods.IsHead(context.Request.Method)
@@ -49,20 +49,26 @@ public static partial class ClientApp
         }
 
         var page = files.GetFileInfo($"{path}/index.html");
-        var project = ProjectPath().Match(path);
+        var slug = ProjectPath().Match(path) is { Success: true } match ? match.Groups[1].Value : null;
         // 專案是否存在以資料庫為準：可能在建置後才新增或取消公開
-        var exists = project.Success
-            ? await db.Projects.AnyAsync(x => x.Slug == project.Groups[1].Value, context.RequestAborted)
-            : page.Exists;
+        var exists = slug is null ? page.Exists : await content.ProjectExistsAsync(slug, context.RequestAborted);
 
-        // 建置後內容有異動時，HTML 可能含有已撤下的內容，改由瀏覽器載入最新資料
+        // 建置後內容有異動時，HTML 可能含有已撤下的內容，改由瀏覽器載入最新資料，
+        // 標題與描述則在這裡填入，不執行 JavaScript 的搜尋引擎與社群網站才讀得到
         var isCurrent = page.Exists && !(storage.ContentChangedAt > page.LastModified.UtcDateTime);
 
         context.Response.StatusCode = exists ? StatusCodes.Status200OK : StatusCodes.Status404NotFound;
         context.Response.ContentType = "text/html; charset=utf-8";
         context.Response.Headers.CacheControl = "no-cache";
-        await context.Response.SendFileAsync(
-            exists && isCurrent ? page : files.GetFileInfo(EmptyPage), context.RequestAborted);
+        if (exists && isCurrent)
+        {
+            await context.Response.SendFileAsync(page, context.RequestAborted);
+            return;
+        }
+
+        var html = await File.ReadAllTextAsync(files.GetFileInfo(EmptyPage).PhysicalPath!, context.RequestAborted);
+        await context.Response.WriteAsync(
+            await metadata.FillAsync(html, path, slug, exists, context.RequestAborted), context.RequestAborted);
     }
 
     [GeneratedRegex(@"-[A-Z0-9]{8}\.(js|css)$")]
