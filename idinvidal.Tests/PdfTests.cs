@@ -30,7 +30,7 @@ public class PdfTests(DatabaseFixture fixture) : IClassFixture<DatabaseFixture>
         foreach (var expected in new[]
                  {
                      "王小明", "me@example.test", "工作經歷", "公開經歷", "2020/01", "至今", "代表專案", "公開專案",
-                     "後端", "C#（精通）", "公開學校", "公開證照", "公開語言",
+                     "後端", "C#（1 個專案）", "公開學校", "公開證照", "公開語言",
                      // 容易被抽取成部首碼位的字，會導致關鍵字搜尋失敗
                      "工", "力", "言",
                  })
@@ -81,7 +81,7 @@ public class PdfTests(DatabaseFixture fixture) : IClassFixture<DatabaseFixture>
         return ReadText(await response.Content.ReadAsByteArrayAsync());
     }
 
-    private static string ReadText(byte[] content)
+    internal static string ReadText(byte[] content)
     {
         using var pdf = PdfDocument.Open(content);
         return string.Join('\n', pdf.GetPages().Select(p => ContentOrderTextExtractor.GetText(p)));

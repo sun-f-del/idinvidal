@@ -29,7 +29,7 @@ public partial class PageMetadata(
         new Dictionary<string, (string, string)>(StringComparer.OrdinalIgnoreCase)
         {
             ["/experience"] = ("經歷", "歷年工作經歷、負責內容、具體成果與相關專案，以及學歷、證照與語言能力。"),
-            ["/skills"] = ("技能", "各項技能的熟悉程度，以及實際使用這些技能的專案。"),
+            ["/skills"] = ("技能", "各項技能用在哪些專案，以及從哪一年開始使用。"),
             ["/projects"] = ("專案", "參與過的專案：要解決的問題、採用的做法與成果。"),
             ["/contact"] = ("聯絡我", "透過表單留下訊息與聯絡方式。"),
         };

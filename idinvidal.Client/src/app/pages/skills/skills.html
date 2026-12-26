@@ -9,10 +9,9 @@
         @for (skill of category.skills; track skill.name) {
           <li>
             <h3 [id]="anchor(skill.name)" tabindex="-1">{{ skill.name }}</h3>
-            <p class="muted">
-              <span class="level" [class]="skill.level">{{ levels[skill.level] }}</span
-              >{{ skill.startedYear ? '，' + skill.startedYear + ' 年開始使用' : '' }}
-            </p>
+            @if (usage(skill); as text) {
+              <p class="muted">{{ text }}</p>
+            }
             @for (evidence of skill.evidence; track evidence.projectSlug) {
               <p>
                 <a [routerLink]="['/projects', evidence.projectSlug]">{{ evidence.projectTitle }}</a

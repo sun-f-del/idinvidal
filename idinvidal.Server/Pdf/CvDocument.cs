@@ -1,4 +1,5 @@
 using idinvidal.Server.Data.Entities;
+using idinvidal.Server.Dtos;
 using QuestPDF;
 using QuestPDF.Drawing;
 using QuestPDF.Fluent;
@@ -16,13 +17,6 @@ public class CvDocument(CvPdfData data) : IDocument
     private const string FontFamily = "Noto Sans TC";
     private const string Accent = "#095E5C";
     private const string Muted = "#595959";
-
-    private static readonly Dictionary<SkillLevel, string> Levels = new()
-    {
-        [SkillLevel.Expert] = "精通",
-        [SkillLevel.Proficient] = "熟悉",
-        [SkillLevel.Basic] = "了解",
-    };
 
     /// <summary>啟動時呼叫一次：設定授權並載入隨程式散布的字型，不依賴伺服器安裝的字型。</summary>
     public static void Initialize()
@@ -116,7 +110,11 @@ public class CvDocument(CvPdfData data) : IDocument
 
     private void Skills(ColumnDescriptor column) =>
         Section(column, "技能", [.. data.Skills.Select(x => (Action<IContainer>)(c =>
-            Labelled(c, x.Name, string.Join("、", x.Skills.Select(s => $"{s.Name}（{Levels[s.Level]}）")))))]);
+            Labelled(c, x.Name, string.Join("、", x.Skills.Select(SkillText)))))]);
+
+    /// <summary>與前台技能頁相同，以使用過的專案數說明，不顯示自評等級。</summary>
+    private static string SkillText(SkillDto skill) =>
+        skill.Evidence.Count > 0 ? $"{skill.Name}（{skill.Evidence.Count} 個專案）" : skill.Name;
 
     private void Qualifications(ColumnDescriptor column)
     {
