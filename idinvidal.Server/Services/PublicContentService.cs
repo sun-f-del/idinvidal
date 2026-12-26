@@ -1,4 +1,5 @@
 using idinvidal.Server.Data;
+using idinvidal.Server.Data.Entities;
 using idinvidal.Server.Dtos;
 using Microsoft.EntityFrameworkCore;
 
@@ -7,6 +8,8 @@ namespace idinvidal.Server.Services;
 /// <remarks>只能使用 PublicDbContext，確保讀不到未公開的資料。</remarks>
 public class PublicContentService(PublicDbContext db) : IPublicContentService
 {
+    private const string DocumentPath = "/api/documents/";
+
     public async Task<ProfileDto?> GetProfileAsync(CancellationToken cancellationToken)
     {
         var profile = await db.Profiles.SingleOrDefaultAsync(cancellationToken);
@@ -95,8 +98,16 @@ public class PublicContentService(PublicDbContext db) : IPublicContentService
             .ToListAsync(cancellationToken))
             .ToLookup(x => x.ProjectId, x => x.Name);
 
+        var screenshots = (await db.ProjectDocuments
+                .Where(x => x.Kind == DocumentKind.Screenshot)
+                .OrderBy(x => x.SortOrder).ThenBy(x => x.Id)
+                .Select(x => new { x.ProjectId, x.Id })
+                .ToListAsync(cancellationToken))
+            .ToLookup(x => x.ProjectId, x => DocumentPath + x.Id);
+
         return projects.ConvertAll(p => new ProjectSummaryDto(
-            p.Slug, p.Title, p.Role, p.Summary, p.StartDate, p.EndDate, p.IsFeatured, [.. skills[p.Id]]));
+            p.Slug, p.Title, p.Role, p.Summary, p.StartDate, p.EndDate, p.IsFeatured,
+            screenshots[p.Id].FirstOrDefault(), [.. skills[p.Id]]));
     }
 
     public async Task<ProjectDetailDto?> GetProjectAsync(string slug, CancellationToken cancellationToken)
@@ -125,13 +136,13 @@ public class PublicContentService(PublicDbContext db) : IPublicContentService
             .Where(x => x.ProjectId == project.Id)
             .OrderBy(x => x.Kind).ThenBy(x => x.SortOrder).ThenBy(x => x.Id)
             .Select(x => new DocumentDto(
-                x.Title, x.Kind, "/api/documents/" + x.Id, x.ContentType.StartsWith("image/"), x.SizeBytes))
+                x.Title, x.Description, x.Kind, DocumentPath + x.Id, x.ContentType.StartsWith("image/"), x.SizeBytes))
             .ToListAsync(cancellationToken);
 
         return new ProjectDetailDto(
             project.Slug, project.Title, project.Role, project.Summary,
             project.Problem, project.Solution, project.Result,
-            project.StartDate, project.EndDate, project.RepoUrl, project.DemoUrl,
+            project.StartDate, project.EndDate, project.RepoUrl, project.DemoUrl, project.VideoUrl,
             skills, improvements, documents);
     }
 

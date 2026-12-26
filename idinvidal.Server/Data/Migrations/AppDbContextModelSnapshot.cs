@@ -850,6 +850,10 @@ namespace idinvidal.Server.Data.Migrations
                         .HasPrecision(0)
                         .HasColumnType("datetime2(0)");
 
+                    b.Property<string>("VideoUrl")
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
                     b.HasKey("Id");
 
                     b.HasIndex("ExperienceId");
@@ -880,6 +884,10 @@ namespace idinvidal.Server.Data.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasPrecision(0)
                         .HasColumnType("datetime2(0)");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
 
                     b.Property<string>("FileName")
                         .IsRequired()
@@ -928,7 +936,7 @@ namespace idinvidal.Server.Data.Migrations
 
                     b.ToTable("ProjectDocument", null, t =>
                         {
-                            t.HasCheckConstraint("CK_ProjectDocument_Kind", "[Kind] IN (1, 2, 3, 4)");
+                            t.HasCheckConstraint("CK_ProjectDocument_Kind", "[Kind] IN (1, 2, 3, 4, 5)");
                         });
                 });
 

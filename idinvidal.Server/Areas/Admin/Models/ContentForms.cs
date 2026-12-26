@@ -178,6 +178,9 @@ public class ProjectForm : PeriodForm
     [Display(Name = "展示網址"), StringLength(300, ErrorMessage = MaxLength), RegularExpression(HttpUrlPattern, ErrorMessage = HttpUrl)]
     public string? DemoUrl { get; set; }
 
+    [Display(Name = "影片網址"), StringLength(300, ErrorMessage = MaxLength), RegularExpression(HttpUrlPattern, ErrorMessage = HttpUrl)]
+    public string? VideoUrl { get; set; }
+
     [Display(Name = "精選（列表優先顯示）")]
     public bool IsFeatured { get; set; }
 

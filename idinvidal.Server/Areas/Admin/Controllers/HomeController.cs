@@ -33,7 +33,7 @@ public class HomeController(AppDbContext db, PublishChecker checker, Completenes
             await checker.CheckAllAsync(cancellationToken),
             await completeness.CheckAsync(cancellationToken)));
 
-        async Task<DraftCount> CountAsync<T>(string controller, string label, IQueryable<T> items) where T : class, IPublishable =>
+        async Task<DraftCount> CountAsync<T>(string controller, string label, IQueryable<T> items) where T : PublishableEntity =>
             new(controller, label, await items.CountAsync(x => !x.IsPublished, cancellationToken));
     }
 }

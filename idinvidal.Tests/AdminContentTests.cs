@@ -62,6 +62,7 @@ public class AdminContentTests(DatabaseFixture fixture) : IClassFixture<Database
         fields["Skills[0].SkillId"] = skillId;
         fields["Skills[0].Selected"] = "true";
         fields["Skills[0].EvidenceNote"] = "使用說明";
+        fields["VideoUrl"] = "https://video.example/1";
         var projectId = await CreateAsync("projects", fields);
 
         // 新增後預設不公開；先查一次列表，讓結果進入快取
@@ -69,6 +70,8 @@ public class AdminContentTests(DatabaseFixture fixture) : IClassFixture<Database
 
         await _admin.PostAsync($"/admin/projects/setpublished/{projectId}", new() { ["isPublished"] = "true" }, "/admin/projects");
         Assert.Contains("流程專案", await PublicTitlesAsync());
+        var detail = await _admin.Http.GetFromJsonAsync<JsonElement>("/api/projects/flow");
+        Assert.Equal("https://video.example/1", detail.GetProperty("videoUrl").GetString());
 
         // 修改標題並取消技能
         var editUrl = $"/admin/projects/edit/{projectId}";

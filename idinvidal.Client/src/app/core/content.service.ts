@@ -1,5 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
+import { ReplaySubject, share, timer } from 'rxjs';
 import { CV_URL } from './site';
 import { ContactRequest, Experience, Profile, ProjectDetail, ProjectSummary, Qualifications, SkillCategory } from './models';
 
@@ -7,8 +8,13 @@ import { ContactRequest, Experience, Profile, ProjectDetail, ProjectSummary, Qua
 export class ContentService {
   private readonly http = inject(HttpClient);
 
+  /** 網站標題與首頁會先後使用，5 秒內共用同一次結果。失敗時不保留。 */
+  private readonly profile = this.http
+    .get<Profile>('/api/profile')
+    .pipe(share({ connector: () => new ReplaySubject(1), resetOnComplete: () => timer(5000) }));
+
   getProfile() {
-    return this.http.get<Profile>('/api/profile');
+    return this.profile;
   }
 
   getExperiences() {

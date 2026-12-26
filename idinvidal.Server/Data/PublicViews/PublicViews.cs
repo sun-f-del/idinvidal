@@ -62,6 +62,7 @@ public class PublicProject
     public bool IsFeatured { get; init; }
     public string? RepoUrl { get; init; }
     public string? DemoUrl { get; init; }
+    public string? VideoUrl { get; init; }
 
     /// <summary>所屬經歷未公開時為 null。</summary>
     public int? ExperienceId { get; init; }
@@ -121,6 +122,7 @@ public class PublicProjectDocument
     public int Id { get; init; }
     public int ProjectId { get; init; }
     public required string Title { get; init; }
+    public string? Description { get; init; }
     public DocumentKind Kind { get; init; }
     public required string FileName { get; init; }
 

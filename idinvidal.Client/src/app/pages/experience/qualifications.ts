@@ -1,6 +1,6 @@
-import { Component, inject } from '@angular/core';
-import { ContentService } from '../../core/content.service';
-import { loadContent } from '../../core/load-content';
+import { Component, input } from '@angular/core';
+import { LoadState } from '../../core/load-content';
+import { Qualifications as Data } from '../../core/models';
 import { LoadMessage } from '../../shared/load-message';
 import { MonthPipe, PeriodPipe } from '../../shared/period.pipe';
 
@@ -11,9 +11,5 @@ import { MonthPipe, PeriodPipe } from '../../shared/period.pipe';
   templateUrl: './qualifications.html',
 })
 export class Qualifications {
-  private readonly content = inject(ContentService);
-  protected readonly state = loadContent({
-    key: 'qualifications',
-    request: () => this.content.getQualifications(),
-  });
+  readonly state = input.required<LoadState<Data>>();
 }

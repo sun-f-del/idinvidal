@@ -11,7 +11,7 @@ public class SkillCategory : EntityBase
     public List<Skill> Skills { get; } = [];
 }
 
-public class Skill : EntityBase, IPublishable
+public class Skill : PublishableEntity
 {
     public int CategoryId { get; set; }
     public SkillCategory Category { get; set; } = null!;
@@ -23,7 +23,6 @@ public class Skill : EntityBase, IPublishable
     public short? StartedYear { get; set; }
 
     public int SortOrder { get; set; }
-    public bool IsPublished { get; set; }
 
     public List<ProjectSkill> ProjectSkills { get; } = [];
 }

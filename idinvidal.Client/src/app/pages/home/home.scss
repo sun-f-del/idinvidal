@@ -5,21 +5,170 @@
   font-size: max(0.5em, 1.0625rem);
 }
 
-.cv {
-  margin-bottom: 0.75rem;
+.hero {
+  display: grid;
+  gap: 1.5rem 2.5rem;
+  align-items: center;
+
+  > * {
+    min-width: 0;
+  }
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin: 1.5rem 0 1rem;
+
+  > .button {
+    min-width: 8rem;
+  }
+}
+
+// 手機底部已有實心的「聯絡我」，這裡改為外框，畫面上只有一個主要按鈕
+@media (max-width: 47.99rem) {
+  .actions > .button {
+    border-color: var(--accent);
+    background: none;
+    color: var(--accent);
+
+    @media (hover: hover) {
+      &:hover {
+        background: var(--surface-hover);
+      }
+    }
+
+    &:active {
+      background: var(--surface-pressed);
+    }
+  }
+}
+
+.proof {
+  display: block;
+
+  span {
+    display: block;
+    margin-top: 0.5rem;
+  }
+
+  @media (hover: hover) {
+    &:hover .screen {
+      border-color: var(--accent);
+    }
+  }
 }
 
 .highlights {
-  margin-top: 3rem;
+  margin-top: 2.5rem;
 
   h2 {
     margin: 0;
-    font-size: 1.0625rem;
+    font-size: 1.375rem;
+  }
+
+  // 左欄標題較大，改以基線對齊右欄
+  .entry {
+    align-items: baseline;
   }
 }
 
 .item + .item {
-  margin-top: 1.25rem;
+  margin-top: 1.5rem;
+}
+
+// 底色延伸到視窗兩側，內容仍對齊主欄
+.band {
+  margin-block: 1.5rem;
+  padding-block: 2.5rem;
+  background: var(--surface-hover);
+  box-shadow: 0 0 0 100vmax var(--surface-hover);
+  clip-path: inset(0 -100vmax);
+
+  + .entry {
+    border-top: 0;
+  }
+}
+
+.band-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 1.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.cards {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.card {
+  position: relative;
+  min-width: 0;
+  padding: 1rem;
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  background: var(--surface);
+
+  @media (hover: hover) {
+    &:hover {
+      border-color: var(--accent);
+    }
+  }
+
+  h3 {
+    font-size: 1.25rem;
+  }
+
+  // 整張卡片都可以點
+  h3 a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  > div > :last-child {
+    margin-bottom: 0;
+  }
+
+  .screen {
+    margin-bottom: 1rem;
+  }
+}
+
+@container (min-width: 48rem) {
+  .card {
+    padding: 1.5rem;
+  }
+
+  .hero.split {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .cards {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  // 無法成對時，第一張佔滿整列
+  .lead-card,
+  .card:first-child:nth-last-child(odd),
+  .lead-card + .card:nth-last-child(odd) {
+    grid-column: 1 / -1;
+  }
+
+  .lead-card + .card.with-screen:nth-last-child(odd) {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+    align-items: center;
+
+    .screen {
+      margin: 0;
+    }
+  }
 }
 
 .tags {
@@ -37,12 +186,19 @@
     gap: 0.5rem;
     min-height: 2.75rem;
     padding: 0.25rem 1rem;
-    border: 1px solid var(--accent);
+    border: 1px solid var(--rule);
     border-radius: 4px;
+    background: var(--surface-hover);
     text-decoration: none;
 
-    &:hover {
-      background: var(--surface-hover);
+    @media (hover: hover) {
+      &:hover {
+        border-color: var(--accent);
+      }
+    }
+
+    &:active {
+      background: var(--surface-pressed);
     }
   }
 

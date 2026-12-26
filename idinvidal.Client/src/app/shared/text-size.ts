@@ -49,8 +49,14 @@ const STORAGE_KEY = 'text-size';
       cursor: pointer;
     }
 
-    button:hover {
-      background: var(--surface-hover);
+    @media (hover: hover) {
+      button:hover {
+        background: var(--surface-hover);
+      }
+    }
+
+    button:active {
+      background: var(--surface-pressed);
     }
 
     button[aria-pressed='true'] {

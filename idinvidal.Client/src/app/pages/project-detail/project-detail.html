@@ -3,9 +3,24 @@
 @let s = state();
 @if (s.status === 'ready') {
   <h1>{{ s.data.title }}</h1>
-  <p class="muted">{{ s.data.role }}｜{{ s.data | period }}</p>
   <p class="lead text">{{ s.data.summary }}</p>
-  @if (s.data.repoUrl || s.data.demoUrl) {
+  <dl class="facts">
+    <div>
+      <dt>角色</dt>
+      <dd>{{ s.data.role }}</dd>
+    </div>
+    <div>
+      <dt>期間</dt>
+      <dd>{{ s.data | period }}</dd>
+    </div>
+    @if (s.data.skills.length) {
+      <div>
+        <dt>技術</dt>
+        <dd>{{ skillNames(s.data) }}</dd>
+      </div>
+    }
+  </dl>
+  @if (s.data.repoUrl || s.data.demoUrl || s.data.videoUrl) {
     <ul class="inline">
       @if (s.data.repoUrl; as url) {
         <li><a [href]="url" target="_blank" rel="noopener">原始碼</a></li>
@@ -13,31 +28,54 @@
       @if (s.data.demoUrl; as url) {
         <li><a [href]="url" target="_blank" rel="noopener">展示網站</a></li>
       }
+      @if (s.data.videoUrl; as url) {
+        <li><a [href]="url" target="_blank" rel="noopener">觀看操作影片</a></li>
+      }
     </ul>
+  }
+
+  <app-page-nav [sections]="sections(s.data)" />
+
+  <section class="result">
+    <h2 id="result" tabindex="-1">成果</h2>
+    <p class="text">{{ s.data.result }}</p>
+  </section>
+
+  @let screens = screenshots(s.data);
+  @if (screens.length) {
+    <section class="screens">
+      <h2 id="screens" tabindex="-1">系統畫面</h2>
+      <div class="grid">
+        @for (image of screens; track image.url) {
+          <app-image-viewer
+            cover
+            [priority]="$first"
+            [url]="image.url"
+            [caption]="image.caption"
+            [description]="image.description"
+            [group]="screens"
+          />
+        }
+      </div>
+    </section>
   }
 
   <div class="details">
     <section class="entry">
-      <h2>問題</h2>
+      <h2 id="problem" tabindex="-1">問題</h2>
       <div>
         <app-long-text label="問題" [text]="s.data.problem" />
       </div>
     </section>
     <section class="entry">
-      <h2>做法</h2>
+      <h2 id="solution" tabindex="-1">做法</h2>
       <div>
         <app-long-text label="做法" [text]="s.data.solution" />
       </div>
     </section>
-    <section class="entry">
-      <h2>成果</h2>
-      <div>
-        <p class="text">{{ s.data.result }}</p>
-      </div>
-    </section>
     @if (s.data.skills.length) {
       <section class="entry">
-        <h2>使用技能</h2>
+        <h2 id="skills" tabindex="-1">使用技能</h2>
         <div>
           <ul>
             @for (skill of s.data.skills; track skill.name) {
@@ -52,7 +90,7 @@
     }
     @if (s.data.improvements.length) {
       <section class="entry">
-        <h2>改進紀錄</h2>
+        <h2 id="improvements" tabindex="-1">改進紀錄</h2>
         <div>
           @for (item of s.data.improvements; track $index) {
             <details class="improvement box">
@@ -75,18 +113,22 @@
         </div>
       </section>
     }
-    @if (s.data.documents.length) {
+    @let files = documents(s.data);
+    @if (files.length) {
       <section class="entry">
-        <h2>工程文件</h2>
+        <h2 id="documents" tabindex="-1">工程文件</h2>
         <div>
-          @for (document of s.data.documents; track document.url) {
+          @for (document of files; track document.url) {
             @let caption = document.title + '（' + kindNames[document.kind] + '）';
             @if (document.isImage) {
-              <app-image-viewer [url]="document.url" [caption]="caption" />
+              <app-image-viewer [url]="document.url" [caption]="caption" [description]="document.description" />
             } @else {
               <p>
                 <a [href]="document.url" target="_blank" rel="noopener">{{ caption }}</a>
                 <span class="muted"> PDF，{{ size(document.sizeBytes) }}</span>
+                @if (document.description) {
+                  <br />{{ document.description }}
+                }
               </p>
             }
           }
@@ -94,6 +136,18 @@
       </section>
     }
   </div>
+
+  @let near = neighbors();
+  @if (near.previous || near.next) {
+    <nav class="neighbors" aria-label="其他專案">
+      @if (near.previous; as project) {
+        <a [routerLink]="['/projects', project.slug]"><span class="muted">上一個專案</span>{{ project.title }}</a>
+      }
+      @if (near.next; as project) {
+        <a class="next" [routerLink]="['/projects', project.slug]"><span class="muted">下一個專案</span>{{ project.title }}</a>
+      }
+    </nav>
+  }
 } @else {
   <h1>專案</h1>
   <app-load-message [status]="s.status" notFoundText="找不到這個專案。" />

@@ -6,8 +6,8 @@ import { ProjectSummary, SkillCategory } from '../../core/models';
 import { Home } from './home';
 
 describe('Home', () => {
-  const project = (slug: string, isFeatured: boolean): ProjectSummary => ({
-    slug, title: slug, role: '後端', summary: '摘要', startDate: '2024-01-01', endDate: null, isFeatured, skills: [],
+  const project = (slug: string, isFeatured: boolean, thumbnailUrl: string | null = null): ProjectSummary => ({
+    slug, title: slug, role: '後端', summary: '摘要', startDate: '2024-01-01', endDate: null, isFeatured, thumbnailUrl, skills: [],
   });
   const skills: SkillCategory[] = [
     {
@@ -34,15 +34,36 @@ describe('Home', () => {
 
   it('shows featured projects and only skills backed by a project', async () => {
     const { fixture, http, element } = setup();
-    http.expectOne('/api/projects').flush([project('chosen', true), project('other', false)]);
+    http.expectOne('/api/projects').flush([project('plain', true), project('chosen', true, '/api/documents/5'), project('second', true, '/api/documents/6'), project('other', false, '/api/documents/7')]);
     http.expectOne('/api/skills').flush(skills);
     await fixture.whenStable();
 
     expect(element.querySelector('a[href="/projects/chosen"]')).not.toBeNull();
     expect(element.querySelector('a[href="/projects/other"]')).toBeNull();
+    const hero = element.querySelector('.proof');
+    expect(hero?.getAttribute('href')).toBe('/projects/chosen');
+    expect(hero?.textContent).toContain('代表專案：chosen');
+    // 頁首已有的圖片，精選專案不重複
+    const images = (selector: string) =>
+      Array.from(element.querySelectorAll(`${selector} img`), (x) => x.getAttribute('src'));
+    expect(images('.proof')).toEqual(['/api/documents/5']);
+    expect(images('.cards')).toEqual(['/api/documents/6']);
+    const titles = Array.from(element.querySelectorAll('.card h3'), (x) => x.textContent);
+    expect(titles).toEqual(['chosen', 'plain', 'second']);
     const tags = Array.from(element.querySelectorAll('.tags a'));
-    expect(tags.map((a) => a.getAttribute('href'))).toEqual(['/skills#C#']);
+    expect(tags.map((a) => a.getAttribute('href'))).toEqual(['/projects?skill=C%23']);
     expect(tags[0].textContent).toContain('1 個專案');
+  });
+
+  it('shows only text at the top when no featured project has a screenshot', async () => {
+    const { fixture, http, element } = setup();
+    http.expectOne('/api/projects').flush([project('plain', true), project('other', false, '/api/documents/7')]);
+    http.expectOne('/api/skills').flush(skills);
+    await fixture.whenStable();
+
+    expect(element.querySelector('.proof')).toBeNull();
+    expect(element.querySelector('.hero')?.classList).not.toContain('split');
+    expect(element.querySelector('.card a')?.getAttribute('href')).toBe('/projects/plain');
   });
 
   it('keeps the profile when other content fails to load', async () => {

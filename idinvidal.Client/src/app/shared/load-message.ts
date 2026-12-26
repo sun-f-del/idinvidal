@@ -26,13 +26,13 @@ import { Component, input } from '@angular/core';
     /* 延遲出現，載入很快時不會閃一下 */
     .placeholder {
       max-width: 42rem;
-      padding-block: 1.25rem;
+      padding-block: 1.5rem;
       animation: appear 0.15s 0.2s backwards;
     }
 
     .skeleton {
       height: 1rem;
-      margin-bottom: 0.875rem;
+      margin-bottom: 0.75rem;
     }
 
     .skeleton:nth-of-type(3n + 1) {

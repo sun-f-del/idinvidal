@@ -78,6 +78,12 @@
         <input asp-for="DemoUrl" class="form-control" inputmode="url" placeholder="https://" />
         <span asp-validation-for="DemoUrl" class="text-danger"></span>
     </div>
+    <div class="col-lg-6 mb-3">
+        <label asp-for="VideoUrl" class="form-label"></label>
+        <input asp-for="VideoUrl" class="form-control" inputmode="url" placeholder="https://" aria-describedby="VideoUrl-hint" />
+        <div class="form-text" id="VideoUrl-hint">操作影片的連結，例如 YouTube。建議 1 到 2 分鐘。</div>
+        <span asp-validation-for="VideoUrl" class="text-danger"></span>
+    </div>
 </div>
 <fieldset class="mb-3">
     <legend class="fs-6">使用技能與證據</legend>

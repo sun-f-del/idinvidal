@@ -1,4 +1,5 @@
 using idinvidal.Server.Areas.Admin.Models;
+using idinvidal.Server.Areas.Admin.Services;
 using idinvidal.Server.Auditing;
 using idinvidal.Server.Caching;
 using idinvidal.Server.Contact;
@@ -63,7 +64,8 @@ builder.Services.AddScoped<IPublicContentService, PublicContentService>();
 builder.Services.AddScoped<PublicCvPdfService>();
 builder.Services.AddScoped<CvPdfService>();
 builder.Services.AddSingleton<UploadStore>();
-builder.Services.AddScoped<PublishChecker>();
+builder.Services.AddPublishChecks();
+builder.Services.AddContentServices();
 builder.Services.AddScoped<CompletenessChecker>();
 
 // 聯絡表單與通知信

@@ -1,7 +1,7 @@
 // 正式建置：從 API 取得內容寫入 HTML，並確認每一頁都有內容。
 // 用法：PRERENDER_API_URL 為可連線的後端，SITE_URL 為正式網址。
 import { execSync } from 'node:child_process';
-import { readFileSync, readdirSync } from 'node:fs';
+import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const fail = (message) => {
@@ -37,4 +37,16 @@ const incomplete = pages.filter((file) =>
 if (incomplete.length) {
   fail(`以下頁面沒有內容：${incomplete.join('、')}`);
 }
+// 後台內容異動後，伺服器改送 index.csr.html。社群網站不執行 JavaScript，因此先寫入分享圖
+const emptyPage = join(output, 'index.csr.html');
+const html = readFileSync(emptyPage, 'utf8');
+const withImage = html.replace(
+  '</head>',
+  `<meta property="og:image" content="${env.SITE_URL}/og-image.png"><meta name="twitter:card" content="summary_large_image"></head>`,
+);
+if (withImage === html) {
+  fail('無法在 index.csr.html 加入分享圖');
+}
+writeFileSync(emptyPage, withImage);
+
 console.log(`完成，共 ${pages.length} 頁都含有內容。`);

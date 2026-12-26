@@ -95,41 +95,59 @@ public sealed class DatabaseFixture : IAsyncLifetime
 
     private static IEnumerable<object> NewEvidence(Project project, string text, bool published) =>
     [
-        new ProjectDocument
-        {
-            Project = project, Title = text, Kind = DocumentKind.Diagram, FileName = text, StoredName = "x.png",
-            ContentType = "image/png", IsPublished = published,
-        },
+        NewDocument(project, text).With(published),
         new ImprovementRecord
         {
             Project = project, Title = text, Problem = text, Cause = text, Action = text, Verification = text,
-            RecordedDate = new DateOnly(2024, 1, 1), IsPublished = published,
-        },
+            RecordedDate = new DateOnly(2024, 1, 1),
+        }.With(published),
     ];
+
+    private static ProjectDocument NewDocument(Project project, string text)
+    {
+        var document = new ProjectDocument { Project = project, Title = text, Kind = DocumentKind.Diagram };
+        document.AttachFile(text, "x.png", "image/png", 0);
+        return document;
+    }
 
     private static IEnumerable<object> NewQualifications(string prefix, bool published) =>
     [
-        new Education { School = prefix + "學校", Major = prefix, StartDate = new DateOnly(2015, 9, 1), IsPublished = published },
-        new Certification { Name = prefix + "證照", Issuer = prefix, IssuedDate = new DateOnly(2022, 5, 1), IsPublished = published },
-        new LanguageSkill { Name = prefix + "語言", Level = prefix, IsPublished = published },
+        new Education { School = prefix + "學校", Major = prefix, StartDate = new DateOnly(2015, 9, 1) }.With(published),
+        new Certification { Name = prefix + "證照", Issuer = prefix, IssuedDate = new DateOnly(2022, 5, 1) }.With(published),
+        new LanguageSkill { Name = prefix + "語言", Level = prefix }.With(published),
     ];
 
-    private static Experience NewExperience(string text, bool published) => new()
+    private static Experience NewExperience(string text, bool published)
     {
-        CompanyName = Secret, DisplayName = text, JobTitle = text, Summary = text,
-        StartDate = new DateOnly(2020, 1, 1), IsPublished = published,
-        Achievements = { new ExperienceAchievement { Description = text } },
-    };
+        var experience = new Experience
+        {
+            CompanyName = Secret, DisplayName = text, JobTitle = text, Summary = text, StartDate = new DateOnly(2020, 1, 1),
+        };
+        experience.ReplaceAchievements([text]);
+        return experience.With(published);
+    }
 
-    private static Project NewProject(string slug, string text, bool published) => new()
+    private static Project NewProject(string slug, string text, bool published) => new Project
     {
         Slug = slug, Title = text, ClientName = Secret, Role = text, Summary = text, Problem = text,
-        Solution = text, Result = text, StartDate = new DateOnly(2021, 1, 1), IsPublished = published,
-    };
+        Solution = text, Result = text, StartDate = new DateOnly(2021, 1, 1),
+    }.With(published);
 
     private static Skill NewSkill(string name, SkillCategory category, bool published) =>
-        new() { Name = name, Category = category, Level = SkillLevel.Expert, IsPublished = published };
+        new Skill { Name = name, Category = category, Level = SkillLevel.Expert }.With(published);
 
     private static ProfileHighlight NewHighlight(string title, Project? project, bool published) =>
-        new() { Type = HighlightType.Strength, Title = title, Description = title, Project = project, IsPublished = published };
+        new ProfileHighlight { Type = HighlightType.Strength, Title = title, Description = title, Project = project }.With(published);
+}
+
+internal static class PublishableEntityExtensions
+{
+    public static T With<T>(this T entity, bool published) where T : PublishableEntity
+    {
+        if (published)
+        {
+            entity.Publish();
+        }
+        return entity;
+    }
 }

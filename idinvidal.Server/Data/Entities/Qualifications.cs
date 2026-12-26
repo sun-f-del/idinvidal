@@ -1,6 +1,6 @@
 namespace idinvidal.Server.Data.Entities;
 
-public class Education : EntityBase, IPublishable
+public class Education : PublishableEntity
 {
     public required string School { get; set; }
     public required string Major { get; set; }
@@ -14,10 +14,9 @@ public class Education : EntityBase, IPublishable
     public DateOnly? EndDate { get; set; }
 
     public int SortOrder { get; set; }
-    public bool IsPublished { get; set; }
 }
 
-public class Certification : EntityBase, IPublishable
+public class Certification : PublishableEntity
 {
     public required string Name { get; set; }
     public required string Issuer { get; set; }
@@ -30,10 +29,9 @@ public class Certification : EntityBase, IPublishable
     public string? CredentialUrl { get; set; }
 
     public int SortOrder { get; set; }
-    public bool IsPublished { get; set; }
 }
 
-public class LanguageSkill : EntityBase, IPublishable
+public class LanguageSkill : PublishableEntity
 {
     public required string Name { get; set; }
 
@@ -41,5 +39,4 @@ public class LanguageSkill : EntityBase, IPublishable
     public required string Level { get; set; }
 
     public int SortOrder { get; set; }
-    public bool IsPublished { get; set; }
 }

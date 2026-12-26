@@ -12,8 +12,10 @@ namespace idinvidal.Tests;
 /// <summary>不需要資料庫。</summary>
 public class DraftContentTests
 {
+    /// <summary>後台的編輯表單，不含匯入檔專用的類別。</summary>
     public static TheoryData<Type> Forms() =>
-        [.. typeof(ContentForm).Assembly.GetTypes().Where(x => x.IsSubclassOf(typeof(ContentForm)) && !x.IsAbstract)];
+        [.. typeof(ContentForm).Assembly.GetTypes()
+            .Where(x => x.IsSubclassOf(typeof(ContentForm)) && !x.IsAbstract && x.Namespace == typeof(ContentForm).Namespace)];
 
     [Theory]
     [MemberData(nameof(Forms))]
@@ -56,7 +58,7 @@ public class DraftContentTests
         });
 
         using var document = JsonDocument.Parse(json);
-        Assert.Equal(["IsPublished", "Kind", "ProjectId", "SortOrder", "Title"],
+        Assert.Equal(["Description", "IsPublished", "Kind", "ProjectId", "SortOrder", "Title"],
             document.RootElement.EnumerateObject().Select(x => x.Name).Order());
         // 中文保持可讀，方便在資料庫中查看
         Assert.Contains("流程圖", json);

@@ -4,7 +4,7 @@ using System.Text.Json.Serialization;
 namespace idinvidal.Server.Data.Entities;
 
 /// <summary>適合的職位、能帶來的價值與優點。</summary>
-public class ProfileHighlight : EntityBase, IPublishable
+public class ProfileHighlight : PublishableEntity
 {
     public HighlightType Type { get; set; }
     public required string Title { get; set; }
@@ -15,7 +15,6 @@ public class ProfileHighlight : EntityBase, IPublishable
     public Project? Project { get; set; }
 
     public int SortOrder { get; set; }
-    public bool IsPublished { get; set; }
 }
 
 [JsonConverter(typeof(JsonStringEnumConverter<HighlightType>))]

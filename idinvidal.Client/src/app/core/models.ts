@@ -62,6 +62,8 @@ export interface ProjectSummary {
   startDate: string;
   endDate: string | null;
   isFeatured: boolean;
+  /** 第一張系統畫面。 */
+  thumbnailUrl: string | null;
   skills: string[];
 }
 
@@ -77,6 +79,7 @@ export interface ProjectDetail {
   endDate: string | null;
   repoUrl: string | null;
   demoUrl: string | null;
+  videoUrl: string | null;
   skills: { name: string; note: string | null }[];
   improvements: Improvement[];
   documents: ProjectDocument[];
@@ -93,7 +96,8 @@ export interface Improvement {
 
 export interface ProjectDocument {
   title: string;
-  kind: 'Requirement' | 'Diagram' | 'TestEvidence' | 'Other';
+  description: string | null;
+  kind: 'Requirement' | 'Diagram' | 'TestEvidence' | 'Other' | 'Screenshot';
   url: string;
   isImage: boolean;
   sizeBytes: number;

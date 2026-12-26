@@ -1,5 +1,8 @@
-import { Component, signal } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { ContentService } from './core/content.service';
+import { loadContent } from './core/load-content';
+import { SeoService } from './core/seo.service';
 import { CvDownload } from './shared/cv-download';
 import { TextSize } from './shared/text-size';
 
@@ -11,6 +14,17 @@ import { TextSize } from './shared/text-size';
 })
 export class App {
   protected readonly menuOpen = signal(false);
+
+  constructor() {
+    const content = inject(ContentService);
+    const seo = inject(SeoService);
+    // 每一頁的標題都包含姓名與職稱。載入失敗時只顯示頁名
+    loadContent({
+      key: 'profile',
+      request: () => content.getProfile(),
+      onReady: (profile) => seo.setOwner(profile),
+    });
+  }
 
   protected closeMenu(toggle: HTMLElement): void {
     if (this.menuOpen()) {

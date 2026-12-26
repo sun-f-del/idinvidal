@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { forkJoin } from 'rxjs';
 import { ContentService } from '../../core/content.service';
@@ -6,21 +6,23 @@ import { loadContent } from '../../core/load-content';
 import { SeoService } from '../../core/seo.service';
 import { CvDownload } from '../../shared/cv-download';
 import { LoadMessage } from '../../shared/load-message';
+import { PageNav, PageSection } from '../../shared/page-nav';
 import { PeriodPipe } from '../../shared/period.pipe';
 import { Timeline } from '../../shared/timeline/timeline';
 import { Qualifications } from './qualifications';
 
 @Component({
   selector: 'app-experience',
-  imports: [CvDownload, LoadMessage, PeriodPipe, Qualifications, RouterLink, Timeline],
+  imports: [CvDownload, LoadMessage, PageNav, PeriodPipe, Qualifications, RouterLink, Timeline],
   template: `
     <h1>經歷</h1>
     <app-cv-download class="wide-only" />
+    <app-page-nav class="sections" [sections]="sections()" />
     @let s = state();
     @if (s.status === 'ready') {
       @if (s.data.experiences.length) {
         <app-timeline [experiences]="s.data.experiences" [projects]="s.data.projects" />
-        <h2>經歷說明</h2>
+        <h2 id="work" tabindex="-1">經歷說明</h2>
       }
       @for (item of s.data.experiences; track item.id) {
         <article class="entry">
@@ -52,7 +54,12 @@ import { Qualifications } from './qualifications';
     } @else {
       <app-load-message [status]="s.status" />
     }
-    <app-qualifications />
+    <app-qualifications [state]="qualifications()" />
+  `,
+  styles: `
+    .sections {
+      margin-top: 1rem;
+    }
   `,
 })
 export class Experience {
@@ -64,6 +71,23 @@ export class Experience {
         experiences: this.content.getExperiences(),
         projects: this.content.getProjects(),
       }),
+  });
+  protected readonly qualifications = loadContent({
+    key: 'qualifications',
+    request: () => this.content.getQualifications(),
+  });
+
+  /** 只列出有內容的段落。 */
+  protected readonly sections = computed<PageSection[]>(() => {
+    const work = this.state();
+    const other = this.qualifications();
+    const data = other.status === 'ready' ? other.data : undefined;
+    return [
+      { id: 'work', label: '經歷說明', count: work.status === 'ready' ? work.data.experiences.length : 0 },
+      { id: 'education', label: '學歷', count: data?.educations.length },
+      { id: 'certification', label: '證照', count: data?.certifications.length },
+      { id: 'language', label: '語言能力', count: data?.languages.length },
+    ].filter((x) => x.count);
   });
 
   constructor() {

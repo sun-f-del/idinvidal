@@ -79,7 +79,7 @@ public class CompletenessChecker(AppDbContext db)
         }
         return new Completeness(sections, missing);
 
-        async Task AddSectionAsync<T>(string controller, string label, IQueryable<T> items) where T : class, IPublishable
+        async Task AddSectionAsync<T>(string controller, string label, IQueryable<T> items) where T : PublishableEntity
         {
             var isDone = await items.AnyAsync(x => x.IsPublished, cancellationToken);
             sections.Add(new(controller, label, isDone));

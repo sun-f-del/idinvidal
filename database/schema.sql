@@ -808,3 +808,68 @@ END;
 COMMIT;
 GO
 
+BEGIN TRANSACTION;
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261225111338_AddScreenshotsAndVideo'
+)
+BEGIN
+    ALTER TABLE [ProjectDocument] DROP CONSTRAINT [CK_ProjectDocument_Kind];
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261225111338_AddScreenshotsAndVideo'
+)
+BEGIN
+    ALTER TABLE [ProjectDocument] ADD [Description] nvarchar(100) NULL;
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261225111338_AddScreenshotsAndVideo'
+)
+BEGIN
+    ALTER TABLE [Project] ADD [VideoUrl] nvarchar(300) NULL;
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261225111338_AddScreenshotsAndVideo'
+)
+BEGIN
+    EXEC(N'ALTER TABLE [ProjectDocument] ADD CONSTRAINT [CK_ProjectDocument_Kind] CHECK ([Kind] IN (1, 2, 3, 4, 5))');
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261225111338_AddScreenshotsAndVideo'
+)
+BEGIN
+    EXEC (N'ALTER VIEW pub.Project AS
+    SELECT p.Id, p.Slug, p.Title, p.Role, p.Summary, p.Problem, p.Solution, p.Result,
+           p.StartDate, p.EndDate, p.IsFeatured, p.RepoUrl, p.DemoUrl, p.VideoUrl,
+           e.Id AS ExperienceId, p.SortOrder
+    FROM dbo.Project AS p
+    LEFT JOIN dbo.Experience AS e ON e.Id = p.ExperienceId AND e.IsPublished = 1
+    WHERE p.IsPublished = 1');
+
+    EXEC (N'ALTER VIEW pub.ProjectDocument AS
+    SELECT d.Id, d.ProjectId, d.Title, d.Description, d.Kind, d.FileName, d.StoredName, d.ContentType, d.SizeBytes, d.SortOrder
+    FROM dbo.ProjectDocument AS d
+    INNER JOIN dbo.Project AS p ON p.Id = d.ProjectId
+    WHERE d.IsPublished = 1 AND p.IsPublished = 1');
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261225111338_AddScreenshotsAndVideo'
+)
+BEGIN
+    INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
+    VALUES (N'20261225111338_AddScreenshotsAndVideo', N'10.0.16');
+END;
+
+COMMIT;
+GO
+

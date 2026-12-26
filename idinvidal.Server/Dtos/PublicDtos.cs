@@ -33,6 +33,7 @@ public record SkillDto(string Name, SkillLevel Level, int? StartedYear, IReadOnl
 
 public record SkillEvidenceDto(string ProjectSlug, string ProjectTitle, string? Note);
 
+/// <param name="ThumbnailUrl">第一張系統畫面，沒有時為 null。</param>
 public record ProjectSummaryDto(
     string Slug,
     string Title,
@@ -41,6 +42,7 @@ public record ProjectSummaryDto(
     DateOnly StartDate,
     DateOnly? EndDate,
     bool IsFeatured,
+    string? ThumbnailUrl,
     IReadOnlyList<string> Skills);
 
 public record ProjectDetailDto(
@@ -55,6 +57,7 @@ public record ProjectDetailDto(
     DateOnly? EndDate,
     string? RepoUrl,
     string? DemoUrl,
+    string? VideoUrl,
     IReadOnlyList<ProjectSkillDto> Skills,
     IReadOnlyList<ImprovementDto> Improvements,
     IReadOnlyList<DocumentDto> Documents);
@@ -75,7 +78,8 @@ public record CertificationDto(string Name, string Issuer, DateOnly IssuedDate, 
 public record LanguageDto(string Name, string Level);
 
 /// <param name="Url">檔案網址，圖片可直接顯示。</param>
-public record DocumentDto(string Title, DocumentKind Kind, string Url, bool IsImage, long SizeBytes);
+public record DocumentDto(
+    string Title, string? Description, DocumentKind Kind, string Url, bool IsImage, long SizeBytes);
 
 public record ImprovementDto(
     string Title, DateOnly RecordedDate, string Problem, string Cause, string Action, string Verification);

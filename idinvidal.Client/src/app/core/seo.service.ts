@@ -1,16 +1,18 @@
 import { DOCUMENT, Injectable, inject } from '@angular/core';
 import { Meta, Title } from '@angular/platform-browser';
-import { SITE_NAME, SITE_ORIGIN } from './site';
+import { Profile } from './models';
+import { SHARE_IMAGE, SITE_NAME, SITE_ORIGIN } from './site';
 
 export interface PageInfo {
+  /** 頁名，後面會自動加上姓名與職稱。首頁使用 SITE_NAME。 */
   title: string;
   description: string;
   /** 以斜線開頭的路徑。 */
   path: string;
   /** 不希望被搜尋引擎收錄的頁面，例如找不到的專案。 */
   noIndex?: boolean;
-  /** schema.org 結構化資料。 */
-  structuredData?: object;
+  /** schema.org 結構化資料，person 為履歷本人。個人資料載入後才輸出。 */
+  structuredData?: (person: object) => object;
 }
 
 const MAX_DESCRIPTION = 155;
@@ -23,9 +25,25 @@ export class SeoService {
   private readonly meta = inject(Meta);
   private readonly title = inject(Title);
   private readonly origin = inject(SITE_ORIGIN);
+  private owner?: Profile;
+  private page?: PageInfo;
+
+  /** 設定履歷本人。個人資料可能比頁面晚載入，因此會重新套用目前的頁面。 */
+  setOwner(owner: Profile): void {
+    this.owner = owner;
+    if (this.page) {
+      this.setPage(this.page);
+    }
+  }
+
+  /** 完整網址，用於結構化資料。 */
+  urlOf(path: string): string {
+    return this.origin + path;
+  }
 
   setPage(page: PageInfo): void {
-    const title = page.title === SITE_NAME ? SITE_NAME : `${page.title}｜${SITE_NAME}`;
+    this.page = page;
+    const title = this.titleOf(page.title);
     const description = shorten(page.description);
 
     this.title.setTitle(title);
@@ -42,7 +60,27 @@ export class SeoService {
     }
 
     this.setCanonical(page.path);
-    this.setStructuredData(page.structuredData);
+    const person = this.person();
+    this.setStructuredData(person && page.structuredData?.(person));
+  }
+
+  private titleOf(name: string): string {
+    const owner = this.owner && `${this.owner.fullName} — ${this.owner.headline}`;
+    if (name === SITE_NAME) {
+      return owner ?? SITE_NAME;
+    }
+    return `${name}｜${owner ?? SITE_NAME}`;
+  }
+
+  /** 各頁使用相同的 @id，搜尋引擎才知道是同一個人。 */
+  private person(): object | undefined {
+    return this.owner && {
+      '@type': 'Person',
+      '@id': this.urlOf('/#person'),
+      name: this.owner.fullName,
+      jobTitle: this.owner.headline,
+      url: this.urlOf('/'),
+    };
   }
 
   private setCanonical(path: string): void {
@@ -51,6 +89,12 @@ export class SeoService {
     }
     const url = this.origin + path;
     this.meta.updateTag({ property: 'og:url', content: url });
+    // 分享圖必須使用完整網址
+    this.meta.updateTag({ property: 'og:image', content: this.origin + SHARE_IMAGE });
+    this.meta.updateTag({ property: 'og:image:width', content: '1200' });
+    this.meta.updateTag({ property: 'og:image:height', content: '630' });
+    this.meta.updateTag({ property: 'og:image:alt', content: SITE_NAME });
+    this.meta.updateTag({ name: 'twitter:card', content: 'summary_large_image' });
 
     let link = this.document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]');
     if (!link) {

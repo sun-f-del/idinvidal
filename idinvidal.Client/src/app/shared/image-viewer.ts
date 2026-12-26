@@ -1,25 +1,57 @@
-import { Component, ElementRef, Injector, afterNextRender, computed, inject, input, signal, viewChild } from '@angular/core';
+import {
+  Component,
+  ElementRef,
+  Injector,
+  afterNextRender,
+  booleanAttribute,
+  computed,
+  inject,
+  input,
+  signal,
+  viewChild,
+} from '@angular/core';
+
+export interface ViewerImage {
+  url: string;
+  caption: string;
+  description?: string | null;
+}
 
 /** 圖片縮圖，點選後在頁面內放大。沒有 JavaScript 時會直接開啟原圖。 */
 @Component({
   selector: 'app-image-viewer',
   template: `
     <figure>
-      <a [href]="url()" [class.loading]="!loaded()" [attr.aria-label]="'放大：' + caption()" (click)="open($event)">
+      <a [href]="url()" [class.loading]="!loaded() && !priority()" [class.cover]="cover()" [attr.aria-label]="'放大：' + caption()" (click)="open($event)">
         <img
           #thumbnail
+          [attr.loading]="priority() ? 'eager' : 'lazy'"
+          [attr.fetchpriority]="priority() ? 'high' : null"
           [src]="url()"
           [alt]="caption()"
-          loading="lazy"
           (load)="loaded.set(true)"
           (error)="loaded.set(true)"
         />
       </a>
-      <figcaption>{{ caption() }}</figcaption>
+      <figcaption [class.titled]="cover() || description()">
+        {{ caption() }}
+        @if (description()) {
+          <span class="description">{{ description() }}</span>
+        }
+      </figcaption>
     </figure>
 
-    <dialog #dialog [attr.aria-label]="caption()" (close)="zoom.set(1)">
+    <dialog #dialog [attr.aria-label]="current().caption" (close)="zoom.set(1)" (keydown)="onKey($event)">
       <div class="bar">
+        @if (images().length > 1) {
+          <span class="title" role="status">{{ position() }} {{ current().caption }}</span>
+          <span class="pager">
+            <button type="button" [attr.aria-disabled]="index() === 0" (click)="show(index() - 1)">上一張</button>
+            <button type="button" [attr.aria-disabled]="index() === images().length - 1" (click)="show(index() + 1)">
+              下一張
+            </button>
+          </span>
+        }
         <span role="status">{{ zoomPercent() }}</span>
         <!-- 以 aria-disabled 取代 disabled，鍵盤焦點才不會消失 -->
         <button type="button" [attr.aria-disabled]="zoom() <= 1" (click)="zoomTo(zoom() / step)">縮小</button>
@@ -27,11 +59,11 @@ import { Component, ElementRef, Injector, afterNextRender, computed, inject, inp
         <button type="button" [attr.aria-disabled]="zoom() === 1" (click)="zoomTo(1)">還原</button>
         <button type="button" (click)="dialog.close()">關閉</button>
       </div>
-      <div #canvas class="canvas" tabindex="0" role="group" [attr.aria-label]="caption()">
+      <div #canvas class="canvas" tabindex="0" role="group" [attr.aria-label]="current().caption">
         <img
           #full
-          [src]="url()"
-          [alt]="caption()"
+          [src]="current().url"
+          [alt]="current().caption"
           [class.zoomed]="zoom() > 1"
           [style.width.px]="zoom() > 1 ? fitWidth() * zoom() : null"
           loading="lazy"
@@ -41,7 +73,7 @@ import { Component, ElementRef, Injector, afterNextRender, computed, inject, inp
   `,
   styles: `
     figure {
-      margin: 0 0 1.25rem;
+      margin: 0 0 1.5rem;
     }
 
     a {
@@ -49,6 +81,8 @@ import { Component, ElementRef, Injector, afterNextRender, computed, inject, inp
       width: fit-content;
       max-width: 100%;
       border: 1px solid var(--rule);
+      border-radius: 4px;
+      overflow: hidden;
       cursor: zoom-in;
     }
 
@@ -88,9 +122,42 @@ import { Component, ElementRef, Injector, afterNextRender, computed, inject, inp
       max-height: 24rem;
     }
 
+    /* 並排時裁成相同比例，完整內容在放大後顯示 */
+    a.cover,
+    a.cover img {
+      width: 100%;
+    }
+
+    a.cover img {
+      aspect-ratio: 16 / 10;
+      max-height: none;
+      object-fit: cover;
+      object-position: top;
+    }
+
     figcaption {
-      margin-top: 0.375rem;
+      margin-top: 0.5rem;
       color: var(--ink-muted);
+    }
+
+    figcaption.titled {
+      color: var(--ink);
+      font-weight: 700;
+    }
+
+    .description {
+      display: block;
+      color: var(--ink-muted);
+      font-weight: 400;
+    }
+
+    .title {
+      flex: 1 1 12rem;
+    }
+
+    .pager {
+      display: flex;
+      gap: 0.75rem;
     }
 
     dialog {
@@ -115,13 +182,13 @@ import { Component, ElementRef, Injector, afterNextRender, computed, inject, inp
       align-items: center;
       justify-content: flex-end;
       gap: 0.75rem;
-      padding: 0.75rem 1.25rem;
+      padding: 0.75rem 1rem;
       border-bottom: 1px solid var(--rule);
     }
 
     button {
       min-height: 2.75rem;
-      padding: 0.375rem 1rem;
+      padding: 0.25rem 1rem;
       border: 1px solid var(--ink-muted);
       border-radius: 4px;
       background: none;
@@ -130,8 +197,19 @@ import { Component, ElementRef, Injector, afterNextRender, computed, inject, inp
       cursor: pointer;
     }
 
+    @media (hover: hover) {
+      button:hover {
+        background: var(--surface-hover);
+      }
+    }
+
+    button:active {
+      background: var(--surface-pressed);
+    }
+
     button[aria-disabled='true'] {
       border-color: var(--rule);
+      background: none;
       color: var(--ink-muted);
       cursor: default;
     }
@@ -159,6 +237,20 @@ import { Component, ElementRef, Injector, afterNextRender, computed, inject, inp
 export class ImageViewer {
   readonly url = input.required<string>();
   readonly caption = input.required<string>();
+  readonly description = input<string | null>();
+  /** 裁成固定比例，用於多張並排。 */
+  readonly cover = input(false, { transform: booleanAttribute });
+  /** 頁面上方的主要圖片：優先載入，不等程式啟動就顯示。 */
+  readonly priority = input(false, { transform: booleanAttribute });
+  /** 放大後可用上一張、下一張瀏覽的圖片，需包含自己。 */
+  readonly group = input<ViewerImage[]>([]);
+
+  protected readonly images = computed<ViewerImage[]>(() =>
+    this.group().length ? this.group() : [{ url: this.url(), caption: this.caption() }],
+  );
+  protected readonly index = signal(0);
+  protected readonly current = computed(() => this.images()[this.index()] ?? this.images()[0]);
+  protected readonly position = computed(() => `${this.index() + 1} / ${this.images().length}`);
 
   protected readonly step = 1.5;
   /** 相對於「符合畫面」的倍率。 */
@@ -180,6 +272,25 @@ export class ImageViewer {
         this.loaded.set(true);
       }
     });
+  }
+
+  protected show(index: number): void {
+    if (index >= 0 && index < this.images().length) {
+      this.zoom.set(1);
+      this.index.set(index);
+    }
+  }
+
+  protected onKey(event: KeyboardEvent): void {
+    // 放大後方向鍵用來捲動圖片
+    if (this.zoom() > 1 || event.altKey || event.ctrlKey || event.metaKey) {
+      return;
+    }
+    if (event.key === 'ArrowLeft') {
+      this.show(this.index() - 1);
+    } else if (event.key === 'ArrowRight') {
+      this.show(this.index() + 1);
+    }
   }
 
   protected zoomTo(target: number): void {
@@ -219,6 +330,7 @@ export class ImageViewer {
       return;
     }
     event.preventDefault();
+    this.show(this.images().findIndex((x) => x.url === this.url()));
     this.dialogElement().nativeElement.showModal();
   }
 }

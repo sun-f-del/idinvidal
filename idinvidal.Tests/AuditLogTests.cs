@@ -92,7 +92,7 @@ public class AuditLogTests(DatabaseFixture fixture) : IClassFixture<DatabaseFixt
         await using var db = fixture.CreateContext();
         var project = await db.Projects.Include(x => x.ProjectSkills).SingleAsync(x => x.Slug == "hidden");
         project.ExperienceId = await db.Experiences.Where(x => x.DisplayName == "公開經歷").Select(x => x.Id).SingleAsync();
-        project.ProjectSkills.Clear();
+        project.SetSkills([]);
         await db.SaveChangesAsync();
 
         var changes = AuditChange.Parse((await LogsAsync("Project", project.Id))[0].Changes);

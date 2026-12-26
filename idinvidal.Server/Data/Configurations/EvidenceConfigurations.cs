@@ -8,8 +8,9 @@ public class ProjectDocumentConfiguration : IEntityTypeConfiguration<ProjectDocu
 {
     public void Configure(EntityTypeBuilder<ProjectDocument> builder)
     {
-        builder.ToTable("ProjectDocument", t => t.HasCheckConstraint("CK_ProjectDocument_Kind", "[Kind] IN (1, 2, 3, 4)"));
+        builder.ToTable("ProjectDocument", t => t.HasCheckConstraint("CK_ProjectDocument_Kind", "[Kind] IN (1, 2, 3, 4, 5)"));
         builder.Property(x => x.Title).HasMaxLength(100);
+        builder.Property(x => x.Description).HasMaxLength(100);
         builder.Property(x => x.FileName).HasMaxLength(200);
         builder.Property(x => x.StoredName).HasMaxLength(50).IsUnicode(false);
         builder.Property(x => x.ContentType).HasMaxLength(100).IsUnicode(false);

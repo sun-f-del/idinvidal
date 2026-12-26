@@ -41,12 +41,13 @@ public static class AuditCatalog
         [
             new("Title", "專案名稱"), new("Slug", "網址代稱"), new("ClientName", "客戶名稱"), new("Role", "擔任角色"),
             new("Summary", "摘要"), new("Problem", "問題"), new("Solution", "做法"), new("Result", "成果"), StartDate, EndDate,
-            new("RepoUrl", "原始碼網址"), new("DemoUrl", "展示網址"), new("ExperienceId", "所屬經歷", typeof(Experience)),
+            new("RepoUrl", "原始碼網址"), new("DemoUrl", "展示網址"), new("VideoUrl", "影片網址"),
+            new("ExperienceId", "所屬經歷", typeof(Experience)),
             new(SkillsField, "使用技能"), new("IsFeatured", "精選"), Sort, Published,
         ]),
         [typeof(ProjectDocument)] = new("工程文件", "Title",
         [
-            Project, new("Title", "標題"), new("Kind", "類型"), new("FileName", "檔名"), new("SizeBytes", "檔案大小（位元組）"),
+            Project, new("Title", "標題"), new("Description", "說明"), new("Kind", "類型"), new("FileName", "檔名"), new("SizeBytes", "檔案大小（位元組）"),
             new("ContentType", "檔案格式"), new("StoredName", "檔案識別碼"), Sort, Published,
         ]),
         [typeof(ImprovementRecord)] = new("改進紀錄", "Title",

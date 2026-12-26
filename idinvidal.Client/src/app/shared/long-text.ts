@@ -14,7 +14,7 @@ const SPARE_LINES = 2;
       <p #content class="text">{{ text() }}</p>
     </div>
     @if (long()) {
-      <button type="button" class="more" [attr.aria-expanded]="expanded()" [attr.aria-controls]="id" (click)="toggle()">
+      <button type="button" class="more button outline small" [attr.aria-expanded]="expanded()" [attr.aria-controls]="id" (click)="toggle()">
         {{ expanded() ? '收合' : '展開全文' }}<span class="visually-hidden">：{{ label() }}</span>
       </button>
     }
@@ -36,19 +36,7 @@ const SPARE_LINES = 2;
     }
 
     .more {
-      min-height: 2.75rem;
       margin-top: 0.5rem;
-      padding: 0.25rem 1rem;
-      border: 1px solid var(--accent);
-      border-radius: 4px;
-      background: none;
-      color: var(--accent);
-      font: inherit;
-      cursor: pointer;
-    }
-
-    .more:hover {
-      background: var(--surface-hover);
     }
 
     @media print {

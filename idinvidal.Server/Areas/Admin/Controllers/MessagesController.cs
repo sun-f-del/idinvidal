@@ -1,3 +1,4 @@
+using idinvidal.Server.Areas.Admin.Services;
 using idinvidal.Server.Contact;
 using idinvidal.Server.Data;
 using idinvidal.Server.Data.Entities;
@@ -6,7 +7,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace idinvidal.Server.Areas.Admin.Controllers;
 
-public class MessagesController(AppDbContext db, ContactSignal signal, IMailSender sender) : AdminControllerBase
+public class MessagesController(AppDbContext db, ContentSaver saver, ContactSignal signal, IMailSender sender) : AdminControllerBase
 {
     [HttpGet]
     public async Task<IActionResult> Index()
@@ -43,7 +44,7 @@ public class MessagesController(AppDbContext db, ContactSignal signal, IMailSend
         if (await db.ContactMessages.SingleOrDefaultAsync(x => x.Id == id) is { } message)
         {
             db.Remove(message);
-            if (!await TrySaveAsync(db))
+            if (!(await saver.CommitAsync()).Succeeded)
             {
                 TempData["Error"] = "這則訊息正在寄送通知信，請稍後再刪除一次。";
                 return RedirectToAction(nameof(Index));

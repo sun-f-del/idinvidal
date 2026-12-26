@@ -2,6 +2,9 @@ import { InjectionToken } from '@angular/core';
 
 export const SITE_NAME = '個人履歷';
 
+/** 社群分享圖，1200×630。原始檔在 docs/images/og-image.svg。 */
+export const SHARE_IMAGE = '/og-image.png';
+
 /** 公開版 PDF 履歷，不含 Email、電話與公司真名。 */
 export const CV_URL = '/api/cv.pdf';
 

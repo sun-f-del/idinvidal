@@ -25,6 +25,9 @@ public class DocumentForm : ProjectItemForm
     [Display(Name = "類型")]
     public DocumentKind Kind { get; set; } = DocumentKind.Diagram;
 
+    [Display(Name = "說明"), StringLength(100, ErrorMessage = MaxLength)]
+    public string? Description { get; set; }
+
     [Display(Name = "檔案")]
     public IFormFile? File { get; set; }
 
@@ -33,7 +36,7 @@ public class DocumentForm : ProjectItemForm
     public string? CurrentFileName { get; set; }
 }
 
-public class ImprovementForm : ProjectItemForm, IValidatableObject
+public class ImprovementForm : ProjectItemForm
 {
     [Display(Name = "日期"), Required(ErrorMessage = Required), NotFuture]
     public DateOnly? RecordedDate { get; set; }
@@ -49,12 +52,4 @@ public class ImprovementForm : ProjectItemForm, IValidatableObject
 
     [Display(Name = "驗證方式與結果（公開前必填）"), StringLength(1000, ErrorMessage = MaxLength)]
     public string? Verification { get; set; }
-
-    public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
-    {
-        if (IsPublished && string.IsNullOrWhiteSpace(Verification))
-        {
-            yield return new ValidationResult("公開前必須填寫驗證方式與結果", [nameof(Verification)]);
-        }
-    }
 }

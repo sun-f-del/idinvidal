@@ -2,7 +2,6 @@ using System.Text.RegularExpressions;
 using idinvidal.Server.Auditing;
 using idinvidal.Server.Data;
 using idinvidal.Server.Data.Entities;
-using idinvidal.Server.Files;
 using Microsoft.EntityFrameworkCore;
 
 namespace idinvidal.Server.Publishing;
@@ -15,7 +14,7 @@ public record PublishIssue(bool IsLeak, string EntityType, int EntityId, string 
 /// 檢查公開內容：說明文字是否寫到不公開的公司真名、客戶名稱、Email 或電話，以及佐證是否完整。
 /// 只能比對後台已填寫的資料，無法辨識上傳檔案的內容。
 /// </summary>
-public partial class PublishChecker(AppDbContext db, UploadStore files)
+public partial class PublishChecker(AppDbContext db, IEnumerable<IPublishRule> rules)
 {
     /// <summary>不會公開的欄位。其餘文字欄位一律檢查，因此新增欄位時預設會被檢查。</summary>
     private static readonly HashSet<(Type, string)> PrivateFields =
@@ -39,8 +38,10 @@ public partial class PublishChecker(AppDbContext db, UploadStore files)
     {
         var terms = await LoadTermsAsync(null, cancellationToken);
         var projects = await db.Projects.AsNoTracking().Include(x => x.ProjectSkills).ToListAsync(cancellationToken);
-        var publicProjects = projects.Where(x => x.IsPublished).ToDictionary(x => x.Id);
-        var provenSkills = publicProjects.Values.SelectMany(x => x.ProjectSkills).Select(x => x.SkillId).ToHashSet();
+        var publicProjects = projects.Where(x => x.IsPublished).ToList();
+        var facts = new PublicFacts(
+            publicProjects.Select(x => x.Id).ToHashSet(),
+            publicProjects.SelectMany(x => x.ProjectSkills).Select(x => x.SkillId).ToHashSet());
 
         List<EntityBase> entities =
         [
@@ -61,27 +62,13 @@ public partial class PublishChecker(AppDbContext db, UploadStore files)
         foreach (var entity in entities.Where(IsPublic))
         {
             issues.AddRange(FindLeaks(entity, terms).Select(x => Issue(entity, true, x)));
-
-            var reminder = entity switch
-            {
-                ProjectDocument x when files.Find(x.StoredName) is null => "檔案遺失，訪客無法開啟，請重新上傳",
-                ProjectDocument x when !publicProjects.ContainsKey(x.ProjectId) => "所屬專案未公開，訪客看不到這份文件",
-                ImprovementRecord x when !publicProjects.ContainsKey(x.ProjectId) => "所屬專案未公開，訪客看不到這筆紀錄",
-                ProfileHighlight { Type: HighlightType.Strength, ProjectId: null } => "沒有佐證專案",
-                ProfileHighlight { ProjectId: { } id } when !publicProjects.ContainsKey(id) => "佐證專案未公開，訪客看不到佐證連結",
-                Skill x when !provenSkills.Contains(x.Id) => "沒有任何公開專案使用這項技能，不會出現在首頁",
-                _ => null,
-            };
-            if (reminder is not null)
-            {
-                issues.Add(Issue(entity, false, reminder));
-            }
+            issues.AddRange(rules.Select(x => x.Check(entity, facts)).OfType<string>().Select(x => Issue(entity, false, x)));
         }
         return [.. issues.OrderByDescending(x => x.IsLeak)];
     }
 
     /// <summary>沒有公開開關的內容（個人資料、技能分類）視為公開。</summary>
-    public static bool IsPublic(EntityBase entity) => entity is not IPublishable { IsPublished: false };
+    public static bool IsPublic(EntityBase entity) => entity is not PublishableEntity { IsPublished: false };
 
     private static PublishIssue Issue(EntityBase entity, bool isLeak, string message)
     {

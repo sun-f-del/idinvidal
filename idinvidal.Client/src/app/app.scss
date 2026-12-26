@@ -7,7 +7,7 @@ header {
 main {
   max-width: 64rem;
   margin: 0 auto;
-  padding-inline: max(1.25rem, env(safe-area-inset-left)) max(1.25rem, env(safe-area-inset-right));
+  padding-inline: max(1rem, env(safe-area-inset-left)) max(1rem, env(safe-area-inset-right));
 }
 
 .text-size {
@@ -39,6 +39,16 @@ main {
   color: inherit;
   font: inherit;
   cursor: pointer;
+
+  @media (hover: hover) {
+    &:hover {
+      background: var(--surface-hover);
+    }
+  }
+
+  &:active {
+    background: var(--surface-pressed);
+  }
 }
 
 nav {
@@ -48,17 +58,20 @@ nav {
   gap: 0 1.5rem;
 
   a:not(.button) {
-    padding: 0.875rem 0 0.75rem;
-    border-bottom: 3px solid transparent;
+    padding: 0.75rem 0;
+    // 上下都留，文字才會與按鈕對齊
+    border-block: 3px solid transparent;
     color: var(--ink-muted);
     text-decoration: none;
 
-    &:hover {
-      color: var(--ink);
+    @media (hover: hover) {
+      &:hover {
+        color: var(--ink);
+      }
     }
 
     &.active {
-      border-color: var(--accent);
+      border-bottom-color: var(--accent);
       color: var(--ink);
       font-weight: 700;
     }
@@ -70,7 +83,7 @@ nav {
 }
 
 main {
-  padding-block: clamp(2rem, 6vw, 4rem) 5rem;
+  padding-block: clamp(1.5rem, 6vw, 4rem) 4rem;
   outline: none;
   // 內容依放大後的文字決定欄數；@media 的 rem 不受頁面字級影響
   container-type: inline-size;
@@ -115,9 +128,13 @@ main {
 
     a:not(.button) {
       min-height: 3rem;
-      padding: 0.625rem 0.75rem;
-      border-bottom: 0;
+      padding: 0.75rem;
+      border-block: 0;
       border-left: 3px solid transparent;
+
+      &.active {
+        border-left-color: var(--accent);
+      }
     }
 
     .button {
@@ -126,6 +143,7 @@ main {
   }
 
   main {
+    // 內容下方留白加上固定列的高度
     padding-bottom: 8rem;
   }
 
@@ -136,8 +154,8 @@ main {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 0.75rem;
-    padding: 0.625rem max(1.25rem, env(safe-area-inset-right))
-      calc(0.625rem + env(safe-area-inset-bottom)) max(1.25rem, env(safe-area-inset-left));
+    padding: 0.5rem max(1rem, env(safe-area-inset-right))
+      calc(0.5rem + env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
     border-top: 1px solid var(--rule);
     background: var(--surface);
   }

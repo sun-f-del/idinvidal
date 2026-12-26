@@ -1,9 +1,10 @@
 <h1>技能</h1>
 @let s = state();
 @if (s.status === 'ready') {
+  <app-page-nav [sections]="sections(s.data)" />
   @for (category of s.data; track category.name) {
     <section>
-      <h2>{{ category.name }}</h2>
+      <h2 [id]="categoryAnchor(category.name)" tabindex="-1">{{ category.name }}</h2>
       <ul class="wall">
         @for (skill of category.skills; track skill.name) {
           <li>

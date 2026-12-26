@@ -11,8 +11,15 @@
 </div>
 <div class="mb-3">
     <label asp-for="Kind" class="form-label"></label>
-    <select asp-for="Kind" asp-items="Html.GetEnumSelectList<DocumentKind>()" class="form-select"></select>
+    <select asp-for="Kind" asp-items="Html.GetEnumSelectList<DocumentKind>()" class="form-select" aria-describedby="Kind-hint"></select>
+    <div class="form-text" id="Kind-hint">「系統畫面」會顯示在專案頁上方，排序最前的一張也是首頁縮圖。建議 4 到 6 張、尺寸一致（例如 1280 × 800），並使用示範資料。</div>
     <span asp-validation-for="Kind" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="Description" class="form-label"></label>
+    <textarea asp-for="Description" class="form-control" rows="2" aria-describedby="Description-hint"></textarea>
+    <div class="form-text" id="Description-hint">顯示在圖片下方，寫出它解決什麼問題。例如：公開前擋下客戶名稱與電話，避免外洩。</div>
+    <span asp-validation-for="Description" class="text-danger"></span>
 </div>
 <div class="mb-3">
     <label asp-for="File" class="form-label"></label>
