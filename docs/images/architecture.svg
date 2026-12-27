@@ -6,7 +6,7 @@
   <text x="60" y="82" font-size="42" font-weight="700" fill="#16202b">個人履歷系統架構</text>
   <text x="60" y="126" font-size="25" fill="#44525f">訪客讀取與後台維護使用不同的資料庫帳號，公開頁面讀不到未公開的資料</text>
   <rect x="410" y="170" width="710" height="770" rx="12" fill="#eef6f6" stroke="#0b7a78" stroke-width="2"/>
-  <text x="436" y="212" font-size="25" font-weight="700" fill="#095e5c">網站（IIS，同一網域）</text>
+  <text x="436" y="212" font-size="25" font-weight="700" fill="#095e5c">網站（Azure App Service，同一網域）</text>
   <rect x="1250" y="170" width="290" height="770" rx="12" fill="#f3f5f7" stroke="#5b6b7a" stroke-width="2"/>
   <text x="1276" y="212" font-size="25" font-weight="700" fill="#16202b">SQL Server</text>
   <rect x="60" y="240" width="240" height="170" rx="8" fill="#fff" stroke="#5b6b7a" stroke-width="2"/>
