@@ -18,6 +18,9 @@ export interface PageInfo {
 const MAX_DESCRIPTION = 155;
 const STRUCTURED_DATA_ID = 'structured-data';
 
+// 專案還在準備階段，先全面標示不收錄，跟 SeoController.AllowCrawling、PageMetadata.cs 的 AllowCrawling 一起調整。
+const ALLOW_CRAWLING = false;
+
 /**
  * 設定每頁的標題、描述、canonical、社群分享資訊與結構化資料。
  * 後端 Hosting/PageMetadata.cs 使用相同的規則，修改時需一起調整。
@@ -63,7 +66,7 @@ export class SeoService {
       this.meta.updateTag({ name: 'keywords', content: this.owner.keywords });
     }
 
-    if (page.noIndex) {
+    if (page.noIndex || !ALLOW_CRAWLING) {
       this.meta.updateTag({ name: 'robots', content: 'noindex' });
     } else {
       this.meta.removeTag('name="robots"');

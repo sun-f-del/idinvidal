@@ -74,7 +74,9 @@ describe('ProjectDetailPage', () => {
     await fixture.whenStable();
     const near = Array.from(element.querySelectorAll('.neighbors a'), (x) => x.getAttribute('href'));
     expect(near).toEqual(['/projects/x', '/projects/y']);
-    expect(document.head.querySelector('meta[name="robots"]')).toBeNull();
+    // 專案還在準備階段，SeoService 的 ALLOW_CRAWLING 暫時關閉，所有頁面都會標示 noindex；
+    // 之後把那個常數改回 true，這裡也要一起改回 toBeNull()。
+    expect(document.head.querySelector('meta[name="robots"]')?.getAttribute('content')).toBe('noindex');
   });
 
   it('shows a message when the project does not exist', async () => {

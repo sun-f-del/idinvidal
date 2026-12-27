@@ -16,9 +16,17 @@ public class SeoController(IPublicContentService content, IConfiguration configu
     /// <summary>正式網址，在 Site:BaseUrl 設定。</summary>
     private string? BaseUrl => configuration["Site:BaseUrl"]?.TrimEnd('/');
 
+    // 專案還在準備階段，先全面擋爬蟲，之後要公開再改回 Allow。
+    private static readonly bool AllowCrawling = false;
+
     [HttpGet("/robots.txt")]
     public ContentResult Robots()
     {
+        if (!AllowCrawling)
+        {
+            return Content("User-agent: *\nDisallow: /\n", "text/plain; charset=utf-8");
+        }
+
         var text = "User-agent: *\nAllow: /\n";
         if (!string.IsNullOrEmpty(BaseUrl))
         {

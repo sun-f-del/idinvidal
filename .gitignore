@@ -13,3 +13,4 @@ App_Data/
 publish/
 *.pfx
 appsettings.Production.json
+scratch-export/

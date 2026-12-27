@@ -21,6 +21,9 @@ public partial class PageMetadata(
     private const string ShareImage = "/og-image.png";
     private const int MaxDescription = 155;
 
+    // 專案還在準備階段，先全面標示不收錄，跟 SeoController.AllowCrawling、seo.service.ts 的 AllowCrawling 一起調整。
+    private static readonly bool AllowCrawling = false;
+
     /// <summary>資料庫無法連線時最多等待的時間，之後送出原本的 HTML。</summary>
     private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(3);
 
@@ -173,7 +176,7 @@ public partial class PageMetadata(
         {
             Meta("name", "keywords", keywords);
         }
-        if (page.Path is null)
+        if (page.Path is null || !AllowCrawling)
         {
             Meta("name", "robots", "noindex");
         }

@@ -32,7 +32,9 @@ public class PageMetadataTests
         Assert.Contains($"<title>{title}</title>", html);
         Assert.Contains($"<link rel=\"canonical\" href=\"{canonical}\">", html);
         Assert.Contains($"<meta property=\"og:url\" content=\"{canonical}\">", html);
-        Assert.DoesNotContain("noindex", html);
+        // 專案還在準備階段，PageMetadata.AllowCrawling 暫時關閉，所有頁面都會標示 noindex；
+        // 之後把那個常數改回 true，這裡也要一起改回 DoesNotContain。
+        Assert.Contains("noindex", html);
         // 建置時寫入的分享圖會被取代
         foreach (var name in new[] { "<title>", "name=\"description\"", "\"og:image\"", "twitter:card" })
         {
