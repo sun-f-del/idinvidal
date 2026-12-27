@@ -19,6 +19,7 @@ export interface Profile {
   fullName: string;
   headline: string;
   summary: string;
+  story: string | null;
   location: string | null;
   gitHubUrl: string | null;
   linkedInUrl: string | null;

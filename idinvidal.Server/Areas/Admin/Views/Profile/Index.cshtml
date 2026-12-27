@@ -25,6 +25,12 @@
     <span asp-validation-for="Summary" class="text-danger"></span>
 </div>
 <div class="mb-3">
+    <label asp-for="Story" class="form-label"></label>
+    <textarea asp-for="Story" class="form-control" aria-describedby="Story-hint" rows="6"></textarea>
+    <div class="form-text" id="Story-hint">選填，顯示在首頁。寫一小段動機或故事，例如為什麼走上這條路、在意什麼。</div>
+    <span asp-validation-for="Story" class="text-danger"></span>
+</div>
+<div class="mb-3">
     <label asp-for="Location" class="form-label"></label>
     <input asp-for="Location" class="form-control" />
     <span asp-validation-for="Location" class="text-danger"></span>

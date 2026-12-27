@@ -10,6 +10,7 @@ public class PublicProfile
     public required string FullName { get; init; }
     public required string Headline { get; init; }
     public required string Summary { get; init; }
+    public string? Story { get; init; }
     public string? Location { get; init; }
     public string? GitHubUrl { get; init; }
     public string? LinkedInUrl { get; init; }

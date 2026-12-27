@@ -13,7 +13,7 @@ public class CvDocumentTests
         CvDocument.Initialize();
         SkillEvidenceDto[] evidence = [new("a", "甲", null), new("b", "乙", null)];
         var data = new CvPdfData(
-            new("王小明", "工程師", "簡介", null, null, null, []), null, null, [],
+            new("王小明", "工程師", "簡介", null, null, null, null, []), null, null, [],
             [new("後端", [new("C#", SkillLevel.Expert, 2019, evidence), new("Go", SkillLevel.Basic, null, [])])],
             [], new([], [], []));
 

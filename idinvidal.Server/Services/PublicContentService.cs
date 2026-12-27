@@ -26,6 +26,7 @@ public class PublicContentService(PublicDbContext db) : IPublicContentService
             profile.FullName,
             profile.Headline,
             profile.Summary,
+            profile.Story,
             profile.Location,
             profile.GitHubUrl,
             profile.LinkedInUrl,

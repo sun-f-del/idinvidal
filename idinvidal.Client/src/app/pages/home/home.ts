@@ -9,12 +9,13 @@ import { SITE_NAME } from '../../core/site';
 import { CvDownload } from '../../shared/cv-download';
 import { srcsetOf } from '../../shared/image-sizes';
 import { LoadMessage } from '../../shared/load-message';
+import { LongText } from '../../shared/long-text';
 
 const NO_OVERRIDE: JobLink = { headline: null, featuredProjectSlugs: [] };
 
 @Component({
   selector: 'app-home',
-  imports: [CvDownload, LoadMessage, RouterLink],
+  imports: [CvDownload, LoadMessage, LongText, RouterLink],
   templateUrl: './home.html',
   styleUrl: './home.scss',
 })

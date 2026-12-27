@@ -12,6 +12,9 @@ public class Profile : EntityBase
 
     public required string Summary { get; set; }
 
+    /// <summary>個人故事／動機，顯示在首頁，選填。</summary>
+    public string? Story { get; set; }
+
     /// <summary>不在網站公開，只供 PDF 使用。</summary>
     public string? Email { get; set; }
 

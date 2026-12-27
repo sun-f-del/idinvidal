@@ -6,6 +6,7 @@ public record ProfileDto(
     string FullName,
     string Headline,
     string Summary,
+    string? Story,
     string? Location,
     string? GitHubUrl,
     string? LinkedInUrl,

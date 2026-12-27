@@ -47,6 +47,9 @@ public class ProfileForm : ContentForm
     [Display(Name = "摘要"), Required(ErrorMessage = Required), StringLength(1000, ErrorMessage = MaxLength)]
     public string Summary { get; set; } = "";
 
+    [Display(Name = "個人故事／動機"), StringLength(2000, ErrorMessage = MaxLength)]
+    public string? Story { get; set; }
+
     [Display(Name = "所在地"), StringLength(50, ErrorMessage = MaxLength)]
     public string? Location { get; set; }
 

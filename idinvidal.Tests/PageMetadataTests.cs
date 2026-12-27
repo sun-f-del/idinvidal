@@ -168,7 +168,7 @@ public class PageMetadataTests
                 // 不理會取消，模擬卡住的連線
                 await Task.Delay(TimeSpan.FromMinutes(1), CancellationToken.None);
             }
-            return HasProfile ? new("王小明", "工程師", "簡介", null, "https://github.test/me", null, []) : null;
+            return HasProfile ? new("王小明", "工程師", "簡介", null, null, "https://github.test/me", null, []) : null;
         }
 
         public Task<IReadOnlyList<SkillCategoryDto>> GetSkillsAsync(CancellationToken cancellationToken) =>

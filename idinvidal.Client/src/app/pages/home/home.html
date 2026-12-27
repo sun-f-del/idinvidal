@@ -43,6 +43,13 @@
     }
   </div>
 
+  @if (s.data.story; as story) {
+    <section class="entry section" data-aos="fade-up">
+      <h2 class="kelly-heading">我的故事</h2>
+      <app-long-text label="我的故事" [text]="story" />
+    </section>
+  }
+
   <div class="highlights">
     @for (section of sections; track section.type) {
       @let items = ofType(s.data.highlights, section.type);

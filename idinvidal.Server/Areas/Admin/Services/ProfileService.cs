@@ -16,6 +16,7 @@ public class ProfileService(AppDbContext db, ContentSaver saver)
             FullName = profile.FullName,
             Headline = profile.Headline,
             Summary = profile.Summary,
+            Story = profile.Story,
             Location = profile.Location,
             GitHubUrl = profile.GitHubUrl,
             LinkedInUrl = profile.LinkedInUrl,
@@ -43,6 +44,7 @@ public class ProfileService(AppDbContext db, ContentSaver saver)
         profile.FullName = form.FullName;
         profile.Headline = form.Headline;
         profile.Summary = form.Summary;
+        profile.Story = form.Story;
         profile.Location = form.Location;
         profile.GitHubUrl = form.GitHubUrl;
         profile.LinkedInUrl = form.LinkedInUrl;
