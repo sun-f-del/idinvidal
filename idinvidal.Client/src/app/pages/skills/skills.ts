@@ -1,5 +1,5 @@
 import { ViewportScroller } from '@angular/common';
-import { Component, Injector, afterNextRender, inject } from '@angular/core';
+import { Component, ElementRef, Injector, afterNextRender, inject, signal, viewChild } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { ContentService } from '../../core/content.service';
 import { loadContent } from '../../core/load-content';
@@ -29,6 +29,10 @@ export class Skills {
     onReady: () => this.scrollToTarget(),
   });
 
+  /** 點選後在對話框顯示完整內容的技能，沒有真實圖片時以此產生代表色與縮寫。 */
+  protected readonly selected = signal<Skill | null>(null);
+  private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
+
   constructor() {
     // 捲動後在標題上方留白，焦點框才不會被切掉
     this.scroller.setOffset([0, 16]);
@@ -52,6 +56,30 @@ export class Skills {
   /** 加上前綴，避免與同名的技能重複。 */
   protected categoryAnchor(name: string): string {
     return `category-${skillAnchor(name)}`;
+  }
+
+  protected open(skill: Skill): void {
+    this.selected.set(skill);
+    this.dialog().nativeElement.showModal();
+  }
+
+  /** 沒有現成圖示時，用名稱縮寫代表這項技能。 */
+  protected initials(name: string): string {
+    const firstWord = name.trim().split(/[\s（(]/)[0] || name;
+    if (firstWord.length <= 4) {
+      return firstWord;
+    }
+    const letters = firstWord.match(/[A-Za-z0-9]/g);
+    return (letters ? letters.slice(0, 2).join('') : firstWord.slice(0, 2)).toUpperCase();
+  }
+
+  /** 由名稱推算固定顏色，同一項技能每次顯示都一樣。 */
+  protected color(name: string): string {
+    let hash = 0;
+    for (let i = 0; i < name.length; i++) {
+      hash = (hash * 31 + name.charCodeAt(i)) >>> 0;
+    }
+    return `hsl(${hash % 360}, 60%, 40%)`;
   }
 
   protected sections(categories: SkillCategory[]): PageSection[] {

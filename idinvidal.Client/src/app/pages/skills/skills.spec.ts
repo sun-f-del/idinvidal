@@ -6,13 +6,14 @@ import { SkillCategory } from '../../core/models';
 import { Skills } from './skills';
 
 describe('Skills', () => {
-  // jsdom 沒有 ResizeObserver
+  // jsdom 沒有 ResizeObserver 與 dialog
   beforeEach(() => {
     vi.stubGlobal('ResizeObserver', class { observe() {} disconnect() {} });
+    HTMLDialogElement.prototype.showModal = function () { this.open = true; };
   });
   afterEach(() => vi.unstubAllGlobals());
 
-  it('shows where each skill was used instead of a self-rated level', async () => {
+  it('shows each skill as a chip, with usage and evidence revealed after clicking it', async () => {
     TestBed.configureTestingModule({
       providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()],
     });
@@ -34,9 +35,31 @@ describe('Skills', () => {
     await fixture.whenStable();
 
     const element = fixture.nativeElement as HTMLElement;
-    const usage = Array.from(element.querySelectorAll('.wall li'), (x) => x.querySelector('.muted')?.textContent);
-    expect(usage).toEqual(['用在 2 個專案，2019 年開始使用', '用在 1 個專案', '2022 年開始使用', undefined]);
+    const chips = Array.from(element.querySelectorAll<HTMLButtonElement>('.wall .chip'));
+    expect(chips.map((x) => x.querySelector('.label')?.textContent)).toEqual(['C#', 'Go', 'Redis', 'Rust']);
+    // 卡片本身不先顯示用量或證明連結，點開才看得到
+    expect(element.querySelector('.wall .muted')).toBeNull();
     expect(element.textContent).not.toMatch(/精通|熟悉|了解/);
-    expect(element.querySelector('a[href="/projects/a"]')?.parentElement?.textContent).toContain('專案 a：查詢調校');
+
+    chips[0].click();
+    await fixture.whenStable();
+    const dialog = element.querySelector('dialog')!;
+    expect((dialog as HTMLDialogElement).open).toBe(true);
+    expect(dialog.querySelector('h3')?.textContent).toBe('C#');
+    expect(dialog.querySelector('.muted')?.textContent).toBe('用在 2 個專案，2019 年開始使用');
+    expect(dialog.querySelector('a[href="/projects/a"]')?.parentElement?.textContent).toContain('專案 a：查詢調校');
+
+    chips[1].click();
+    await fixture.whenStable();
+    expect(dialog.querySelector('h3')?.textContent).toBe('Go');
+    expect(dialog.querySelector('.muted')?.textContent).toBe('用在 1 個專案');
+
+    chips[2].click();
+    await fixture.whenStable();
+    expect(dialog.querySelector('.muted')?.textContent).toBe('2022 年開始使用');
+
+    chips[3].click();
+    await fixture.whenStable();
+    expect(dialog.querySelector('.muted')).toBeNull();
   });
 });

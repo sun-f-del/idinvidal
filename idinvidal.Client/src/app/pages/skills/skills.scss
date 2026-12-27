@@ -1,22 +1,107 @@
 .wall {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
-  gap: 0 2.5rem;
-  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin: 0 0 1.5rem;
   padding: 0;
   list-style: none;
 }
 
-li {
-  margin-bottom: 1.5rem;
+.chip {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 2.75rem;
+  padding: 0.35rem 1rem 0.35rem 0.35rem;
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  background: var(--surface);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .chip:hover {
+    background: var(--surface-hover);
+  }
+}
+
+.chip:active {
+  background: var(--surface-pressed);
 }
 
 // 從其他頁面的技能連結過來時，標示是哪一項
-h3:focus {
+.chip:focus {
   outline: 2px solid var(--accent);
-  outline-offset: 3px;
+  outline-offset: 2px;
 }
 
-p {
+.icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  color: #fff;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+.icon.large {
+  width: 3.5rem;
+  height: 3.5rem;
+  margin-bottom: 0.75rem;
+  font-size: 1.1rem;
+}
+
+.label {
+  font-weight: 600;
+}
+
+dialog {
+  width: calc(100% - 2rem);
+  max-width: 28rem;
+  padding: 1.5rem;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink);
+}
+
+dialog::backdrop {
+  background: rgb(0 0 0 / 45%);
+}
+
+.detail h3 {
+  margin: 0 0 0.5rem;
+}
+
+.detail p {
   margin-bottom: 0.25rem;
+}
+
+.detail button {
+  min-height: 2.75rem;
+  margin-top: 1rem;
+  padding: 0.25rem 1rem;
+  border: 1px solid var(--ink-muted);
+  border-radius: 4px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .detail button:hover {
+    background: var(--surface-hover);
+  }
+}
+
+.detail button:active {
+  background: var(--surface-pressed);
 }

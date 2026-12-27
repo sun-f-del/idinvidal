@@ -7,17 +7,13 @@
       <h2 [id]="categoryAnchor(category.name)" tabindex="-1" class="kelly-heading">{{ category.name }}</h2>
       <ul class="wall">
         @for (skill of category.skills; track skill.name) {
-          <li class="soft-card">
-            <h3 [id]="anchor(skill.name)" tabindex="-1">{{ skill.name }}</h3>
-            @if (usage(skill); as text) {
-              <p class="muted">{{ text }}</p>
-            }
-            @for (evidence of skill.evidence; track evidence.projectSlug) {
-              <p>
-                <a [routerLink]="['/projects', evidence.projectSlug]">{{ evidence.projectTitle }}</a
-                >{{ evidence.note ? '：' + evidence.note : '' }}
-              </p>
-            }
+          <li>
+            <button type="button" class="chip" [id]="anchor(skill.name)" (click)="open(skill)">
+              <span class="icon" aria-hidden="true" [style.backgroundColor]="color(skill.name)">{{
+                initials(skill.name)
+              }}</span>
+              <span class="label">{{ skill.name }}</span>
+            </button>
           </li>
         }
       </ul>
@@ -28,3 +24,24 @@
 } @else {
   <app-load-message [status]="s.status" />
 }
+
+<dialog #dialog (close)="selected.set(null)">
+  @if (selected(); as skill) {
+    <div class="detail">
+      <span class="icon large" aria-hidden="true" [style.backgroundColor]="color(skill.name)">{{
+        initials(skill.name)
+      }}</span>
+      <h3>{{ skill.name }}</h3>
+      @if (usage(skill); as text) {
+        <p class="muted">{{ text }}</p>
+      }
+      @for (evidence of skill.evidence; track evidence.projectSlug) {
+        <p>
+          <a [routerLink]="['/projects', evidence.projectSlug]" (click)="dialog.close()">{{ evidence.projectTitle }}</a
+          >{{ evidence.note ? '：' + evidence.note : '' }}
+        </p>
+      }
+      <button type="button" (click)="dialog.close()">關閉</button>
+    </div>
+  }
+</dialog>
