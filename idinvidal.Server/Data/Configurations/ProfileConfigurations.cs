@@ -14,6 +14,7 @@ public class ProfileConfiguration : IEntityTypeConfiguration<Profile>
         builder.Property(x => x.Headline).HasMaxLength(100);
         builder.Property(x => x.Summary).HasMaxLength(1000);
         builder.Property(x => x.Story).HasMaxLength(2000);
+        builder.Property(x => x.Keywords).HasMaxLength(300);
         builder.Property(x => x.Email).HasMaxLength(254);
         builder.Property(x => x.Phone).HasMaxLength(30);
         builder.Property(x => x.Location).HasMaxLength(50);

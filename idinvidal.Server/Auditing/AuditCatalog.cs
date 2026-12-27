@@ -31,7 +31,8 @@ public static class AuditCatalog
         [typeof(Profile)] = new("個人資料", "FullName",
         [
             new("FullName", "姓名"), new("Headline", "定位一句話"), new("Summary", "摘要"), new("Story", "個人故事／動機"),
-            new("Email", "Email"), new("Phone", "電話"), new("Location", "所在地"), new("GitHubUrl", "GitHub 網址"), new("LinkedInUrl", "LinkedIn 網址"),
+            new("Keywords", "SEO 關鍵字"), new("Email", "Email"), new("Phone", "電話"), new("Location", "所在地"),
+            new("GitHubUrl", "GitHub 網址"), new("LinkedInUrl", "LinkedIn 網址"),
         ]),
         [typeof(Experience)] = new("工作經歷", "CompanyName",
         [

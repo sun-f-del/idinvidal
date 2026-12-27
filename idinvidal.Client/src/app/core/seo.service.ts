@@ -56,6 +56,13 @@ export class SeoService {
     this.meta.updateTag({ property: 'og:type', content: 'website' });
     this.meta.updateTag({ property: 'og:locale', content: 'zh_TW' });
 
+    if (this.owner?.fullName) {
+      this.meta.updateTag({ name: 'author', content: this.owner.fullName });
+    }
+    if (this.owner?.keywords) {
+      this.meta.updateTag({ name: 'keywords', content: this.owner.keywords });
+    }
+
     if (page.noIndex) {
       this.meta.updateTag({ name: 'robots', content: 'noindex' });
     } else {

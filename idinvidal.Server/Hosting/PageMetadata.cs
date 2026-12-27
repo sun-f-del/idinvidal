@@ -66,11 +66,13 @@ public partial class PageMetadata(
     {
         var profile = await content.GetProfileAsync(cancellationToken);
         var owner = profile is null ? SiteName : $"{profile.FullName} — {profile.Headline}";
+        var author = profile?.FullName;
+        var keywords = profile?.Keywords;
 
         if (projectSlug is not null)
         {
             return exists && await content.GetProjectAsync(projectSlug, cancellationToken) is { } project
-                ? new($"{project.Title}｜{owner}", project.Summary, $"/projects/{project.Slug}", DescribeProject(project, profile))
+                ? new($"{project.Title}｜{owner}", project.Summary, $"/projects/{project.Slug}", DescribeProject(project, profile), author, keywords)
                 : new($"找不到專案｜{owner}", "找不到這個專案。", null);
         }
         if (!exists)
@@ -82,13 +84,13 @@ public partial class PageMetadata(
             return profile is null
                 ? new(SiteName, "個人履歷：工作經歷、技能與專案。", "/")
                 : new(owner, $"{profile.Headline}。{profile.Summary}", "/",
-                    DescribeOwner(profile, await content.GetSkillsAsync(cancellationToken)));
+                    DescribeOwner(profile, await content.GetSkillsAsync(cancellationToken)), author, keywords);
         }
 
         // 舊網址，前台會轉到經歷頁
         var target = path.Equals("/qualifications", StringComparison.OrdinalIgnoreCase) ? "/experience" : path;
         return StaticPages.TryGetValue(target, out var page)
-            ? new($"{page.Title}｜{owner}", page.Description, target.ToLowerInvariant())
+            ? new($"{page.Title}｜{owner}", page.Description, target.ToLowerInvariant(), null, author, keywords)
             : throw new InvalidOperationException($"{nameof(StaticPages)} 沒有 {path}");
     }
 
@@ -163,6 +165,14 @@ public partial class PageMetadata(
         Meta("property", "og:description", description);
         Meta("property", "og:type", "website");
         Meta("property", "og:locale", "zh_TW");
+        if (page.Author is { Length: > 0 } author)
+        {
+            Meta("name", "author", author);
+        }
+        if (page.Keywords is { Length: > 0 } keywords)
+        {
+            Meta("name", "keywords", keywords);
+        }
         if (page.Path is null)
         {
             Meta("name", "robots", "noindex");
@@ -206,7 +216,10 @@ public partial class PageMetadata(
     }
 
     /// <param name="Path">標準網址的路徑，頁面不存在時為 null。</param>
-    private record Page(string Title, string Description, string? Path, JsonObject? StructuredData = null);
+    /// <param name="Keywords">個人資料的 SEO 關鍵字，以逗號分隔，沒有填寫時為 null。</param>
+    private record Page(
+        string Title, string Description, string? Path,
+        JsonObject? StructuredData = null, string? Author = null, string? Keywords = null);
 
     [GeneratedRegex("<title>.*?</title>", RegexOptions.Singleline)]
     private static partial Regex Title();

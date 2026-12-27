@@ -15,6 +15,9 @@ public class Profile : EntityBase
     /// <summary>個人故事／動機，顯示在首頁，選填。</summary>
     public string? Story { get; set; }
 
+    /// <summary>SEO 關鍵字，以逗號分隔，寫入每頁的 meta keywords，選填。</summary>
+    public string? Keywords { get; set; }
+
     /// <summary>不在網站公開，只供 PDF 使用。</summary>
     public string? Email { get; set; }
 

@@ -20,6 +20,7 @@ export interface Profile {
   headline: string;
   summary: string;
   story: string | null;
+  keywords: string | null;
   location: string | null;
   gitHubUrl: string | null;
   linkedInUrl: string | null;

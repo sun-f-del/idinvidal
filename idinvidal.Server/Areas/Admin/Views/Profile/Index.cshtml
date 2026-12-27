@@ -31,6 +31,12 @@
     <span asp-validation-for="Story" class="text-danger"></span>
 </div>
 <div class="mb-3">
+    <label asp-for="Keywords" class="form-label"></label>
+    <input asp-for="Keywords" class="form-control" aria-describedby="Keywords-hint" />
+    <div class="form-text" id="Keywords-hint">選填，以逗號分隔。寫在搜尋引擎 meta keywords，建議用跟你本人直接相關的具體詞彙，而非「工程師」這類通用詞。</div>
+    <span asp-validation-for="Keywords" class="text-danger"></span>
+</div>
+<div class="mb-3">
     <label asp-for="Location" class="form-label"></label>
     <input asp-for="Location" class="form-control" />
     <span asp-validation-for="Location" class="text-danger"></span>

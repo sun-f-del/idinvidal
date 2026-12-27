@@ -785,6 +785,10 @@ namespace idinvidal.Server.Data.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
+                    b.Property<string>("Keywords")
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
                     b.Property<string>("LinkedInUrl")
                         .HasMaxLength(300)
                         .HasColumnType("nvarchar(300)");

@@ -50,6 +50,9 @@ public class ProfileForm : ContentForm
     [Display(Name = "個人故事／動機"), StringLength(2000, ErrorMessage = MaxLength)]
     public string? Story { get; set; }
 
+    [Display(Name = "SEO 關鍵字"), StringLength(300, ErrorMessage = MaxLength)]
+    public string? Keywords { get; set; }
+
     [Display(Name = "所在地"), StringLength(50, ErrorMessage = MaxLength)]
     public string? Location { get; set; }
 
