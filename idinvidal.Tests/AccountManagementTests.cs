@@ -10,7 +10,7 @@ namespace idinvidal.Tests;
 
 public class AccountManagementTests(DatabaseFixture fixture) : IClassFixture<DatabaseFixture>, IAsyncLifetime
 {
-    private const string NewPassword = "my own long password";
+    private const string NewPassword = "my own long password"; // pragma: allowlist secret
 
     // 每次請求都重新驗證身分，並放寬限流
     private readonly IdinvidalServerFactory _factory = new("Production", fixture.ConnectionString, services =>

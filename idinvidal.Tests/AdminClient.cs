@@ -11,7 +11,7 @@ namespace idinvidal.Tests;
 public sealed partial class AdminClient(IdinvidalServerFactory factory)
 {
     public const string Email = "admin@example.test";
-    public const string Password = "correct horse battery";
+    public const string Password = "correct horse battery"; // pragma: allowlist secret
 
     public HttpClient Http { get; } = factory.CreateClient(new WebApplicationFactoryClientOptions
     {

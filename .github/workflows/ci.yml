@@ -30,6 +30,15 @@ jobs:
         run: dotnet list idinvidal.sln package --vulnerable --include-transitive
         continue-on-error: true
 
+      # Runner 內建的具名執行個體 SQLEXPRESS 預設不會啟動 SQL Server Browser，
+      # 連線時會找不到執行個體（錯誤 26），需要先手動啟動
+      - name: 啟動 SQL Server Browser（具名執行個體需要靠它解析連接埠）
+        run: |
+          Set-Service -Name "SQLBrowser" -StartupType Automatic
+          Start-Service -Name "SQLBrowser"
+          Start-Service -Name "MSSQL`$SQLEXPRESS"
+        shell: powershell
+
       - name: 單元測試與整合測試
         run: dotnet test idinvidal.Tests/idinvidal.Tests.csproj --no-build --configuration Release --logger "trx;LogFileName=test-results.trx"
 

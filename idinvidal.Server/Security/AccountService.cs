@@ -14,8 +14,8 @@ public record AccountResult(IdentityResult Result, string? Password = null);
 /// <summary>後台帳號的異動。帳號資料與操作紀錄在同一個交易內完成。</summary>
 public class AccountService(AppDbContext db, UserManager<IdentityUser> users, CurrentUser currentUser)
 {
-    // 不含容易看錯的 0、O、1、l、I
-    private const string PasswordCharacters = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789";
+    // 不含容易看錯的 0、O、1、l、I。字元集本身不是密碼。
+    private const string PasswordCharacters = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789"; // pragma: allowlist secret
 
     /// <summary>新增編輯者。</summary>
     public async Task<AccountResult> CreateAsync(string email)

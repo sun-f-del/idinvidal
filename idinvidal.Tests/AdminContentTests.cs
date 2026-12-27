@@ -226,7 +226,7 @@ public class AdminContentTests(DatabaseFixture fixture) : IClassFixture<Database
     [InlineData("+886 912 345 678", true)]
     [InlineData("abc", false)]
     [InlineData("12345", false)]
-    [InlineData("0912345678abc", false)]
+    [InlineData("0912345678abc", false)] // pragma: allowlist secret
     public void Phone_format_is_checked(string phone, bool valid)
     {
         var form = new ProfileForm { FullName = "x", Headline = "x", Summary = "x", Phone = phone };
