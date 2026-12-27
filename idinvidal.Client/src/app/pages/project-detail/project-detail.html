@@ -36,15 +36,15 @@
 
   <app-page-nav [sections]="sections(s.data)" />
 
-  <section class="result">
-    <h2 id="result" tabindex="-1">成果</h2>
+  <section class="result" data-aos="fade-up">
+    <h2 id="result" tabindex="-1" class="kelly-heading">成果</h2>
     <p class="text">{{ s.data.result }}</p>
   </section>
 
   @let screens = screenshots(s.data);
   @if (screens.length) {
-    <section class="screens">
-      <h2 id="screens" tabindex="-1">系統畫面</h2>
+    <section class="screens" data-aos="fade-up">
+      <h2 id="screens" tabindex="-1" class="kelly-heading">系統畫面</h2>
       <div class="grid">
         @for (image of screens; track image.url) {
           <app-image-viewer
@@ -61,21 +61,21 @@
   }
 
   <div class="details">
-    <section class="entry">
-      <h2 id="problem" tabindex="-1">問題</h2>
+    <section class="entry" data-aos="fade-up">
+      <h2 id="problem" tabindex="-1" class="kelly-heading">問題</h2>
       <div>
         <app-long-text label="問題" [text]="s.data.problem" />
       </div>
     </section>
-    <section class="entry">
-      <h2 id="solution" tabindex="-1">做法</h2>
+    <section class="entry" data-aos="fade-up">
+      <h2 id="solution" tabindex="-1" class="kelly-heading">做法</h2>
       <div>
         <app-long-text label="做法" [text]="s.data.solution" />
       </div>
     </section>
     @if (s.data.skills.length) {
-      <section class="entry">
-        <h2 id="skills" tabindex="-1">使用技能</h2>
+      <section class="entry" data-aos="fade-up">
+        <h2 id="skills" tabindex="-1" class="kelly-heading">使用技能</h2>
         <div>
           <ul>
             @for (skill of s.data.skills; track skill.name) {
@@ -89,8 +89,8 @@
       </section>
     }
     @if (s.data.improvements.length) {
-      <section class="entry">
-        <h2 id="improvements" tabindex="-1">改進紀錄</h2>
+      <section class="entry" data-aos="fade-up">
+        <h2 id="improvements" tabindex="-1" class="kelly-heading">改進紀錄</h2>
         <div>
           @for (item of s.data.improvements; track $index) {
             <details class="improvement box">
@@ -113,10 +113,18 @@
         </div>
       </section>
     }
+    @if (s.data.reflection; as reflection) {
+      <section class="entry" data-aos="fade-up">
+        <h2 id="reflection" tabindex="-1" class="kelly-heading">反思</h2>
+        <div>
+          <app-long-text label="反思" [text]="reflection" />
+        </div>
+      </section>
+    }
     @let files = documents(s.data);
     @if (files.length) {
-      <section class="entry">
-        <h2 id="documents" tabindex="-1">工程文件</h2>
+      <section class="entry" data-aos="fade-up">
+        <h2 id="documents" tabindex="-1" class="kelly-heading">工程文件</h2>
         <div>
           @for (document of files; track document.url) {
             @let caption = document.title + '（' + kindNames[document.kind] + '）';

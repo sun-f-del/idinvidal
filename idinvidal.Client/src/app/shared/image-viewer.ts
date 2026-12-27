@@ -44,6 +44,7 @@ export interface ViewerImage {
       </figcaption>
     </figure>
 
+    <!-- eslint-disable-next-line @angular-eslint/template/interactive-supports-focus -- native dialog 開啟時瀏覽器會自動管理焦點 -->
     <dialog #dialog [attr.aria-label]="current().caption" (close)="zoom.set(1)" (keydown)="onKey($event)">
       <div class="bar">
         @if (images().length > 1) {

@@ -182,7 +182,7 @@ public class PageMetadataTests
 
         public Task<ProjectDetailDto?> GetProjectAsync(string slug, CancellationToken cancellationToken) =>
             Task.FromResult(slug != "demo" ? null : new ProjectDetailDto(
-                "demo", ProjectTitle, "後端", ProjectSummary, "", "", "", new(2024, 1, 1), null, null, null, null,
+                "demo", ProjectTitle, "後端", ProjectSummary, "", "", "", null, new(2024, 1, 1), null, null, null, null,
                 [new("C#", null)], [],
                 [
                     new("流程", null, DocumentKind.Diagram, "/api/documents/1", true, 1),
@@ -192,5 +192,6 @@ public class PageMetadataTests
         public Task<IReadOnlyList<ExperienceDto>> GetExperiencesAsync(CancellationToken cancellationToken) => throw new NotSupportedException();
         public Task<IReadOnlyList<ProjectSummaryDto>> GetProjectsAsync(CancellationToken cancellationToken) => throw new NotSupportedException();
         public Task<QualificationsDto> GetQualificationsAsync(CancellationToken cancellationToken) => throw new NotSupportedException();
+        public Task<JobLinkDto?> GetJobLinkAsync(string slug, CancellationToken cancellationToken) => throw new NotSupportedException();
     }
 }

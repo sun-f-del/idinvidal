@@ -53,6 +53,7 @@ public record ProjectDetailDto(
     string Problem,
     string Solution,
     string Result,
+    string? Reflection,
     DateOnly StartDate,
     DateOnly? EndDate,
     string? RepoUrl,
@@ -63,6 +64,10 @@ public record ProjectDetailDto(
     IReadOnlyList<DocumentDto> Documents);
 
 public record ProjectSkillDto(string Name, string? Note);
+
+/// <param name="Headline">覆蓋首頁的定位一句話，null 代表不覆蓋。</param>
+/// <param name="FeaturedProjectSlugs">依序突顯的專案，前端依這個順序排列精選專案。</param>
+public record JobLinkDto(string? Headline, IReadOnlyList<string> FeaturedProjectSlugs);
 
 public record QualificationsDto(
     IReadOnlyList<EducationDto> Educations,

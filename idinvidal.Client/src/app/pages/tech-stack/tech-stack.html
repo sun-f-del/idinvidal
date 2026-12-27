@@ -1,0 +1,64 @@
+<h1>技術細節</h1>
+<p class="lead text">
+  這頁整理這個履歷網站用了哪些技術、怎麼架構，以及開發過程中幾個比較重要的取捨。系統介紹見<a
+    routerLink="/about-this-site"
+    >關於這個網站</a
+  >。
+</p>
+
+<app-page-nav [sections]="sections" />
+
+<section class="entry" data-aos="fade-up">
+  <h2 id="stack" tabindex="-1" class="kelly-heading">技術棧</h2>
+  <div>
+    <h3>後端</h3>
+    <ul class="wall">
+      <li class="soft-card">ASP.NET Core 10（.NET 10），同一個網站同時提供後台、公開 API 與建置完成的前台。</li>
+      <li class="soft-card">EF Core（SQL Server）。</li>
+      <li class="soft-card">ASP.NET Core Identity（後台登入與權限）。</li>
+      <li class="soft-card">QuestPDF（履歷 PDF）、SkiaSharp（圖片處理，MIT 授權）、MailKit（寄信）、QRCoder（MFA 驗證碼）、Serilog（日誌）。</li>
+    </ul>
+    <h3>前端</h3>
+    <ul class="wall">
+      <li class="soft-card">Angular 21，獨立元件（standalone components）與 signals，不使用 NgModule。</li>
+      <li class="soft-card">建置時預渲染成靜態 HTML，開啟後由瀏覽器接手（Server-Side Rendering + hydration）。</li>
+      <li class="soft-card">自訂 SCSS，沒有用 UI 套件，也沒有額外下載字型；版面與按鈕沿用 Kelly 範本的視覺（<code>.btn-kelly</code>、<code>.soft-card</code> 等），非直接套用 Bootstrap 元件樣式。</li>
+      <li class="soft-card">vitest 測試，測試檔跟元件放在一起。</li>
+    </ul>
+  </div>
+</section>
+
+<section class="entry" data-aos="fade-up">
+  <h2 id="architecture" tabindex="-1" class="kelly-heading">系統架構</h2>
+  <div>
+    <app-image-viewer url="/architecture.png" caption="系統架構圖" />
+    <app-long-text label="系統架構" [text]="architectureText" />
+  </div>
+</section>
+
+<section class="entry" data-aos="fade-up">
+  <h2 id="decisions" tabindex="-1" class="kelly-heading">關鍵決策</h2>
+  <div>
+    <ul class="wall">
+      <li class="soft-card">
+        <h3>公開內容用資料庫層級的唯讀檢視把關，而不是只靠程式判斷</h3>
+        <p class="text">
+          即使公開 API 的查詢條件寫錯，資料庫唯讀帳號本身就讀不到 <code>pub</code> 以外的資料，等於多一層跟程式碼邏輯無關的防線。
+        </p>
+      </li>
+      <li class="soft-card">
+        <h3>後台每個操作都寫入操作紀錄（Audit Log）</h3>
+        <p class="text">新增這類表單欄位時，系統會用測試強制要求同步登記到稽核清單，避免欄位改了但沒人知道是誰改的。</p>
+      </li>
+      <li class="soft-card">
+        <h3>公開 API 跟 PDF 履歷讀同一份資料庫內容</h3>
+        <p class="text">避免網站跟 PDF 各自維護一份履歷文字，內容不同步。</p>
+      </li>
+      <li class="soft-card">
+        <h3>職缺客製連結只調整呈現順序，不能竄改履歷事實</h3>
+        <p class="text">針對不同職缺調整首頁定位與精選專案順序，但背後是同一份經歷資料，不會為了投某個職缺就另外編一套說法。</p>
+      </li>
+      <!-- TODO：面試後可以再補一兩個印象深刻的技術取捨，例如效能調校或某次重構的前因後果 -->
+    </ul>
+  </div>
+</section>

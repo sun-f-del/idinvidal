@@ -43,6 +43,8 @@ export class Contact {
   }
 
   protected errorOf(name: FieldName): string {
+    // name 的型別是封閉的 FieldName 聯集，不是外部輸入，以下索引不是真正的物件注入風險
+    // eslint-disable-next-line security/detect-object-injection
     const control = this.form.controls[name];
     if (control.valid || !(control.touched || this.submitted())) {
       return '';
@@ -51,6 +53,7 @@ export class Contact {
       return `最多 ${control.getError('maxlength').requiredLength} 個字`;
     }
     return control.hasError('email') ? 'Email 格式不正確'
+      // eslint-disable-next-line security/detect-object-injection
       : { name: '請輸入姓名', email: '請輸入 Email', message: '請輸入訊息' }[name];
   }
 
@@ -80,6 +83,8 @@ export class Contact {
   }
 
   private focusFirstInvalid(): void {
+    // n 的型別是封閉的 FieldName 聯集，不是外部輸入，以下索引不是真正的物件注入風險
+    // eslint-disable-next-line security/detect-object-injection
     const name = (['name', 'email', 'message'] as const).find((n) => this.form.controls[n].invalid);
     this.host.nativeElement.querySelector<HTMLElement>(`#${name}`)?.focus();
   }

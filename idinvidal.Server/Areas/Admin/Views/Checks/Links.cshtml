@@ -1,0 +1,29 @@
+@using idinvidal.Server.Areas.Admin.Controllers
+@using idinvidal.Server.Auditing
+@using idinvidal.Server.Publishing
+@model List<LinkIssue>
+@{
+    ViewData["Title"] = "連結檢查";
+}
+<h1 class="h3">連結檢查</h1>
+<p>逐一打開 GitHub/LinkedIn、專案的原始碼/展示網站/操作影片，以及證照查證連結，確認還能開啟。只檢查網址本身能不能連上，無法確認內容是否正確。</p>
+<p><a asp-action="Index">返回發布檢查</a></p>
+
+@if (Model.Count == 0)
+{
+    <p class="text-success">沒有發現失效的連結。</p>
+}
+else
+{
+    <ul class="list-group mb-4">
+        @foreach (var issue in Model)
+        {
+            var isProfile = issue.EntityType == "Profile";
+            <li class="list-group-item">
+                <span class="badge text-bg-warning">連結失效</span>
+                <a asp-controller="@ChecksController.Editors[issue.EntityType]" asp-action="@(isProfile ? "Index" : "Edit")" asp-route-id="@(isProfile ? "" : issue.EntityId)">@AuditCatalog.TypeLabel(issue.EntityType)：@issue.Title</a>
+                <div>@issue.Field：<a href="@issue.Url" target="_blank" rel="noreferrer">@issue.Url</a> — @issue.Problem</div>
+            </li>
+        }
+    </ul>
+}

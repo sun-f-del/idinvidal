@@ -97,6 +97,11 @@ public class DraftContentTests
                 new() { SkillId = 3, Selected = true, EvidenceNote = "說明" },
                 new() { SkillId = 4 },
             },
+            _ when type == typeof(List<JobLinkProjectInput>) => new List<JobLinkProjectInput>
+            {
+                new() { ProjectId = 3, Selected = true, SortOrder = 1 },
+                new() { ProjectId = 4 },
+            },
             _ => throw new NotSupportedException($"請為 {type} 加上測試值"),
         };
     }

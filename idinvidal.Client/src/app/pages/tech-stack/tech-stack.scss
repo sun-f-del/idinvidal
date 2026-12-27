@@ -1,0 +1,17 @@
+// 跟技能頁同一套卡片牆樣式，讓清單呈現成一張張卡片，而不是整塊底色
+.wall {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+  gap: 1rem 1.5rem;
+  margin: 0 0 1.5rem;
+  padding: 0;
+  list-style: none;
+}
+
+h3 {
+  margin: 1.5rem 0 0.5rem;
+}
+
+h3:first-child {
+  margin-top: 0;
+}

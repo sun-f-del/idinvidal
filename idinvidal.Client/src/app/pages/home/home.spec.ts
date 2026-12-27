@@ -1,7 +1,7 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
 import { ProjectSummary, SkillCategory } from '../../core/models';
 import { Home } from './home';
 
@@ -19,9 +19,14 @@ describe('Home', () => {
     },
   ];
 
-  function setup() {
+  function setup(jobSlug: string | null = null) {
     TestBed.configureTestingModule({
-      providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()],
+      providers: [
+        provideRouter([]),
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        { provide: ActivatedRoute, useValue: { snapshot: { paramMap: convertToParamMap(jobSlug ? { jobSlug } : {}) } } },
+      ],
     });
     const fixture = TestBed.createComponent(Home);
     fixture.detectChanges();
@@ -64,6 +69,18 @@ describe('Home', () => {
     expect(element.querySelector('.proof')).toBeNull();
     expect(element.querySelector('.hero')?.classList).not.toContain('split');
     expect(element.querySelector('.card a')?.getAttribute('href')).toBe('/projects/plain');
+  });
+
+  it('overrides the headline and featured project order when visited through a job link', async () => {
+    const { fixture, http, element } = setup('backend-a');
+    http.expectOne('/api/projects').flush([project('plain', true, '/api/documents/1'), project('chosen', false, '/api/documents/5')]);
+    http.expectOne('/api/skills').flush(skills);
+    http.expectOne('/api/job-links/backend-a').flush({ headline: '後端工程師', featuredProjectSlugs: ['chosen'] });
+    await fixture.whenStable();
+
+    expect(element.querySelector('h1')?.textContent).toContain('後端工程師');
+    const titles = Array.from(element.querySelectorAll('.card h3'), (x) => x.textContent);
+    expect(titles).toEqual(['chosen']);
   });
 
   it('keeps the profile when other content fails to load', async () => {

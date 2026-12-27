@@ -78,6 +78,12 @@ h3 {
   font-size: 1.0625rem;
 }
 
+// 頁內錨點（頁面導覽、技能頁的技能/分類連結）跳轉的目標都是 tabindex="-1" 的標題本身，
+// 固定頁首會把它蓋住一部分，所以要讓捲動停的位置往下留一點空間
+[tabindex='-1'][id] {
+  scroll-margin-top: 5rem;
+}
+
 p {
   margin: 0 0 0.75rem;
 }
@@ -101,6 +107,12 @@ a {
 .muted {
   color: var(--ink-muted);
   font-variant-numeric: tabular-nums;
+}
+
+.badge-expired {
+  margin-left: 0.25rem;
+  color: var(--error);
+  font-weight: 700;
 }
 
 .lead {
@@ -351,6 +363,22 @@ a {
     margin: 0 0 0.75rem;
     padding-left: 1.5rem;
   }
+}
+
+// 套用 Kelly 範本視覺（vendor/kelly）時，.entry 原本的上邊線跟範本自己的邊框/陰影重複，拿掉即可
+.entry.resume-item,
+.entry.soft-card {
+  border-top: 0;
+}
+
+.entry.resume-item {
+  padding-left: 1.25rem;
+  margin-bottom: 0.5rem;
+}
+
+.entry.soft-card {
+  padding: 1.5rem;
+  margin-bottom: 1.5rem;
 }
 
 // 系統畫面縮圖，裁成相同比例並保留上半部

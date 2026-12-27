@@ -21,4 +21,7 @@ public interface IPublicContentService
     Task<ProjectDetailDto?> GetProjectAsync(string slug, CancellationToken cancellationToken);
 
     Task<QualificationsDto> GetQualificationsAsync(CancellationToken cancellationToken);
+
+    /// <returns>找不到這個連結時為 null。</returns>
+    Task<JobLinkDto?> GetJobLinkAsync(string slug, CancellationToken cancellationToken);
 }

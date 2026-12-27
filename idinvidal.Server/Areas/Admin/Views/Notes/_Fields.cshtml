@@ -1,0 +1,32 @@
+@model NoteForm
+<div class="row">
+    <div class="col-lg-8 mb-3">
+        <label asp-for="Title" class="form-label"></label>
+        <input asp-for="Title" class="form-control" />
+        <span asp-validation-for="Title" class="text-danger"></span>
+    </div>
+    <div class="col-lg-4 mb-3">
+        <label asp-for="RecordedDate" class="form-label"></label>
+        <input asp-for="RecordedDate" type="date" asp-format="{0:yyyy-MM-dd}" class="form-control" />
+        <span asp-validation-for="RecordedDate" class="text-danger"></span>
+    </div>
+</div>
+<div class="mb-3">
+    <label asp-for="Content" class="form-label"></label>
+    <textarea asp-for="Content" class="form-control" aria-describedby="Content-hint" rows="5"></textarea>
+    <div class="form-text" id="Content-hint">今天解了什麼問題、怎麼查出來的、結果如何，越具體越好，面試被追問時才有東西可以講。</div>
+    <span asp-validation-for="Content" class="text-danger"></span>
+</div>
+<div class="row">
+    <div class="col-lg-6 mb-3">
+        <label asp-for="Tags" class="form-label"></label>
+        <input asp-for="Tags" class="form-control" aria-describedby="Tags-hint" placeholder="例如：衝突,效能" />
+        <div class="form-text" id="Tags-hint">面試前可以依標籤篩選這份清單。</div>
+        <span asp-validation-for="Tags" class="text-danger"></span>
+    </div>
+    <div class="col-lg-6 mb-3">
+        <label asp-for="ProjectId" class="form-label"></label>
+        <select asp-for="ProjectId" asp-items="Model.ProjectOptions" class="form-select"><option value="">（無）</option></select>
+        <span asp-validation-for="ProjectId" class="text-danger"></span>
+    </div>
+</div>

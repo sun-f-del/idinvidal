@@ -18,6 +18,7 @@ public static class AuditCatalog
     // 一對多的內容併入主資料，以整份清單比較
     public const string AchievementsField = "Achievements";
     public const string SkillsField = "ProjectSkills";
+    public const string JobLinkProjectsField = "Projects";
 
     private static readonly AuditField Sort = new("SortOrder", "排序");
     private static readonly AuditField Published = new("IsPublished", "公開");
@@ -40,7 +41,8 @@ public static class AuditCatalog
         [typeof(Project)] = new("專案", "Title",
         [
             new("Title", "專案名稱"), new("Slug", "網址代稱"), new("ClientName", "客戶名稱"), new("Role", "擔任角色"),
-            new("Summary", "摘要"), new("Problem", "問題"), new("Solution", "做法"), new("Result", "成果"), StartDate, EndDate,
+            new("Summary", "摘要"), new("Problem", "問題"), new("Solution", "做法"), new("Result", "成果"),
+            new("Reflection", "反思"), StartDate, EndDate,
             new("RepoUrl", "原始碼網址"), new("DemoUrl", "展示網址"), new("VideoUrl", "影片網址"),
             new("ExperienceId", "所屬經歷", typeof(Experience)),
             new(SkillsField, "使用技能"), new("IsFeatured", "精選"), Sort, Published,
@@ -74,6 +76,16 @@ public static class AuditCatalog
             new("CredentialUrl", "查證網址"), Sort, Published,
         ]),
         [typeof(LanguageSkill)] = new("語言", "Name", [new("Name", "語言"), new("Level", "程度"), Sort, Published]),
+        [typeof(ExperienceNote)] = new("經歷素材", "Title",
+        [
+            new("Title", "標題"), new("RecordedDate", "日期"), new("Content", "內容"), new("Tags", "標籤"),
+            new("ProjectId", "相關專案", typeof(Project)),
+        ]),
+        [typeof(JobLink)] = new("職缺連結", "Label",
+        [
+            new("Slug", "網址代稱"), new("Label", "名稱"), new("HeadlineOverride", "定位一句話（覆蓋）"),
+            new(JobLinkProjectsField, "精選專案順序"),
+        ]),
         // 只記錄管理者的刪除，且不保存訪客個資
         [typeof(ContactMessage)] = new("聯絡訊息", "Id", []),
     };

@@ -20,6 +20,11 @@ export const serverRoutes: ServerRoute[] = [
     },
   },
   {
+    // 職缺連結只給收到連結的人看，不公開列出所有網址代稱，因此不預先產生，只在瀏覽器渲染
+    path: 'for/:jobSlug',
+    renderMode: RenderMode.Client,
+  },
+  {
     path: '**',
     renderMode: RenderMode.Prerender,
   },

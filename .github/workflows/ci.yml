@@ -1,0 +1,103 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  backend:
+    # Windows runner 內建 SQL Server，整合測試需要真的資料庫，跟本機開發環境一致
+    runs-on: windows-latest
+    env:
+      IDINVIDAL_TEST_SQLSERVER: "(local)\\SQLEXPRESS"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: 還原套件
+        run: dotnet restore idinvidal.sln
+
+      # SecurityCodeScan 的原始碼掃描結果會在這一步以 build 警告呈現
+      - name: 建置（含原始碼掃描 SecurityCodeScan）
+        run: dotnet build idinvidal.sln --no-restore --configuration Release
+
+      - name: 相依套件弱點掃描（含測試專案）
+        run: dotnet list idinvidal.sln package --vulnerable --include-transitive
+        continue-on-error: true
+
+      - name: 單元測試與整合測試
+        run: dotnet test idinvidal.Tests/idinvidal.Tests.csproj --no-build --configuration Release --logger "trx;LogFileName=test-results.trx"
+
+      - name: 上傳測試報告
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-test-results
+          path: idinvidal.Tests/TestResults/test-results.trx
+
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: idinvidal.Client
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: idinvidal.Client/package-lock.json
+
+      - name: 安裝套件
+        run: npm ci
+
+      - name: 相依套件弱點掃描
+        run: npm audit
+        continue-on-error: true
+
+      - name: 原始碼掃描（ESLint + eslint-plugin-security）
+        run: npx ng lint
+
+      - name: 建置
+        run: npx ng build --configuration development
+
+      - name: 單元測試
+        run: npx ng test --watch=false
+
+  secrets-scan:
+    # 掃整個 repo（前後端都算在內）有沒有不小心留下的金鑰、連線字串等
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: 安裝 detect-secrets
+        run: pip install detect-secrets
+
+      - name: 掃描密鑰與憑證
+        run: |
+          detect-secrets scan --all-files \
+            --exclude-files '(^|[\\/])(node_modules|bin|obj|\.angular|dist|\.git|coverage|TestResults)([\\/]|$)' \
+            --exclude-files 'package-lock\.json$' \
+            . > detect-secrets-report.json
+          python -c "
+          import json, sys
+          data = json.load(open('detect-secrets-report.json', encoding='utf-8'))
+          results = data.get('results', {})
+          total = sum(len(v) for v in results.values())
+          if total:
+              for fname, items in results.items():
+                  for it in items:
+                      print(f\"{fname}:{it.get('line_number')} - {it.get('type')}\")
+              sys.exit(1)
+          print('no secrets found')
+          "

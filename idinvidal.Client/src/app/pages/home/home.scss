@@ -5,10 +5,17 @@
   font-size: max(0.5em, 1.0625rem);
 }
 
+// 底色延伸到視窗兩側，跟下方「精選專案」區塊用同一招。往上拉滿 main 原本的上邊距，
+// 避免底色跟頁首中間卡一段沒有顏色的白邊；拉上去的距離改用 padding 補回來，文字位置不變。
 .hero {
   display: grid;
   gap: 1.5rem 2.5rem;
   align-items: center;
+  margin: calc(-1 * clamp(1.5rem, 6vw, 4rem)) 0 1.5rem;
+  padding: clamp(1.5rem, 6vw, 4rem) 0 2rem;
+  background: var(--surface-hover);
+  box-shadow: 0 0 0 100vmax var(--surface-hover);
+  clip-path: inset(0 -100vmax);
 
   > * {
     min-width: 0;
@@ -94,10 +101,23 @@
 .band-title {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: 0.25rem 1.5rem;
   margin-bottom: 1.5rem;
+}
+
+// 邊框按鈕在底色區塊裡看起來像外來的方塊，改用粗體字＋箭頭，跟區塊融在一起但仍看得出能點
+.see-all {
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+
+  @media (hover: hover) {
+    &:hover {
+      text-decoration: underline;
+    }
+  }
 }
 
 .cards {

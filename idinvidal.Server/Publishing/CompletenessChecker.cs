@@ -57,7 +57,7 @@ public class CompletenessChecker(AppDbContext db)
             .OrderBy(x => x.SortOrder).ThenByDescending(x => x.StartDate)
             .Select(x => new
             {
-                x.Id, x.Title, x.Result,
+                x.Id, x.Title, x.Result, x.Reflection,
                 HasSkill = x.ProjectSkills.Any(),
                 HasEvidence = db.ProjectDocuments.Any(d => d.ProjectId == x.Id) || db.ImprovementRecords.Any(r => r.ProjectId == x.Id),
             })
@@ -67,7 +67,8 @@ public class CompletenessChecker(AppDbContext db)
             AddItem("Projects", "Edit", x.Id, $"專案：{x.Title}",
                 HasNumber(x.Result) ? null : NoNumber,
                 x.HasSkill ? null : "沒有勾選使用的技能",
-                x.HasEvidence ? null : "沒有工程文件或改進紀錄");
+                x.HasEvidence ? null : "沒有工程文件或改進紀錄",
+                string.IsNullOrWhiteSpace(x.Reflection) ? "沒有寫反思，面試被追問時比較難展開" : null);
         }
 
         var improvements = await db.ImprovementRecords.AsNoTracking()

@@ -172,6 +172,9 @@ public class ProjectForm : PeriodForm
     [Display(Name = "成果"), Required(ErrorMessage = Required), StringLength(2000, ErrorMessage = MaxLength)]
     public string Result { get; set; } = "";
 
+    [Display(Name = "反思"), StringLength(2000, ErrorMessage = MaxLength)]
+    public string? Reflection { get; set; }
+
     [Display(Name = "原始碼網址"), StringLength(300, ErrorMessage = MaxLength), RegularExpression(HttpUrlPattern, ErrorMessage = HttpUrl)]
     public string? RepoUrl { get; set; }
 
@@ -254,4 +257,57 @@ public class SkillForm : PublishableForm, IValidatableObject
             yield return new ValidationResult("開始使用年份不能晚於今年", [nameof(StartedYear)]);
         }
     }
+}
+
+public class NoteForm : ContentForm
+{
+    [Display(Name = "標題"), Required(ErrorMessage = Required), StringLength(100, ErrorMessage = MaxLength)]
+    public string Title { get; set; } = "";
+
+    [Display(Name = "日期"), Required(ErrorMessage = Required), NotFuture]
+    public DateOnly? RecordedDate { get; set; }
+
+    [Display(Name = "內容"), Required(ErrorMessage = Required), StringLength(2000, ErrorMessage = MaxLength)]
+    public string Content { get; set; } = "";
+
+    [Display(Name = "標籤（用逗號分隔，例如：衝突,效能）"), StringLength(200, ErrorMessage = MaxLength)]
+    public string? Tags { get; set; }
+
+    [Display(Name = "相關專案")]
+    public int? ProjectId { get; set; }
+
+    [BindNever, ValidateNever]
+    public List<SelectListItem> ProjectOptions { get; set; } = [];
+}
+
+public class JobLinkProjectInput
+{
+    public int ProjectId { get; set; }
+
+    [BindNever, ValidateNever]
+    public string Name { get; set; } = "";
+
+    public bool Selected { get; set; }
+
+    [Display(Name = "順序（數字小的在前）"), Range(0, 999, ErrorMessage = "{0}必須介於 {1} 到 {2}")]
+    public int SortOrder { get; set; }
+}
+
+public class JobLinkForm : ContentForm
+{
+    [Display(Name = "網址代稱"), Required(ErrorMessage = Required), StringLength(100, ErrorMessage = MaxLength)]
+    [RegularExpression("^[a-z0-9]+(-[a-z0-9]+)*$", ErrorMessage = "{0}只能使用小寫英文、數字和連字號，例如 backend-a")]
+    public string Slug
+    {
+        get;
+        set => field = value?.ToLowerInvariant() ?? "";
+    } = "";
+
+    [Display(Name = "名稱（後台用，方便辨識，不會顯示在前台）"), Required(ErrorMessage = Required), StringLength(100, ErrorMessage = MaxLength)]
+    public string Label { get; set; } = "";
+
+    [Display(Name = "定位一句話（覆蓋，選填）"), StringLength(100, ErrorMessage = MaxLength)]
+    public string? HeadlineOverride { get; set; }
+
+    public List<JobLinkProjectInput> Projects { get; set; } = [];
 }

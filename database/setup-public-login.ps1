@@ -6,7 +6,7 @@
   執行前請先完成 Migration。可重複執行，每次都會更換密碼。
 #>
 param(
-    [string]$Server = 'localhost',
+    [string]$Server = 'LAPTOP-54MC68KJ\SQLEXPRESS',
     [string]$Database = 'idinvidal'
 )
 $ErrorActionPreference = 'Stop'

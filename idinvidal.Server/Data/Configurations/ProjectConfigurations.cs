@@ -18,6 +18,7 @@ public class ProjectConfiguration : IEntityTypeConfiguration<Project>
         builder.Property(x => x.Problem).HasMaxLength(2000);
         builder.Property(x => x.Solution).HasMaxLength(2000);
         builder.Property(x => x.Result).HasMaxLength(2000);
+        builder.Property(x => x.Reflection).HasMaxLength(2000);
         builder.Property(x => x.RepoUrl).HasMaxLength(300);
         builder.Property(x => x.DemoUrl).HasMaxLength(300);
         builder.Property(x => x.VideoUrl).HasMaxLength(300);

@@ -1,0 +1,37 @@
+<h1>關於這個網站</h1>
+<p class="lead text">
+  這個履歷網站本身也是一個作品：從需求、架構到畫面，都是我自己規劃，並善用 AI
+  工具加速開發的過程。這頁介紹這套系統做了什麼；技術細節見<a routerLink="/tech-stack">技術頁</a>。
+</p>
+
+<app-page-nav [sections]="sections" />
+
+<section class="entry" data-aos="fade-up">
+  <h2 id="what" tabindex="-1" class="kelly-heading">這是什麼</h2>
+  <div>
+    <app-long-text label="這是什麼" [text]="whatText" />
+  </div>
+</section>
+
+<section class="entry" data-aos="fade-up">
+  <h2 id="features" tabindex="-1" class="kelly-heading">功能一覽</h2>
+  <div>
+    <ul class="wall">
+      <li class="soft-card"><strong>公開前台</strong>：首頁、經歷、技能、專案詳細頁，含 SEO 與無障礙設計。</li>
+      <li class="soft-card"><strong>後台管理系統</strong>：所有內容（經歷、專案、技能、證照等）都可在後台編輯、發布，含操作紀錄與帳號管理。</li>
+      <li class="soft-card"><strong>資料健檢</strong>：後台會自動檢查內容是否完整、連結是否有效，發布前先提醒。</li>
+      <li class="soft-card"><strong>職缺客製連結</strong>：針對不同職缺產生專屬網址，調整首頁定位與精選專案順序，但不竄改履歷事實。</li>
+      <li class="soft-card"><strong>經歷素材庫</strong>：只給自己看的面試準備筆記，依標籤整理，面試前快速複習。</li>
+      <li class="soft-card"><strong>圖片與 PDF 處理</strong>：上傳圖片自動轉成 WebP 並產生多種尺寸；履歷可一鍵下載為 PDF。</li>
+    </ul>
+    <!-- TODO：面試後補充系統畫面截圖或操作影片 -->
+  </div>
+</section>
+
+<section class="entry" data-aos="fade-up">
+  <h2 id="ai" tabindex="-1" class="kelly-heading">與 AI 合作開發</h2>
+  <div>
+    <app-long-text label="與 AI 合作開發" [text]="aiText" />
+    <p class="text">開發過程中累積的技術決策與取捨，整理在<a routerLink="/tech-stack">技術頁</a>。</p>
+  </div>
+</section>

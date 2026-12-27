@@ -15,7 +15,9 @@ describe('App', () => {
     await fixture.whenStable();
 
     const links = (fixture.nativeElement as HTMLElement).querySelectorAll('nav a');
-    expect(Array.from(links, (a) => a.textContent?.trim())).toEqual(['首頁', '經歷', '技能', '專案', '聯絡我']);
+    expect(Array.from(links, (a) => a.textContent?.trim())).toEqual([
+      '首頁', '經歷', '技能', '專案', '關於網站', '技術細節', '聯絡我',
+    ]);
   });
 
   it('opens the menu and closes it with Escape or after choosing a page', async () => {

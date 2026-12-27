@@ -27,10 +27,9 @@ describe('Projects', () => {
     const { harness, element, shown } = await open('/projects', [project('a', 'C#'), project('b', 'Go'), project('c', 'C#'), project('d')]);
     expect(shown()).toEqual(['a', 'b', 'c', 'd']);
 
-    const select = element.querySelector('select')!;
-    expect(Array.from(select.options, (x) => x.textContent)).toEqual(['全部', 'C#（2）', 'Go（1）']);
-    select.value = 'C#';
-    select.dispatchEvent(new Event('change'));
+    const buttons = () => Array.from(element.querySelectorAll<HTMLButtonElement>('.portfolio-filters button'));
+    expect(buttons().map((x) => x.textContent?.trim())).toEqual(['全部', 'C#（2）', 'Go（1）']);
+    buttons()[1].click();
     await harness.fixture.whenStable();
 
     expect(shown()).toEqual(['a', 'c']);
@@ -51,10 +50,16 @@ describe('Projects', () => {
   it('applies the skill in the address, and shows everything when it is unknown', async () => {
     const { harness, element, shown } = await open('/projects?skill=Go', [project('a', 'C#'), project('b', 'Go')]);
     expect(shown()).toEqual(['b']);
-    expect(element.querySelector('select')?.value).toBe('Go');
+    const active = () => element.querySelector('.portfolio-filters button.filter-active')?.textContent?.trim();
+    expect(active()).toBe('Go（1）');
 
     await harness.navigateByUrl('/projects?skill=Unknown');
     expect(shown()).toEqual(['a', 'b']);
-    expect(element.querySelector('select')).toBeNull();
+    expect(element.querySelector('.portfolio-filters')).toBeNull();
+  });
+
+  it('shows a message instead of crashing when there are no projects yet', async () => {
+    const { element } = await open('/projects', []);
+    expect(element.textContent).toContain('內容準備中');
   });
 });

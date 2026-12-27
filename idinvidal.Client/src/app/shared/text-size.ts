@@ -7,7 +7,7 @@ const STORAGE_KEY = 'text-size';
 @Component({
   selector: 'app-text-size',
   template: `
-    <div class="row" role="group" aria-labelledby="text-size-label">
+    <div class="text-size-group" role="group" aria-labelledby="text-size-label">
       <span id="text-size-label">文字大小</span>
       <div class="sizes">
         @for (size of sizes; track size.percent) {
@@ -19,13 +19,10 @@ const STORAGE_KEY = 'text-size';
     </div>
   `,
   styles: `
-    .row {
+    .text-size-group {
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
-      justify-content: flex-end;
-      gap: 0 0.75rem;
-      padding-top: 0.25rem;
+      gap: 0 0.5rem;
     }
 
     .sizes {
@@ -35,18 +32,38 @@ const STORAGE_KEY = 'text-size';
 
     span {
       color: var(--ink-muted);
+      white-space: nowrap;
     }
 
     button {
-      min-width: 2.75rem;
-      min-height: 2.75rem;
-      padding: 0.25rem 0.75rem;
+      min-width: 2.25rem;
+      min-height: 2.25rem;
+      padding: 0.125rem 0.5rem;
       border: 1px solid transparent;
       border-radius: 4px;
       background: none;
       color: var(--accent);
       font: inherit;
+      font-size: 0.875rem;
       cursor: pointer;
+    }
+
+    // 窄螢幕時跟 logo、選單按鈕擠在同一列，先收起文字說明，只留按鈕（label 仍留給螢幕報讀器）
+    @media (max-width: 36rem) {
+      #text-size-label {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+      }
+
+      button {
+        min-width: 2rem;
+        min-height: 2rem;
+        padding: 0.125rem 0.375rem;
+      }
     }
 
     @media (hover: hover) {
@@ -66,7 +83,7 @@ const STORAGE_KEY = 'text-size';
 
     /* 沒有 JavaScript 時按鈕無作用，因此不顯示 */
     @media (scripting: none) {
-      .row {
+      .text-size-group {
         display: none;
       }
     }

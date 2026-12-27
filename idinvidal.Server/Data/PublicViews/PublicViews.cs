@@ -57,6 +57,7 @@ public class PublicProject
     public required string Problem { get; init; }
     public required string Solution { get; init; }
     public required string Result { get; init; }
+    public string? Reflection { get; init; }
     public DateOnly StartDate { get; init; }
     public DateOnly? EndDate { get; init; }
     public bool IsFeatured { get; init; }
@@ -66,6 +67,21 @@ public class PublicProject
 
     /// <summary>所屬經歷未公開時為 null。</summary>
     public int? ExperienceId { get; init; }
+    public int SortOrder { get; init; }
+}
+
+public class PublicJobLink
+{
+    public int Id { get; init; }
+    public required string Slug { get; init; }
+    public string? HeadlineOverride { get; init; }
+}
+
+/// <summary>專案未公開時整筆不會出現，前端依剩下的順序呈現即可。</summary>
+public class PublicJobLinkProject
+{
+    public int JobLinkId { get; init; }
+    public required string ProjectSlug { get; init; }
     public int SortOrder { get; init; }
 }
 

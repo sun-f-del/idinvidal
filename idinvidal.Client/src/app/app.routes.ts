@@ -7,6 +7,11 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/home/home').then((m) => m.Home),
   },
   {
+    // 依職缺調整首頁標題與精選專案順序，經歷事實不變
+    path: 'for/:jobSlug',
+    loadComponent: () => import('./pages/home/home').then((m) => m.Home),
+  },
+  {
     path: 'experience',
     loadComponent: () => import('./pages/experience/experience').then((m) => m.Experience),
   },
@@ -31,6 +36,14 @@ export const routes: Routes = [
   {
     path: 'contact',
     loadComponent: () => import('./pages/contact/contact').then((m) => m.Contact),
+  },
+  {
+    path: 'about-this-site',
+    loadComponent: () => import('./pages/about-site/about-site').then((m) => m.AboutSite),
+  },
+  {
+    path: 'tech-stack',
+    loadComponent: () => import('./pages/tech-stack/tech-stack').then((m) => m.TechStack),
   },
   {
     path: '**',

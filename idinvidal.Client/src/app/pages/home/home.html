@@ -2,16 +2,16 @@
 @if (s.status === 'ready') {
   @let p = projects();
   @let hero = p.status === 'ready' ? heroOf(p.data) : undefined;
-  <div class="hero" [class.split]="hero">
+  <div class="hero" [class.split]="hero" data-aos="fade-in">
     <div>
       <h1>
         <span class="name">{{ s.data.fullName }}</span>
-        {{ s.data.headline }}
+        {{ headlineOverride() ?? s.data.headline }}
       </h1>
       <p class="lead text">{{ s.data.summary }}</p>
 
       <div class="actions">
-        <a class="button" routerLink="/projects">看專案</a>
+        <a class="button btn-kelly" routerLink="/projects">看專案</a>
         <app-cv-download class="wide-only" />
       </div>
 
@@ -47,8 +47,8 @@
     @for (section of sections; track section.type) {
       @let items = ofType(s.data.highlights, section.type);
       @if (items.length) {
-        <section class="entry">
-          <h2>{{ section.title }}</h2>
+        <section class="entry section" data-aos="fade-up">
+          <h2 class="kelly-heading">{{ section.title }}</h2>
           <div>
             @for (item of items; track $index) {
               <div class="item">
@@ -69,16 +69,16 @@
     @if (p.status === 'ready') {
       @let featured = featuredOf(p.data);
       @if (featured.length) {
-        <section class="band">
+        <section class="band" data-aos="fade-up">
           <div class="band-title">
-            <h2>精選專案</h2>
-            <a routerLink="/projects">所有專案</a>
+            <h2 class="kelly-heading">精選專案</h2>
+            <a class="see-all" routerLink="/projects">所有專案 <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
           </div>
           <div class="cards">
             @for (project of featured; track project.slug) {
               <!-- 代表專案的圖片已在頁首，這裡不重複 -->
               @let image = project === hero ? null : project.thumbnailUrl;
-              <article class="card" [class.lead-card]="project === hero" [class.with-screen]="image">
+              <article class="card soft-card" [class.lead-card]="project === hero" [class.with-screen]="image">
                 @if (image) {
                   <img
                     class="screen"
@@ -109,8 +109,8 @@
     @if (k.status === 'ready') {
       @let proven = withEvidence(k.data);
       @if (proven.length) {
-        <section class="entry">
-          <h2>技能與佐證</h2>
+        <section class="entry section" data-aos="fade-up">
+          <h2 class="kelly-heading">技能與佐證</h2>
           <ul class="tags">
             @for (skill of proven; track skill.name) {
               <li>

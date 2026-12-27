@@ -33,7 +33,9 @@ public class AuditLogTests(DatabaseFixture fixture) : IClassFixture<DatabaseFixt
             var fields = AuditCatalog.Types[entity.ClrType].Fields;
             var expected = entity.GetProperties().Select(x => x.Name).Except(AuditCatalog.IgnoredFields);
             Assert.Equal(expected.Order(),
-                fields.Select(x => x.Name).Except([AuditCatalog.AchievementsField, AuditCatalog.SkillsField]).Order());
+                fields.Select(x => x.Name)
+                    .Except([AuditCatalog.AchievementsField, AuditCatalog.SkillsField, AuditCatalog.JobLinkProjectsField])
+                    .Order());
 
             // 外部鍵必須以名稱記錄
             foreach (var key in entity.GetForeignKeys())

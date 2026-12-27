@@ -91,6 +91,9 @@ public sealed class DatabaseFixture : IAsyncLifetime
             NewHighlight("有公開佐證", openProject, published: true),
             NewHighlight("佐證未公開", hiddenProject, published: true),
             NewHighlight(Secret, null, published: false));
+
+        var jobLink = new JobLink { Slug = "demo", Label = Secret };
+        db.AddRange(jobLink, new JobLinkProject { JobLink = jobLink, Project = openProject, SortOrder = 0 });
     }
 
     private static IEnumerable<object> NewEvidence(Project project, string text, bool published) =>

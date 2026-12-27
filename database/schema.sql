@@ -873,3 +873,143 @@ END;
 COMMIT;
 GO
 
+BEGIN TRANSACTION;
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261227024140_AddProjectReflection'
+)
+BEGIN
+    ALTER TABLE [Project] ADD [Reflection] nvarchar(2000) NULL;
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261227024140_AddProjectReflection'
+)
+BEGIN
+    EXEC (N'ALTER VIEW pub.Project AS
+    SELECT p.Id, p.Slug, p.Title, p.Role, p.Summary, p.Problem, p.Solution, p.Result, p.Reflection,
+           p.StartDate, p.EndDate, p.IsFeatured, p.RepoUrl, p.DemoUrl, p.VideoUrl,
+           e.Id AS ExperienceId, p.SortOrder
+    FROM dbo.Project AS p
+    LEFT JOIN dbo.Experience AS e ON e.Id = p.ExperienceId AND e.IsPublished = 1
+    WHERE p.IsPublished = 1');
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261227024140_AddProjectReflection'
+)
+BEGIN
+    INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
+    VALUES (N'20261227024140_AddProjectReflection', N'10.0.16');
+END;
+
+COMMIT;
+GO
+
+BEGIN TRANSACTION;
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261227030356_AddNotesAndJobLinks'
+)
+BEGIN
+    CREATE TABLE [ExperienceNote] (
+        [Id] int NOT NULL IDENTITY,
+        [RecordedDate] date NOT NULL,
+        [Title] nvarchar(100) NOT NULL,
+        [Content] nvarchar(2000) NOT NULL,
+        [Tags] nvarchar(200) NULL,
+        [ProjectId] int NULL,
+        [CreatedAt] datetime2(0) NOT NULL,
+        [UpdatedAt] datetime2(0) NOT NULL,
+        [RowVersion] rowversion NOT NULL,
+        CONSTRAINT [PK_ExperienceNote] PRIMARY KEY ([Id]),
+        CONSTRAINT [FK_ExperienceNote_Project_ProjectId] FOREIGN KEY ([ProjectId]) REFERENCES [Project] ([Id]) ON DELETE SET NULL
+    );
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261227030356_AddNotesAndJobLinks'
+)
+BEGIN
+    CREATE TABLE [JobLink] (
+        [Id] int NOT NULL IDENTITY,
+        [Slug] varchar(100) NOT NULL,
+        [Label] nvarchar(100) NOT NULL,
+        [HeadlineOverride] nvarchar(100) NULL,
+        [CreatedAt] datetime2(0) NOT NULL,
+        [UpdatedAt] datetime2(0) NOT NULL,
+        [RowVersion] rowversion NOT NULL,
+        CONSTRAINT [PK_JobLink] PRIMARY KEY ([Id])
+    );
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261227030356_AddNotesAndJobLinks'
+)
+BEGIN
+    CREATE TABLE [JobLinkProject] (
+        [JobLinkId] int NOT NULL,
+        [ProjectId] int NOT NULL,
+        [SortOrder] int NOT NULL,
+        CONSTRAINT [PK_JobLinkProject] PRIMARY KEY ([JobLinkId], [ProjectId]),
+        CONSTRAINT [FK_JobLinkProject_JobLink_JobLinkId] FOREIGN KEY ([JobLinkId]) REFERENCES [JobLink] ([Id]) ON DELETE CASCADE,
+        CONSTRAINT [FK_JobLinkProject_Project_ProjectId] FOREIGN KEY ([ProjectId]) REFERENCES [Project] ([Id]) ON DELETE NO ACTION
+    );
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261227030356_AddNotesAndJobLinks'
+)
+BEGIN
+    CREATE INDEX [IX_ExperienceNote_ProjectId] ON [ExperienceNote] ([ProjectId]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261227030356_AddNotesAndJobLinks'
+)
+BEGIN
+    CREATE UNIQUE INDEX [IX_JobLink_Slug] ON [JobLink] ([Slug]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261227030356_AddNotesAndJobLinks'
+)
+BEGIN
+    CREATE INDEX [IX_JobLinkProject_ProjectId] ON [JobLinkProject] ([ProjectId]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261227030356_AddNotesAndJobLinks'
+)
+BEGIN
+    EXEC (N'CREATE VIEW pub.JobLink AS
+    SELECT Id, Slug, HeadlineOverride
+    FROM dbo.JobLink');
+
+    EXEC (N'CREATE VIEW pub.JobLinkProject AS
+    SELECT jlp.JobLinkId, p.Slug AS ProjectSlug, jlp.SortOrder
+    FROM dbo.JobLinkProject AS jlp
+    INNER JOIN dbo.Project AS p ON p.Id = jlp.ProjectId
+    WHERE p.IsPublished = 1');
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261227030356_AddNotesAndJobLinks'
+)
+BEGIN
+    INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
+    VALUES (N'20261227030356_AddNotesAndJobLinks', N'10.0.16');
+END;
+
+COMMIT;
+GO
+

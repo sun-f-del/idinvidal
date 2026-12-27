@@ -34,7 +34,7 @@ describe('ProjectDetailPage', () => {
     const { fixture, request, element } = await setup();
     const project: ProjectDetail = {
       slug: 'demo', title: '示範專案', role: '後端', summary: '摘要', problem: '問題', solution: '做法',
-      result: '成果', startDate: '2024-01-01', endDate: null, repoUrl: null, demoUrl: null, videoUrl: 'https://video.example/1',
+      result: '成果', reflection: '反思', startDate: '2024-01-01', endDate: null, repoUrl: null, demoUrl: null, videoUrl: 'https://video.example/1',
       skills: [{ name: 'SQL Server', note: null }],
       improvements: [
         { title: '查詢變快', recordedDate: '2024-05-01', problem: '慢', cause: '缺索引', action: '加索引', verification: '量測三次' },
@@ -64,9 +64,10 @@ describe('ProjectDetailPage', () => {
     expect(element.querySelector('a[href="https://video.example/1"]')?.textContent).toBe('觀看操作影片');
     expect(element.textContent).toContain('PDF，2 KB');
     expect(element.querySelector('a[href="/skills#SQL-Server"]')?.textContent).toBe('SQL Server');
+    expect(element.querySelector('#reflection')).toBeTruthy();
     expect(document.title).toContain('示範專案');
     const jumps = Array.from(element.querySelectorAll('app-page-nav a'), (x) => x.textContent?.trim());
-    expect(jumps).toEqual(['成果', '系統畫面', '問題', '做法', '使用技能', '改進紀錄', '工程文件']);
+    expect(jumps).toEqual(['成果', '系統畫面', '問題', '做法', '使用技能', '改進紀錄', '反思', '工程文件']);
 
     // 上一個與下一個依列表順序
     TestBed.inject(HttpTestingController).expectOne('/api/projects').flush([{ slug: 'x', title: '甲' }, { slug: 'demo', title: '示範專案' }, { slug: 'y', title: '乙' }]);

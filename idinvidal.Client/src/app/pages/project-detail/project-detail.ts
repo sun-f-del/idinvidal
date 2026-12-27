@@ -245,6 +245,7 @@ export class ProjectDetailPage {
       { id: 'solution', label: '做法', show: true },
       { id: 'skills', label: '使用技能', show: project.skills.length },
       { id: 'improvements', label: '改進紀錄', show: project.improvements.length },
+      { id: 'reflection', label: '反思', show: !!project.reflection },
       { id: 'documents', label: '工程文件', show: this.documents(project).length },
     ].filter((x) => x.show);
   }

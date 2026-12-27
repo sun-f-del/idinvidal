@@ -17,6 +17,10 @@ public class Project : PublishableEntity
     public required string Problem { get; set; }
     public required string Solution { get; set; }
     public required string Result { get; set; }
+
+    /// <summary>踩過的坑、重做的話會怎麼改，面試被追問時最容易派上用場。沒有也能公開。</summary>
+    public string? Reflection { get; set; }
+
     public DateOnly StartDate { get; set; }
     public DateOnly? EndDate { get; set; }
     public bool IsFeatured { get; set; }

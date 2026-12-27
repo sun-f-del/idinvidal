@@ -1,0 +1,55 @@
+@model List<ContentListItem>
+@{
+    ViewData["Title"] = "經歷素材";
+    var tag = (string?)ViewData["Tag"];
+}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">經歷素材</h1>
+    <a asp-action="Create" class="btn btn-primary">新增</a>
+</div>
+<p>隨手記錄解決過的問題、怎麼查出來的、結果如何，面試前依標籤篩選出相關的素材。只給自己看，不會出現在前台。</p>
+
+<form method="get" class="row g-2 align-items-center mb-3">
+    <div class="col-auto">
+        <label for="tag" class="visually-hidden">依標籤篩選</label>
+        <input type="text" id="tag" name="tag" value="@tag" class="form-control" placeholder="依標籤篩選，例如：效能" />
+    </div>
+    <div class="col-auto">
+        <button class="btn btn-outline-secondary">篩選</button>
+        @if (!string.IsNullOrWhiteSpace(tag))
+        {
+            <a asp-action="Index" class="btn btn-link">清除</a>
+        }
+    </div>
+</form>
+
+@if (Model.Count == 0)
+{
+    <p>@(string.IsNullOrWhiteSpace(tag) ? "目前沒有資料。" : "沒有符合這個標籤的素材。")</p>
+}
+else
+{
+    <table class="table align-middle table-cards" role="table">
+        <thead role="rowgroup">
+            <tr role="row">
+                <th>標題</th>
+                <th>日期／標籤</th>
+                <th><span class="visually-hidden">操作</span></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr role="row">
+                    <td role="cell"><a asp-action="Edit" asp-route-id="@item.Id">@item.Title</a></td>
+                    <td role="cell">@item.Subtitle</td>
+                    <td role="cell" class="actions text-end text-nowrap">
+                        <form asp-action="Delete" asp-route-id="@item.Id" method="post" class="d-inline" data-confirm="確定要刪除「@item.Title」嗎？刪除後無法復原。">
+                            <button class="btn btn-sm btn-outline-danger">刪除</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

@@ -3,11 +3,11 @@
 @if (s.status === 'ready') {
   <app-page-nav [sections]="sections(s.data)" />
   @for (category of s.data; track category.name) {
-    <section>
-      <h2 [id]="categoryAnchor(category.name)" tabindex="-1">{{ category.name }}</h2>
+    <section class="section" data-aos="fade-up">
+      <h2 [id]="categoryAnchor(category.name)" tabindex="-1" class="kelly-heading">{{ category.name }}</h2>
       <ul class="wall">
         @for (skill of category.skills; track skill.name) {
-          <li>
+          <li class="soft-card">
             <h3 [id]="anchor(skill.name)" tabindex="-1">{{ skill.name }}</h3>
             @if (usage(skill); as text) {
               <p class="muted">{{ text }}</p>

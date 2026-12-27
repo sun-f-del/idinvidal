@@ -31,6 +31,7 @@ public class ProjectService(AppDbContext db, ContentSaver saver) : ContentServic
         Problem = entity.Problem,
         Solution = entity.Solution,
         Result = entity.Result,
+        Reflection = entity.Reflection,
         StartDate = entity.StartDate,
         EndDate = entity.EndDate,
         RepoUrl = entity.RepoUrl,
@@ -56,6 +57,7 @@ public class ProjectService(AppDbContext db, ContentSaver saver) : ContentServic
         entity.Problem = form.Problem;
         entity.Solution = form.Solution;
         entity.Result = form.Result;
+        entity.Reflection = form.Reflection;
         entity.StartDate = form.StartDate!.Value;
         entity.EndDate = form.EndDate;
         entity.RepoUrl = form.RepoUrl;

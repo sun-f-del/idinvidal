@@ -65,6 +65,12 @@
     <div class="form-text" id="Result-hint">寫出前後差異與量測方式。例如：預約登記從每筆 5 分鐘降到 1 分鐘，以一週 50 筆紀錄計算。</div>
     <span asp-validation-for="Result" class="text-danger"></span>
 </div>
+<div class="mb-3">
+    <label asp-for="Reflection" class="form-label"></label>
+    <textarea asp-for="Reflection" class="form-control" aria-describedby="Reflection-hint" rows="4"></textarea>
+    <div class="form-text" id="Reflection-hint">選填，但面試被追問「然後呢？」時最有用：踩過什麼坑？重做一次的話，會改什麼決定？</div>
+    <span asp-validation-for="Reflection" class="text-danger"></span>
+</div>
 
 <h2 class="form-section">連結與技能</h2>
 <div class="row">

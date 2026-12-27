@@ -49,6 +49,8 @@
       "problem": "原本的情況與受影響的人。",
       "solution": "你做的判斷與取捨。",
       "result": "前後差異與量測方式。",
+      // 選填。踩過的坑、重做的話會怎麼改，面試被追問時最有用
+      "reflection": null,
       "startDate": "2023-01-01",
       "endDate": "2023-08-31",
       "repoUrl": null,

@@ -1,36 +1,88 @@
 <a class="skip-link" href="#main" (click)="focusMain($event, main)">跳到主要內容</a>
-<header (keydown.escape)="closeMenu(toggle)">
-  <app-text-size class="text-size" />
-  <div class="bar">
-    <a class="brand" routerLink="/" (click)="menuOpen.set(false)">個人履歷</a>
-    <button
-      #toggle
-      type="button"
-      class="toggle"
-      aria-controls="menu"
-      [attr.aria-expanded]="menuOpen()"
-      (click)="menuOpen.set(!menuOpen())"
-    >
-      {{ menuOpen() ? '關閉' : '選單' }}
-    </button>
-    <nav id="menu" aria-label="主選單" [class.open]="menuOpen()" (click)="menuOpen.set(false)">
-      <a
-        routerLink="/"
-        routerLinkActive="active"
-        ariaCurrentWhenActive="page"
-        [routerLinkActiveOptions]="{ exact: true }"
-        >首頁</a
+
+<!-- eslint-disable-next-line @angular-eslint/template/interactive-supports-focus -- 監聽 Escape 讓選單裡的焦點元素可以關閉選單，header 本身不需要可聚焦 -->
+<header id="header" class="header d-flex align-items-center light-background sticky-top" (keydown.escape)="closeMenu(toggle)">
+  <div class="container-fluid position-relative d-flex align-items-center justify-content-between">
+    <a routerLink="/" class="logo d-flex align-items-center me-auto me-xl-0" (click)="menuOpen.set(false)">
+      <h1 class="sitename">{{ siteName() }}</h1>
+    </a>
+
+    <nav id="menu" class="navmenu" [class.open]="menuOpen()">
+      <ul>
+        <li>
+          <a
+            routerLink="/"
+            routerLinkActive="active"
+            ariaCurrentWhenActive="page"
+            [routerLinkActiveOptions]="{ exact: true }"
+            (click)="menuOpen.set(false)"
+            >首頁</a
+          >
+        </li>
+        <li>
+          <a routerLink="/experience" routerLinkActive="active" ariaCurrentWhenActive="page" (click)="menuOpen.set(false)">經歷</a>
+        </li>
+        <li>
+          <a routerLink="/skills" routerLinkActive="active" ariaCurrentWhenActive="page" (click)="menuOpen.set(false)">技能</a>
+        </li>
+        <li>
+          <a routerLink="/projects" routerLinkActive="active" ariaCurrentWhenActive="page" (click)="menuOpen.set(false)">專案</a>
+        </li>
+        <li>
+          <a routerLink="/about-this-site" routerLinkActive="active" ariaCurrentWhenActive="page" (click)="menuOpen.set(false)">關於網站</a>
+        </li>
+        <li>
+          <a routerLink="/tech-stack" routerLinkActive="active" ariaCurrentWhenActive="page" (click)="menuOpen.set(false)">技術細節</a>
+        </li>
+        <li>
+          <a class="button" routerLink="/contact" routerLinkActive="active" ariaCurrentWhenActive="page" (click)="menuOpen.set(false)">聯絡我</a>
+        </li>
+      </ul>
+      <button
+        #toggle
+        type="button"
+        class="toggle mobile-nav-toggle d-xl-none bi"
+        [class.bi-list]="!menuOpen()"
+        [class.bi-x]="menuOpen()"
+        aria-controls="menu"
+        [attr.aria-expanded]="menuOpen()"
+        (click)="menuOpen.set(!menuOpen())"
       >
-      <a routerLink="/experience" routerLinkActive="active" ariaCurrentWhenActive="page">經歷</a>
-      <a routerLink="/skills" routerLinkActive="active" ariaCurrentWhenActive="page">技能</a>
-      <a routerLink="/projects" routerLinkActive="active" ariaCurrentWhenActive="page">專案</a>
-      <a class="button" routerLink="/contact" routerLinkActive ariaCurrentWhenActive="page">聯絡我</a>
+        <span class="visually-hidden">{{ menuOpen() ? '關閉選單' : '開啟選單' }}</span>
+      </button>
     </nav>
+
+    <app-text-size class="text-size" />
   </div>
 </header>
+
 <main id="main" tabindex="-1" #main>
   <router-outlet />
 </main>
+
+<footer id="footer" class="footer light-background">
+  <div class="container">
+    <div class="copyright text-center">
+      <p>&copy; {{ year }} <strong class="px-1 sitename">{{ siteName() }}</strong></p>
+    </div>
+    <div class="social-links d-flex justify-content-center">
+      @if (profileLinks().gitHubUrl; as url) {
+        <a [href]="url" target="_blank" rel="noopener" aria-label="GitHub"><i class="bi bi-github" aria-hidden="true"></i></a>
+      }
+      @if (profileLinks().linkedInUrl; as url) {
+        <a [href]="url" target="_blank" rel="noopener" aria-label="LinkedIn"><i class="bi bi-linkedin" aria-hidden="true"></i></a>
+      }
+    </div>
+    <div class="credits">
+      <a routerLink="/experience">經歷</a> · <a routerLink="/projects">專案</a> · <a routerLink="/contact">聯絡我</a>
+    </div>
+    <!-- 版面骨架與樣式取自 Kelly 範本（reference/kelly），依授權條款保留以下連結 -->
+    <div class="credits">
+      Design by <a href="https://bootstrapmade.com/" target="_blank" rel="noopener">BootstrapMade</a>
+    </div>
+  </div>
+</footer>
+
 <!-- 手機固定列。聯絡頁不顯示（見 styles.scss），以免擋住表單 -->
 <div class="quick-actions" role="group" aria-label="快速操作">
   <app-cv-download label="下載 PDF" />

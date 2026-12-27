@@ -2,9 +2,9 @@
 @if (s.status === 'ready') {
   @let data = s.data;
   @if (data.educations.length) {
-    <h2 id="education" tabindex="-1">學歷</h2>
+    <h2 id="education" tabindex="-1" class="kelly-heading">學歷</h2>
     @for (item of data.educations; track $index) {
-      <div class="entry">
+      <div class="entry resume-item" data-aos="fade-up">
         <p class="muted">{{ item | period: '在學' }}</p>
         <div>
           <h3>{{ item.school }}</h3>
@@ -14,14 +14,17 @@
     }
   }
   @if (data.certifications.length) {
-    <h2 id="certification" tabindex="-1">證照</h2>
+    <h2 id="certification" tabindex="-1" class="kelly-heading">證照</h2>
     @for (item of data.certifications; track $index) {
-      <div class="entry">
+      <div class="entry resume-item" data-aos="fade-up">
         <p class="muted">{{ item.issuedDate | month }}</p>
         <div>
           <h3>{{ item.name }}</h3>
           <p>
             {{ item.issuer }}{{ item.expiryDate ? '，有效至 ' + (item.expiryDate | month) : '' }}
+            @if (isExpired(item.expiryDate)) {
+              <span class="badge-expired">已過期</span>
+            }
           </p>
           @if (item.credentialUrl; as url) {
             <p><a [href]="url" target="_blank" rel="noopener">查證連結</a></p>
@@ -31,9 +34,9 @@
     }
   }
   @if (data.languages.length) {
-    <h2 id="language" tabindex="-1">語言能力</h2>
+    <h2 id="language" tabindex="-1" class="kelly-heading">語言能力</h2>
     @for (item of data.languages; track item.name) {
-      <div class="entry">
+      <div class="entry resume-item" data-aos="fade-up">
         <h3>{{ item.name }}</h3>
         <div><p>{{ item.level }}</p></div>
       </div>

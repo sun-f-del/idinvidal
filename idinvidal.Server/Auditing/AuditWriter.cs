@@ -95,6 +95,11 @@ public class AuditWriter(AppDbContext db)
                 return Compare<ProjectSkill>(x => x.ProjectId == IdOf(entry),
                     items => items.Select(x => names.GetValueOrDefault(x.SkillId, $"編號 {x.SkillId}")
                         + (x.EvidenceNote is null ? "" : $"：{x.EvidenceNote}")).Order());
+
+            case AuditCatalog.JobLinkProjectsField:
+                var titles = await db.Projects.AsNoTracking().ToDictionaryAsync(x => x.Id, x => x.Title, cancellationToken);
+                return Compare<JobLinkProject>(x => x.JobLinkId == IdOf(entry),
+                    items => items.OrderBy(x => x.SortOrder).Select(x => titles.GetValueOrDefault(x.ProjectId, $"編號 {x.ProjectId}")));
         }
 
         var property = entry.Property(field.Name);

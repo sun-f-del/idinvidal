@@ -38,7 +38,7 @@ public abstract class ContentControllerBase<TEntity, TForm>(ContentService<TEnti
     }
 
     [HttpGet]
-    public async Task<IActionResult> Index()
+    public virtual async Task<IActionResult> Index()
     {
         ViewData["PublicPath"] = PublicPath;
         return View("List", await Service.GetListAsync());

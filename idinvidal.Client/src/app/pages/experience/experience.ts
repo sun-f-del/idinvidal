@@ -22,10 +22,10 @@ import { Qualifications } from './qualifications';
     @if (s.status === 'ready') {
       @if (s.data.experiences.length) {
         <app-timeline [experiences]="s.data.experiences" [projects]="s.data.projects" />
-        <h2 id="work" tabindex="-1">經歷說明</h2>
+        <h2 id="work" tabindex="-1" class="kelly-heading">經歷說明</h2>
       }
       @for (item of s.data.experiences; track item.id) {
-        <article class="entry">
+        <article class="entry resume-item" data-aos="fade-up">
           <p class="muted">{{ item | period }}</p>
           <div>
             <h3>{{ item.companyName }}｜{{ item.jobTitle }}</h3>

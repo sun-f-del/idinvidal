@@ -60,6 +60,12 @@ public class SkillIsProvenRule : PublishRule<Skill>
         facts.ProvenSkillIds.Contains(entity.Id) ? null : "沒有任何公開專案使用這項技能，不會出現在首頁";
 }
 
+public class CertificationNotExpiredRule : PublishRule<Certification>
+{
+    protected override string? Check(Certification entity, PublicFacts facts) =>
+        entity.ExpiryDate is { } expiry && expiry < DateOnly.FromDateTime(DateTime.UtcNow) ? "已過期，考慮續證或下架" : null;
+}
+
 public static class PublishCheckRegistration
 {
     public static IServiceCollection AddPublishChecks(this IServiceCollection services) => services
@@ -69,5 +75,6 @@ public static class PublishCheckRegistration
         .AddSingleton<IPublishRule, StrengthHasProjectRule>()
         .AddSingleton<IPublishRule, HighlightProjectIsPublicRule>()
         .AddSingleton<IPublishRule, SkillIsProvenRule>()
+        .AddSingleton<IPublishRule, CertificationNotExpiredRule>()
         .AddScoped<PublishChecker>();
 }

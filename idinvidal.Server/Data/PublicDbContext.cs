@@ -23,6 +23,8 @@ public class PublicDbContext(DbContextOptions<PublicDbContext> options) : DbCont
     public DbSet<PublicLanguageSkill> LanguageSkills => Set<PublicLanguageSkill>();
     public DbSet<PublicProjectDocument> ProjectDocuments => Set<PublicProjectDocument>();
     public DbSet<PublicImprovementRecord> ImprovementRecords => Set<PublicImprovementRecord>();
+    public DbSet<PublicJobLink> JobLinks => Set<PublicJobLink>();
+    public DbSet<PublicJobLinkProject> JobLinkProjects => Set<PublicJobLinkProject>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -38,5 +40,7 @@ public class PublicDbContext(DbContextOptions<PublicDbContext> options) : DbCont
         modelBuilder.Entity<PublicLanguageSkill>().HasNoKey().ToView("LanguageSkill", Schema);
         modelBuilder.Entity<PublicProjectDocument>().HasNoKey().ToView("ProjectDocument", Schema);
         modelBuilder.Entity<PublicImprovementRecord>().HasNoKey().ToView("ImprovementRecord", Schema);
+        modelBuilder.Entity<PublicJobLink>().HasNoKey().ToView("JobLink", Schema);
+        modelBuilder.Entity<PublicJobLinkProject>().HasNoKey().ToView("JobLinkProject", Schema);
     }
 }

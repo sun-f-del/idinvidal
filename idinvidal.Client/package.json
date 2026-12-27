@@ -20,17 +20,29 @@
     "@angular/platform-server": "^21.2.0",
     "@angular/router": "^21.2.0",
     "@angular/ssr": "^21.2.34",
+    "aos": "^2.3.4",
+    "bootstrap": "^5.3.9",
+    "bootstrap-icons": "^1.13.2",
+    "isotope-layout": "^3.0.6",
     "rxjs": "~7.8.0",
     "tslib": "^2.3.0"
   },
   "devDependencies": {
+    "@angular-eslint/builder": "^21.4.0",
+    "@angular-eslint/schematics": "^21.4.0",
     "@angular/build": "^21.2.34",
     "@angular/cli": "^21.2.34",
     "@angular/compiler-cli": "^21.2.0",
+    "@eslint/js": "^10.0.1",
+    "@types/aos": "^3.0.8",
+    "@types/isotope-layout": "^3.0.15",
     "@types/node": "^20.17.19",
+    "angular-eslint": "^21.4.0",
+    "eslint-plugin-security": "^4.2.1",
     "jsdom": "^28.0.0",
     "prettier": "^3.8.1",
     "typescript": "~5.9.2",
+    "typescript-eslint": "^8.77.0",
     "vitest": "^4.0.8"
   }
 }

@@ -40,7 +40,7 @@ public class PublicDataLeakTests(DatabaseFixture fixture) : IClassFixture<Databa
     public async Task Public_views_return_data_without_any_secret()
     {
         var views = await GetObjectNamesAsync("pub", "V");
-        Assert.Equal(12, views.Count);
+        Assert.Equal(14, views.Count);
 
         await using var reader = await fixture.OpenReaderConnectionAsync();
         foreach (var view in views)

@@ -4,6 +4,7 @@ using idinvidal.Server.Auditing;
 using idinvidal.Server.Caching;
 using idinvidal.Server.Contact;
 using idinvidal.Server.Data;
+using idinvidal.Server.Dev;
 using idinvidal.Server.Files;
 using idinvidal.Server.Hosting;
 using idinvidal.Server.Pdf;
@@ -16,6 +17,7 @@ using Serilog;
 var builder = WebApplication.CreateBuilder(args);
 
 var isSetAdmin = args.FirstOrDefault() == SetAdminCommand.Name;
+var isSeedDemo = args.FirstOrDefault() == SeedDemoCommand.Name;
 builder.AddInfrastructure();
 if (isSetAdmin)
 {
@@ -68,6 +70,12 @@ builder.Services.AddSingleton<UploadStore>();
 builder.Services.AddPublishChecks();
 builder.Services.AddContentServices();
 builder.Services.AddScoped<CompletenessChecker>();
+builder.Services.AddHttpClient(nameof(LinkChecker), client =>
+{
+    client.Timeout = TimeSpan.FromSeconds(10);
+    client.DefaultRequestHeaders.UserAgent.ParseAdd("idinvidal-link-check/1.0");
+});
+builder.Services.AddScoped<LinkChecker>();
 
 // 聯絡表單與通知信
 builder.Services.Configure<SmtpOptions>(builder.Configuration.GetSection("Smtp"));
@@ -98,6 +106,19 @@ var app = builder.Build();
 if (isSetAdmin)
 {
     return await SetAdminCommand.RunAsync(app.Services);
+}
+
+if (isSeedDemo)
+{
+    using var seedScope = app.Services.CreateScope();
+    await seedScope.ServiceProvider.GetRequiredService<AppDbContext>().Database.MigrateAsync();
+    return await SeedDemoCommand.RunAsync(app.Services);
+}
+
+if (app.Environment.IsDevelopment())
+{
+    using var scope = app.Services.CreateScope();
+    await scope.ServiceProvider.GetRequiredService<AppDbContext>().Database.MigrateAsync();
 }
 
 app.UseSerilogRequestLogging();

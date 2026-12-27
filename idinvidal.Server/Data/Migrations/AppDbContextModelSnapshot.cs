@@ -532,6 +532,55 @@ namespace idinvidal.Server.Data.Migrations
                     b.ToTable("ExperienceAchievement", (string)null);
                 });
 
+            modelBuilder.Entity("idinvidal.Server.Data.Entities.ExperienceNote", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Content")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetime2(0)");
+
+                    b.Property<int?>("ProjectId")
+                        .HasColumnType("int");
+
+                    b.Property<DateOnly>("RecordedDate")
+                        .HasColumnType("date");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<string>("Tags")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetime2(0)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ProjectId");
+
+                    b.ToTable("ExperienceNote", (string)null);
+                });
+
             modelBuilder.Entity("idinvidal.Server.Data.Entities.ImprovementRecord", b =>
                 {
                     b.Property<int>("Id")
@@ -598,6 +647,69 @@ namespace idinvidal.Server.Data.Migrations
                         {
                             t.HasCheckConstraint("CK_ImprovementRecord_Publish", "[IsPublished] = 0 OR [Verification] IS NOT NULL");
                         });
+                });
+
+            modelBuilder.Entity("idinvidal.Server.Data.Entities.JobLink", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetime2(0)");
+
+                    b.Property<string>("HeadlineOverride")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("Label")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<string>("Slug")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(100)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasPrecision(0)
+                        .HasColumnType("datetime2(0)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Slug")
+                        .IsUnique();
+
+                    b.ToTable("JobLink", (string)null);
+                });
+
+            modelBuilder.Entity("idinvidal.Server.Data.Entities.JobLinkProject", b =>
+                {
+                    b.Property<int>("JobLinkId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ProjectId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("int");
+
+                    b.HasKey("JobLinkId", "ProjectId");
+
+                    b.HasIndex("ProjectId");
+
+                    b.ToTable("JobLinkProject", (string)null);
                 });
 
             modelBuilder.Entity("idinvidal.Server.Data.Entities.LanguageSkill", b =>
@@ -796,6 +908,10 @@ namespace idinvidal.Server.Data.Migrations
 
                     b.Property<string>("Problem")
                         .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
+                    b.Property<string>("Reflection")
                         .HasMaxLength(2000)
                         .HasColumnType("nvarchar(2000)");
 
@@ -1090,6 +1206,16 @@ namespace idinvidal.Server.Data.Migrations
                     b.Navigation("Experience");
                 });
 
+            modelBuilder.Entity("idinvidal.Server.Data.Entities.ExperienceNote", b =>
+                {
+                    b.HasOne("idinvidal.Server.Data.Entities.Project", "Project")
+                        .WithMany()
+                        .HasForeignKey("ProjectId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("Project");
+                });
+
             modelBuilder.Entity("idinvidal.Server.Data.Entities.ImprovementRecord", b =>
                 {
                     b.HasOne("idinvidal.Server.Data.Entities.Project", "Project")
@@ -1097,6 +1223,25 @@ namespace idinvidal.Server.Data.Migrations
                         .HasForeignKey("ProjectId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+
+                    b.Navigation("Project");
+                });
+
+            modelBuilder.Entity("idinvidal.Server.Data.Entities.JobLinkProject", b =>
+                {
+                    b.HasOne("idinvidal.Server.Data.Entities.JobLink", "JobLink")
+                        .WithMany("Projects")
+                        .HasForeignKey("JobLinkId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("idinvidal.Server.Data.Entities.Project", "Project")
+                        .WithMany()
+                        .HasForeignKey("ProjectId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("JobLink");
 
                     b.Navigation("Project");
                 });
@@ -1166,6 +1311,11 @@ namespace idinvidal.Server.Data.Migrations
                 {
                     b.Navigation("Achievements");
 
+                    b.Navigation("Projects");
+                });
+
+            modelBuilder.Entity("idinvidal.Server.Data.Entities.JobLink", b =>
+                {
                     b.Navigation("Projects");
                 });
 

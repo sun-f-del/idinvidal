@@ -75,6 +75,7 @@ export interface ProjectDetail {
   problem: string;
   solution: string;
   result: string;
+  reflection: string | null;
   startDate: string;
   endDate: string | null;
   repoUrl: string | null;
@@ -125,6 +126,11 @@ export interface Certification {
   issuedDate: string;
   expiryDate: string | null;
   credentialUrl: string | null;
+}
+
+export interface JobLink {
+  headline: string | null;
+  featuredProjectSlugs: string[];
 }
 
 export interface Qualifications {

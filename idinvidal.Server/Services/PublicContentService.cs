@@ -144,9 +144,24 @@ public class PublicContentService(PublicDbContext db) : IPublicContentService
 
         return new ProjectDetailDto(
             project.Slug, project.Title, project.Role, project.Summary,
-            project.Problem, project.Solution, project.Result,
+            project.Problem, project.Solution, project.Result, project.Reflection,
             project.StartDate, project.EndDate, project.RepoUrl, project.DemoUrl, project.VideoUrl,
             skills, improvements, documents);
+    }
+
+    public async Task<JobLinkDto?> GetJobLinkAsync(string slug, CancellationToken cancellationToken)
+    {
+        var link = await db.JobLinks.SingleOrDefaultAsync(x => x.Slug == slug, cancellationToken);
+        if (link is null)
+        {
+            return null;
+        }
+        var slugs = await db.JobLinkProjects
+            .Where(x => x.JobLinkId == link.Id)
+            .OrderBy(x => x.SortOrder)
+            .Select(x => x.ProjectSlug)
+            .ToListAsync(cancellationToken);
+        return new JobLinkDto(link.HeadlineOverride, slugs);
     }
 
     public async Task<QualificationsDto> GetQualificationsAsync(CancellationToken cancellationToken) => new(
