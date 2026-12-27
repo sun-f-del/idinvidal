@@ -24,7 +24,10 @@ describe('SeoService', () => {
     expect(document.title).toBe('示範｜個人履歷');
     expect(data()).toBeNull();
 
-    seo.setOwner({ fullName: '王小明', headline: '工程師', summary: '', location: null, gitHubUrl: null, linkedInUrl: null, highlights: [] });
+    seo.setOwner({
+      fullName: '王小明', headline: '工程師', summary: '', story: null, keywords: null,
+      location: null, gitHubUrl: null, linkedInUrl: null, highlights: [],
+    });
     expect(document.title).toBe('示範｜王小明 — 工程師');
     expect(data().author).toEqual({
       '@type': 'Person', '@id': 'https://example.com/#person', name: '王小明', jobTitle: '工程師', url: 'https://example.com/',

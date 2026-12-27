@@ -32,7 +32,8 @@ describe('Home', () => {
     fixture.detectChanges();
     const http = TestBed.inject(HttpTestingController);
     http.expectOne('/api/profile').flush({
-      fullName: '王小明', headline: '工程師', summary: '簡介', location: null, gitHubUrl: null, linkedInUrl: null, highlights: [],
+      fullName: '王小明', headline: '工程師', summary: '簡介', story: null, keywords: null,
+      location: null, gitHubUrl: null, linkedInUrl: null, highlights: [],
     });
     return { fixture, http, element: fixture.nativeElement as HTMLElement };
   }
