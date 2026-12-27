@@ -8,6 +8,8 @@ namespace idinvidal.Tests;
 /// <summary>
 /// 建立獨立的暫時資料庫並套用 Migration，測試結束後刪除，不會碰到開發資料庫。
 /// 伺服器預設為 localhost，可用環境變數 IDINVIDAL_TEST_SQLSERVER 指定。
+/// 預設用 Windows 整合驗證；若同時設定 IDINVIDAL_TEST_SQLSERVER_USER／_PASSWORD
+/// （例如 CI 用 Linux 容器跑 SQL Server，沒有整合驗證可用），改用帳號密碼登入。
 /// </summary>
 public sealed class DatabaseFixture : IAsyncLifetime
 {
@@ -16,14 +18,30 @@ public sealed class DatabaseFixture : IAsyncLifetime
 
     private const string Reader = "test_reader";
 
-    public string ConnectionString { get; } = new SqlConnectionStringBuilder
+    public string ConnectionString { get; } = BuildConnectionString();
+
+    private static string BuildConnectionString()
     {
-        DataSource = Environment.GetEnvironmentVariable("IDINVIDAL_TEST_SQLSERVER") ?? "localhost",
-        InitialCatalog = $"idinvidal_test_{Guid.NewGuid():N}",
-        IntegratedSecurity = true,
-        TrustServerCertificate = true,
-        Pooling = false,
-    }.ConnectionString;
+        var user = Environment.GetEnvironmentVariable("IDINVIDAL_TEST_SQLSERVER_USER");
+        var password = Environment.GetEnvironmentVariable("IDINVIDAL_TEST_SQLSERVER_PASSWORD");
+        var builder = new SqlConnectionStringBuilder
+        {
+            DataSource = Environment.GetEnvironmentVariable("IDINVIDAL_TEST_SQLSERVER") ?? "localhost",
+            InitialCatalog = $"idinvidal_test_{Guid.NewGuid():N}",
+            TrustServerCertificate = true,
+            Pooling = false,
+        };
+        if (user is not null && password is not null)
+        {
+            builder.UserID = user;
+            builder.Password = password;
+        }
+        else
+        {
+            builder.IntegratedSecurity = true;
+        }
+        return builder.ConnectionString;
+    }
 
     public AppDbContext CreateContext() =>
         new(new DbContextOptionsBuilder<AppDbContext>().UseSqlServer(ConnectionString).Options);

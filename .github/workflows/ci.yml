@@ -8,10 +8,22 @@ on:
 
 jobs:
   backend:
-    # Windows runner 內建 SQL Server，整合測試需要真的資料庫，跟本機開發環境一致
-    runs-on: windows-latest
+    # windows-latest 其實沒有內建 SQL Server，改用容器跑真正的 SQL Server 做整合測試
+    runs-on: ubuntu-latest
+    services:
+      sqlserver:
+        image: mcr.microsoft.com/mssql/server:2022-latest
+        env:
+          ACCEPT_EULA: "Y"
+          MSSQL_SA_PASSWORD: "CiOnly_Passw0rd!" # pragma: allowlist secret
+        ports:
+          - 1433:1433
+        options: "--health-cmd=\"/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P 'CiOnly_Passw0rd!' -C -Q 'SELECT 1' || exit 1\" --health-interval=10s --health-timeout=5s --health-retries=10" # pragma: allowlist secret
     env:
-      IDINVIDAL_TEST_SQLSERVER: "(local)\\SQLEXPRESS"
+      # 容器沒有 Windows 整合驗證，改用帳號密碼登入；容器只在這次 CI 執行期間存在，密碼不是真正的機密
+      IDINVIDAL_TEST_SQLSERVER: "localhost,1433"
+      IDINVIDAL_TEST_SQLSERVER_USER: "sa"
+      IDINVIDAL_TEST_SQLSERVER_PASSWORD: "CiOnly_Passw0rd!" # pragma: allowlist secret
     steps:
       - uses: actions/checkout@v4
 
@@ -29,15 +41,6 @@ jobs:
       - name: 相依套件弱點掃描（含測試專案）
         run: dotnet list idinvidal.sln package --vulnerable --include-transitive
         continue-on-error: true
-
-      # Runner 內建的具名執行個體 SQLEXPRESS 預設不會啟動 SQL Server Browser，
-      # 連線時會找不到執行個體（錯誤 26），需要先手動啟動
-      - name: 啟動 SQL Server Browser（具名執行個體需要靠它解析連接埠）
-        run: |
-          Set-Service -Name "SQLBrowser" -StartupType Automatic
-          Start-Service -Name "SQLBrowser"
-          Start-Service -Name "MSSQL`$SQLEXPRESS"
-        shell: powershell
 
       - name: 單元測試與整合測試
         run: dotnet test idinvidal.Tests/idinvidal.Tests.csproj --no-build --configuration Release --logger "trx;LogFileName=test-results.trx"
