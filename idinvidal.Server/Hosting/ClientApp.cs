@@ -40,7 +40,8 @@ public static partial class ClientApp
     private static async Task ServePageAsync(
         HttpContext context, IPublicContentService content, PageMetadata metadata, AppStorage storage, PhysicalFileProvider files)
     {
-        var path = context.Request.Path.Value!.TrimEnd('/');
+        // 轉成小寫：網址代稱一律是小寫，統一轉換後查檔案才不會在 Linux（區分大小寫的檔案系統）上找不到
+        var path = context.Request.Path.Value!.TrimEnd('/').ToLowerInvariant();
         if (!HttpMethods.IsGet(context.Request.Method) && !HttpMethods.IsHead(context.Request.Method)
             || ServerPath().IsMatch(path))
         {
