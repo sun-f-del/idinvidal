@@ -113,3 +113,47 @@ jobs:
               sys.exit(1)
           print('no secrets found')
           "
+
+  deploy:
+    # 三項檢查都過、推到 main 分支才自動部署到 Azure
+    needs: [backend, frontend, secrets-scan]
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    env:
+      SITE_URL: https://idinvidal-api-cudza2c5h9bqfjhf.eastasia-01.azurewebsites.net
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: idinvidal.Client/package-lock.json
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+
+      # build:site 會連到 SITE_URL 抓目前內容，寫進建置結果，所以後端要先有資料才能成功
+      - name: 建置前台（SSG，寫入正式網址的內容）
+        working-directory: idinvidal.Client
+        run: |
+          npm ci
+          npm run build:site
+        env:
+          SITE_URL: ${{ env.SITE_URL }}
+          PRERENDER_API_URL: ${{ env.SITE_URL }}
+
+      # 只打包 Linux x64 原生函式庫，避免把 Windows/macOS 版本也包進去造成檔案過大
+      - name: 建置後端
+        run: dotnet publish idinvidal.Server -c Release -r linux-x64 --self-contained false -o publish
+
+      - name: 合併前台靜態檔案
+        run: cp -r idinvidal.Client/dist/idinvidal-client/browser publish/client
+
+      - name: 部署到 Azure App Service
+        uses: azure/webapps-deploy@v3
+        with:
+          app-name: idinvidal-api
+          publish-profile: ${{ secrets.AZURE_WEBAPP_PUBLISH_PROFILE }}
+          package: publish
