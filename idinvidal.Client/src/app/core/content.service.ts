@@ -2,7 +2,17 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { ReplaySubject, share, timer } from 'rxjs';
 import { CV_URL } from './site';
-import { ContactRequest, Experience, JobLink, Profile, ProjectDetail, ProjectSummary, Qualifications, SkillCategory } from './models';
+import {
+  ContactRequest,
+  Experience,
+  JobLink,
+  Profile,
+  ProjectDetail,
+  ProjectSummary,
+  Qualifications,
+  QualityCheck,
+  SkillCategory,
+} from './models';
 
 @Injectable({ providedIn: 'root' })
 export class ContentService {
@@ -47,5 +57,9 @@ export class ContentService {
 
   getJobLink(slug: string) {
     return this.http.get<JobLink>(`/api/job-links/${encodeURIComponent(slug)}`);
+  }
+
+  getQualityChecks() {
+    return this.http.get<QualityCheck[]>('/api/quality-checks');
   }
 }

@@ -48,6 +48,12 @@ public class AdminContentTests(DatabaseFixture fixture) : IClassFixture<Database
     [InlineData("/admin/skills/create")]
     [InlineData("/admin/skillcategories")]
     [InlineData("/admin/skillcategories/create")]
+    [InlineData("/admin/notes")]
+    [InlineData("/admin/notes/create")]
+    [InlineData("/admin/joblinks")]
+    [InlineData("/admin/joblinks/create")]
+    [InlineData("/admin/qualitychecks")]
+    [InlineData("/admin/qualitychecks/create")]
     public async Task Pages_render(string url) => await _admin.GetHtmlAsync(url);
 
     [Fact]

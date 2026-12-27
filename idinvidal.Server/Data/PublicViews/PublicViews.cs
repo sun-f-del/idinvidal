@@ -149,6 +149,16 @@ public class PublicProjectDocument
     public int SortOrder { get; init; }
 }
 
+public class PublicQualityCheck
+{
+    public int Id { get; init; }
+    public QualityCheckCategory Category { get; init; }
+    public QualityCheckStatus Status { get; init; }
+    public required string Summary { get; init; }
+    public string? DetailUrl { get; init; }
+    public DateOnly RanOn { get; init; }
+}
+
 public class PublicImprovementRecord
 {
     public int Id { get; init; }

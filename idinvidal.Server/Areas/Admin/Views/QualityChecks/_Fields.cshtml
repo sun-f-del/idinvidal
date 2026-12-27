@@ -1,0 +1,30 @@
+@model QualityCheckForm
+<div class="row">
+    <div class="col-lg-4 mb-3">
+        <label asp-for="Category" class="form-label"></label>
+        <select asp-for="Category" asp-items="Html.GetEnumSelectList<QualityCheckCategory>()" class="form-select"></select>
+        <span asp-validation-for="Category" class="text-danger"></span>
+    </div>
+    <div class="col-lg-4 mb-3">
+        <label asp-for="Status" class="form-label"></label>
+        <select asp-for="Status" asp-items="Html.GetEnumSelectList<QualityCheckStatus>()" class="form-select"></select>
+        <span asp-validation-for="Status" class="text-danger"></span>
+    </div>
+    <div class="col-lg-4 mb-3">
+        <label asp-for="RanOn" class="form-label"></label>
+        <input asp-for="RanOn" type="date" asp-format="{0:yyyy-MM-dd}" class="form-control" />
+        <span asp-validation-for="RanOn" class="text-danger"></span>
+    </div>
+</div>
+<div class="mb-3">
+    <label asp-for="Summary" class="form-label"></label>
+    <input asp-for="Summary" class="form-control" aria-describedby="Summary-hint" />
+    <div class="form-text" id="Summary-hint">簡短的結果描述，會直接顯示在公開的技術頁，例如「220/220 測試通過」。</div>
+    <span asp-validation-for="Summary" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="DetailUrl" class="form-label"></label>
+    <input asp-for="DetailUrl" class="form-control" aria-describedby="DetailUrl-hint" placeholder="https://github.com/..." />
+    <div class="form-text" id="DetailUrl-hint">選填，例如對應的 GitHub Actions 執行紀錄。</div>
+    <span asp-validation-for="DetailUrl" class="text-danger"></span>
+</div>

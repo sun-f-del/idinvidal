@@ -40,7 +40,7 @@ public class PublicDataLeakTests(DatabaseFixture fixture) : IClassFixture<Databa
     public async Task Public_views_return_data_without_any_secret()
     {
         var views = await GetObjectNamesAsync("pub", "V");
-        Assert.Equal(14, views.Count);
+        Assert.Equal(15, views.Count);
 
         await using var reader = await fixture.OpenReaderConnectionAsync();
         foreach (var view in views)
@@ -71,6 +71,7 @@ public class PublicDataLeakTests(DatabaseFixture fixture) : IClassFixture<Databa
 
         Assert.Single(await db.ProjectDocuments.ToListAsync());
         Assert.Single(await db.ImprovementRecords.ToListAsync());
+        Assert.Single(await db.QualityChecks.ToListAsync());
 
         var projects = await db.Projects.ToDictionaryAsync(p => p.Slug);
         Assert.Equal(2, projects.Count);

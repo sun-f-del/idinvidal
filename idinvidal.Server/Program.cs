@@ -18,6 +18,7 @@ var builder = WebApplication.CreateBuilder(args);
 
 var isSetAdmin = args.FirstOrDefault() == SetAdminCommand.Name;
 var isSeedDemo = args.FirstOrDefault() == SeedDemoCommand.Name;
+var isSeedQualityChecks = args.FirstOrDefault() == SeedQualityChecksCommand.Name;
 builder.AddInfrastructure();
 if (isSetAdmin)
 {
@@ -113,6 +114,13 @@ if (isSeedDemo)
     using var seedScope = app.Services.CreateScope();
     await seedScope.ServiceProvider.GetRequiredService<AppDbContext>().Database.MigrateAsync();
     return await SeedDemoCommand.RunAsync(app.Services);
+}
+
+if (isSeedQualityChecks)
+{
+    using var seedScope = app.Services.CreateScope();
+    await seedScope.ServiceProvider.GetRequiredService<AppDbContext>().Database.MigrateAsync();
+    return await SeedQualityChecksCommand.RunAsync(app.Services);
 }
 
 if (app.Environment.IsDevelopment())

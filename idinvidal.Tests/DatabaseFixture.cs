@@ -94,6 +94,12 @@ public sealed class DatabaseFixture : IAsyncLifetime
 
         var jobLink = new JobLink { Slug = "demo", Label = Secret };
         db.AddRange(jobLink, new JobLinkProject { JobLink = jobLink, Project = openProject, SortOrder = 0 });
+
+        db.Add(new QualityCheck
+        {
+            Category = QualityCheckCategory.UnitTest, Status = QualityCheckStatus.Pass,
+            Summary = "測試", RanOn = new DateOnly(2024, 1, 1),
+        });
     }
 
     private static IEnumerable<object> NewEvidence(Project project, string text, bool published) =>

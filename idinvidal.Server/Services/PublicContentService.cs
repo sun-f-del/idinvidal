@@ -164,6 +164,16 @@ public class PublicContentService(PublicDbContext db) : IPublicContentService
         return new JobLinkDto(link.HeadlineOverride, slugs);
     }
 
+    public async Task<IReadOnlyList<QualityCheckDto>> GetQualityChecksAsync(CancellationToken cancellationToken)
+    {
+        var checks = await db.QualityChecks.ToListAsync(cancellationToken);
+        return [.. checks
+            .GroupBy(x => x.Category)
+            .Select(g => g.OrderByDescending(x => x.RanOn).ThenByDescending(x => x.Id).First())
+            .OrderBy(x => x.Category)
+            .Select(x => new QualityCheckDto(x.Category, x.Status, x.Summary, x.DetailUrl, x.RanOn))];
+    }
+
     public async Task<QualificationsDto> GetQualificationsAsync(CancellationToken cancellationToken) => new(
         await db.Educations
             .OrderBy(x => x.SortOrder).ThenByDescending(x => x.StartDate).ThenBy(x => x.Id)

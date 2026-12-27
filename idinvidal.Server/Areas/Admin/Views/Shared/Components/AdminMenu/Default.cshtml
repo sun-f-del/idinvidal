@@ -11,6 +11,7 @@
         ]),
         ("專案佐證", [("Documents", "工程文件"), ("Improvements", "改進紀錄")]),
         ("求職工具", [("Notes", "經歷素材"), ("JobLinks", "職缺連結")]),
+        ("網站品質", [("QualityChecks", "品質檢查紀錄")]),
         ("工具", ViewContext.HttpContext.User.IsOwner()
             ? [("Pdf", "PDF 履歷"), ("AuditLogs", "操作紀錄"), ("Accounts", "帳號管理")]
             : [("Pdf", "PDF 履歷"), ("AuditLogs", "操作紀錄")]),

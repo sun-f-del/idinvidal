@@ -30,6 +30,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, CurrentUser? c
     public DbSet<ExperienceNote> ExperienceNotes => Set<ExperienceNote>();
     public DbSet<JobLink> JobLinks => Set<JobLink>();
     public DbSet<JobLinkProject> JobLinkProjects => Set<JobLinkProject>();
+    public DbSet<QualityCheck> QualityChecks => Set<QualityCheck>();
     public DbSet<ContactMessage> ContactMessages => Set<ContactMessage>();
     public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
     public DbSet<ContentDraft> ContentDrafts => Set<ContentDraft>();

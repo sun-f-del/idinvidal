@@ -15,3 +15,22 @@ h3 {
 h3:first-child {
   margin-top: 0;
 }
+
+// 狀態標籤顏色跟首頁其他提示色一致（--success/--warning/--error）
+.status {
+  margin-left: 0.5rem;
+  font-size: 0.8125rem;
+  font-weight: 700;
+
+  &.pass {
+    color: var(--success);
+  }
+
+  &.warn {
+    color: var(--warning);
+  }
+
+  &.fail {
+    color: var(--error);
+  }
+}

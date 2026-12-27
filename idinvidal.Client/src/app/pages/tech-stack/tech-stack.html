@@ -37,6 +37,40 @@
 </section>
 
 <section class="entry" data-aos="fade-up">
+  <h2 id="quality" tabindex="-1" class="kelly-heading">品質與安全把關</h2>
+  <div>
+    <p class="text">
+      每一類檢查最近一次的結果，記錄在後台可管理的資料表裡，不是寫死的文字。目前是本機跑完後手動登記；
+      等網站正式對外上線，就能接上 GitHub Actions 自動寫入。
+    </p>
+    @let s = qualityChecks();
+    @if (s.status === 'ready') {
+      <ul class="wall">
+        @for (check of s.data; track check.category) {
+          <li class="soft-card">
+            <h3>
+              {{ categoryNames[check.category] }}
+              <span class="status" [class]="check.status.toLowerCase()">{{ statusNames[check.status] }}</span>
+            </h3>
+            <p class="text">{{ check.summary }}</p>
+            <p class="muted">
+              {{ check.ranOn }}
+              @if (check.detailUrl) {
+                ｜<a [href]="check.detailUrl" target="_blank" rel="noopener">查看紀錄</a>
+              }
+            </p>
+          </li>
+        } @empty {
+          <p>尚未登記任何檢查結果。</p>
+        }
+      </ul>
+    } @else {
+      <app-load-message [status]="s.status" />
+    }
+  </div>
+</section>
+
+<section class="entry" data-aos="fade-up">
   <h2 id="decisions" tabindex="-1" class="kelly-heading">關鍵決策</h2>
   <div>
     <ul class="wall">

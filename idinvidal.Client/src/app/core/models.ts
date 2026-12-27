@@ -138,3 +138,15 @@ export interface Qualifications {
   certifications: Certification[];
   languages: { name: string; level: string }[];
 }
+
+export type QualityCheckCategory = 'UnitTest' | 'IntegrationTest' | 'Sast' | 'Sca' | 'SecretsScan' | 'Dast' | 'HostScan';
+export type QualityCheckStatus = 'Pass' | 'Warn' | 'Fail';
+
+/** 某一類品質／安全檢查最近一次的結果。 */
+export interface QualityCheck {
+  category: QualityCheckCategory;
+  status: QualityCheckStatus;
+  summary: string;
+  detailUrl: string | null;
+  ranOn: string;
+}

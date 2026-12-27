@@ -11,8 +11,11 @@ public static class ContentServiceRegistration
         .AddScoped<ExperienceService>()
         .AddScoped<HighlightService>()
         .AddScoped<ImprovementService>()
+        .AddScoped<JobLinkService>()
         .AddScoped<LanguageService>()
+        .AddScoped<NoteService>()
         .AddScoped<ProjectService>()
+        .AddScoped<QualityCheckService>()
         .AddScoped<SkillCategoryService>()
         .AddScoped<SkillService>();
 }

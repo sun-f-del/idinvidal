@@ -25,6 +25,7 @@ public class PublicDbContext(DbContextOptions<PublicDbContext> options) : DbCont
     public DbSet<PublicImprovementRecord> ImprovementRecords => Set<PublicImprovementRecord>();
     public DbSet<PublicJobLink> JobLinks => Set<PublicJobLink>();
     public DbSet<PublicJobLinkProject> JobLinkProjects => Set<PublicJobLinkProject>();
+    public DbSet<PublicQualityCheck> QualityChecks => Set<PublicQualityCheck>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -42,5 +43,6 @@ public class PublicDbContext(DbContextOptions<PublicDbContext> options) : DbCont
         modelBuilder.Entity<PublicImprovementRecord>().HasNoKey().ToView("ImprovementRecord", Schema);
         modelBuilder.Entity<PublicJobLink>().HasNoKey().ToView("JobLink", Schema);
         modelBuilder.Entity<PublicJobLinkProject>().HasNoKey().ToView("JobLinkProject", Schema);
+        modelBuilder.Entity<PublicQualityCheck>().HasNoKey().ToView("QualityCheck", Schema);
     }
 }

@@ -88,3 +88,7 @@ public record DocumentDto(
 
 public record ImprovementDto(
     string Title, DateOnly RecordedDate, string Problem, string Cause, string Action, string Verification);
+
+/// <summary>某一類品質／安全檢查最近一次的結果。</summary>
+public record QualityCheckDto(
+    QualityCheckCategory Category, QualityCheckStatus Status, string Summary, string? DetailUrl, DateOnly RanOn);

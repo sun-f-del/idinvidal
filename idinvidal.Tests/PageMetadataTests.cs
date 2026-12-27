@@ -193,5 +193,6 @@ public class PageMetadataTests
         public Task<IReadOnlyList<ProjectSummaryDto>> GetProjectsAsync(CancellationToken cancellationToken) => throw new NotSupportedException();
         public Task<QualificationsDto> GetQualificationsAsync(CancellationToken cancellationToken) => throw new NotSupportedException();
         public Task<JobLinkDto?> GetJobLinkAsync(string slug, CancellationToken cancellationToken) => throw new NotSupportedException();
+        public Task<IReadOnlyList<QualityCheckDto>> GetQualityChecksAsync(CancellationToken cancellationToken) => throw new NotSupportedException();
     }
 }

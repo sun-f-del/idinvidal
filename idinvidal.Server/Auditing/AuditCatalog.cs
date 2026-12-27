@@ -86,6 +86,11 @@ public static class AuditCatalog
             new("Slug", "網址代稱"), new("Label", "名稱"), new("HeadlineOverride", "定位一句話（覆蓋）"),
             new(JobLinkProjectsField, "精選專案順序"),
         ]),
+        [typeof(QualityCheck)] = new("品質檢查紀錄", "Summary",
+        [
+            new("Category", "類別"), new("Status", "狀態"), new("Summary", "摘要"),
+            new("DetailUrl", "參考連結"), new("RanOn", "日期"),
+        ]),
         // 只記錄管理者的刪除，且不保存訪客個資
         [typeof(ContactMessage)] = new("聯絡訊息", "Id", []),
     };

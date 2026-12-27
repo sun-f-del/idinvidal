@@ -293,6 +293,24 @@ public class JobLinkProjectInput
     public int SortOrder { get; set; }
 }
 
+public class QualityCheckForm : ContentForm
+{
+    [Display(Name = "類別")]
+    public QualityCheckCategory Category { get; set; } = QualityCheckCategory.UnitTest;
+
+    [Display(Name = "狀態")]
+    public QualityCheckStatus Status { get; set; } = QualityCheckStatus.Pass;
+
+    [Display(Name = "摘要"), Required(ErrorMessage = Required), StringLength(200, ErrorMessage = MaxLength)]
+    public string Summary { get; set; } = "";
+
+    [Display(Name = "參考連結（選填）"), StringLength(300, ErrorMessage = MaxLength), RegularExpression(HttpUrlPattern, ErrorMessage = HttpUrl)]
+    public string? DetailUrl { get; set; }
+
+    [Display(Name = "日期"), Required(ErrorMessage = Required), NotFuture]
+    public DateOnly? RanOn { get; set; }
+}
+
 public class JobLinkForm : ContentForm
 {
     [Display(Name = "網址代稱"), Required(ErrorMessage = Required), StringLength(100, ErrorMessage = MaxLength)]

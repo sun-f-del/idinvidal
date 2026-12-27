@@ -24,4 +24,7 @@ public interface IPublicContentService
 
     /// <returns>找不到這個連結時為 null。</returns>
     Task<JobLinkDto?> GetJobLinkAsync(string slug, CancellationToken cancellationToken);
+
+    /// <summary>每一類最近一次的品質／安全檢查結果。</summary>
+    Task<IReadOnlyList<QualityCheckDto>> GetQualityChecksAsync(CancellationToken cancellationToken);
 }
